@@ -174,6 +174,13 @@ records, live health). It matches words and decides nothing, with no model invol
 makes an agent right more often is measured, not claimed: [`evals/`](evals/README.md) asks the same
 model the same questions with and without OntologyEX and scores the answers without a model judge.
 
+The [authentication implementation evaluation](evals/auth-implementation/README.md) also compares
+source alone, a curated Markdown guide, and the same facts delivered through native OntologyEX
+context while agents change real application code. All three conditions passed every task in the
+[recorded pilot](evals/results/auth-implementation-2026-12-06/README.md); it showed no accuracy
+advantage. The source-cited [authentication workflow example](examples/auth-workflow/README.md),
+accepted patches, tests and complete evidence are available for inspection and replay.
+
 The rules hold agents' own tools too: `guardrail.py install` adds a Claude Code hook that checks each
 call of a tool you map to a business task against that task's rules before it runs. A broken rule is
 denied with the rule named; an open question, a missing input or code that changed under the rules

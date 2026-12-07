@@ -1,0 +1,18 @@
+{
+  "kind": "SECOND_AGENT_READ_ONLY_CONSISTENCY_AUDIT",
+  "discrepancies": [],
+  "frozen_input_hashes_checked": 35,
+  "baseline_manifest_entries_checked": 252,
+  "candidate_xmls_and_patches_checked": 18,
+  "passing_case_executions": 360,
+  "all_patch_reconstructions_match": true,
+  "all_initial_context_and_canonical_native_hashes_match": true,
+  "all_trace_state_result_counters_match": true,
+  "public_check_executions_per_solver": 1,
+  "truncations": 0,
+  "native_bootstrap_calls": 6,
+  "additional_native_queries": 0,
+  "original_repositories_clean_at_pinned_revisions": true,
+  "tests_rerun_during_audit": false,
+  "scope": "Internal consistency and reconstruction audit by another agent; not an independent human semantic or security audit."
+}

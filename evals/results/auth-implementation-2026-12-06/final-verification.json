@@ -1,0 +1,18 @@
+{
+  "frozen_input_mismatches": [],
+  "protocol_sha256": "b02b5cf29e249271e5881253a36998c343c0fdd19c4f525c99914bccb13e3945",
+  "all_runs_after_protocol_freeze": true,
+  "all_context_deliveries_match": true,
+  "all_patches_replay_exactly": true,
+  "all_counts_reconcile": true,
+  "repositories": {
+    "OntologyEX": {
+      "commit": "abcefa78a16648afc9b6c9bb20af75b2ca12f772",
+      "git_status": ""
+    },
+    "ontologyex-pilot-source": {
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "git_status": ""
+    }
+  }
+}

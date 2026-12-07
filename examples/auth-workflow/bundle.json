@@ -1,0 +1,2738 @@
+{
+  "schema_version": 1,
+  "kind": "CURATED_AUTH_CONTEXT_BUNDLE",
+  "execution_authorized": false,
+  "metadata": {
+    "source_commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+    "ontologyex_commit": "abcefa78a16648afc9b6c9bb20af75b2ca12f772",
+    "root_entity_id": "auth:workflow:token-lifecycle",
+    "curation": "AI-reviewed source curation; no domain-expert certification. Authored without hidden task specifications, hidden tests, or solver outputs.",
+    "runtime_observations": "NOT_INCLUDED",
+    "human_confirmation": "NONE",
+    "compiled_domain_skill": false,
+    "common_fact_source": "facts.json",
+    "guide_parity": "ROOT_RULE_STATEMENTS_EQUAL_GUIDE_SECTIONS"
+  },
+  "state": {
+    "schema_version": 1,
+    "execution_authorized": false,
+    "nodes": [
+      {
+        "id": "auth:source:cfg",
+        "kind": "source_file",
+        "label": "backend/app/core/config.py",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:cfg"
+      },
+      {
+        "id": "auth:source:api",
+        "kind": "source_file",
+        "label": "backend/app/api/main.py",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:api"
+      },
+      {
+        "id": "auth:source:app",
+        "kind": "source_file",
+        "label": "backend/app/main.py",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:app"
+      },
+      {
+        "id": "auth:source:login",
+        "kind": "source_file",
+        "label": "backend/app/api/routes/login.py",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:login"
+      },
+      {
+        "id": "auth:source:crud",
+        "kind": "source_file",
+        "label": "backend/app/crud.py",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:crud"
+      },
+      {
+        "id": "auth:source:security",
+        "kind": "source_file",
+        "label": "backend/app/core/security.py",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:security"
+      },
+      {
+        "id": "auth:source:models",
+        "kind": "source_file",
+        "label": "backend/app/models.py",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:models"
+      },
+      {
+        "id": "auth:source:deps",
+        "kind": "source_file",
+        "label": "backend/app/api/deps.py",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:deps"
+      },
+      {
+        "id": "auth:source:users",
+        "kind": "source_file",
+        "label": "backend/app/api/routes/users.py",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:users"
+      },
+      {
+        "id": "auth:source:utils",
+        "kind": "source_file",
+        "label": "backend/app/utils.py",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:utils"
+      },
+      {
+        "id": "auth:source:auth",
+        "kind": "source_file",
+        "label": "frontend/src/hooks/useAuth.ts",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:auth"
+      },
+      {
+        "id": "auth:source:main",
+        "kind": "source_file",
+        "label": "frontend/src/main.tsx",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:main"
+      },
+      {
+        "id": "auth:source:layout",
+        "kind": "source_file",
+        "label": "frontend/src/routes/_layout.tsx",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:layout"
+      },
+      {
+        "id": "auth:source:loginUI",
+        "kind": "source_file",
+        "label": "frontend/src/routes/login.tsx",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:loginUI"
+      },
+      {
+        "id": "auth:source:recoverUI",
+        "kind": "source_file",
+        "label": "frontend/src/routes/recover-password.tsx",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:recoverUI"
+      },
+      {
+        "id": "auth:source:resetUI",
+        "kind": "source_file",
+        "label": "frontend/src/routes/reset-password.tsx",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:resetUI"
+      },
+      {
+        "id": "auth:source:sdk",
+        "kind": "source_file",
+        "label": "frontend/src/client/sdk.gen.ts",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:sdk"
+      },
+      {
+        "id": "auth:source:client",
+        "kind": "source_file",
+        "label": "frontend/src/client/client/client.gen.ts",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:client"
+      },
+      {
+        "id": "auth:source:authParams",
+        "kind": "source_file",
+        "label": "frontend/src/client/client/utils.gen.ts",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:authParams"
+      },
+      {
+        "id": "auth:source:bearer",
+        "kind": "source_file",
+        "label": "frontend/src/client/core/auth.gen.ts",
+        "status": "unknown",
+        "source_line": 1,
+        "evidence_id": "source:bearer"
+      }
+    ],
+    "edges": [],
+    "source_evidence": [
+      {
+        "id": "source:cfg",
+        "path": "backend/app/core/config.py",
+        "sha256": "ef306f8b68c64f1864269891d353c23807d5685d62e514066598b33ee099ca08",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:api",
+        "path": "backend/app/api/main.py",
+        "sha256": "9e9d533bea7c8616a1d9dd3d7e7cdfefa36726fb221bb289fd102654b7e93b3f",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:app",
+        "path": "backend/app/main.py",
+        "sha256": "e8b28b639d86c76dcf60348185c91125a789951ff085a5289d9f5add0854dfda",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:login",
+        "path": "backend/app/api/routes/login.py",
+        "sha256": "3c7f7c395b74cea54e505a16052679614b4fd92325d88b761385df8d952af642",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:crud",
+        "path": "backend/app/crud.py",
+        "sha256": "f69d79e858ee22cee7792494b0df0370afaed20439ed16bbf6f70767926254d1",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:security",
+        "path": "backend/app/core/security.py",
+        "sha256": "adb90882929ab33c238e2e9fa81b03fa0364c1a8cce0e9e70b98c68c321f468f",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:models",
+        "path": "backend/app/models.py",
+        "sha256": "4696396c84832a50ca9d60337c2b6ba24e961f2ee5b5e660d8081fb929ebf459",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:deps",
+        "path": "backend/app/api/deps.py",
+        "sha256": "84c30966b3b862c643009c14146d1924dec50be5b0efb9f56798e2fda5189daa",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:users",
+        "path": "backend/app/api/routes/users.py",
+        "sha256": "566f253330d75bdbf04f2fd59b380dd2c51041d931bd7af6b2064ee66ea96e6d",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:utils",
+        "path": "backend/app/utils.py",
+        "sha256": "61fbc8476b1c1247b80e2220d28f89e33370434e2eb172f325ed0a6643e433b3",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:auth",
+        "path": "frontend/src/hooks/useAuth.ts",
+        "sha256": "cf950406bc0173186a65b6a123a0932cb363d39ff2805fe7815a46216a7fd7c3",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:main",
+        "path": "frontend/src/main.tsx",
+        "sha256": "c7ac72a19b2e1184fafb305adc7762ee5eba766e577dcd3d9fabea0831369dad",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:layout",
+        "path": "frontend/src/routes/_layout.tsx",
+        "sha256": "a5a71bc508b5cabdcbd0b8994a35a3ddcdffe5fd15420d6cc291c09cbee03c24",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:loginUI",
+        "path": "frontend/src/routes/login.tsx",
+        "sha256": "534bbd1ba04d509fca7de74f6137a6e11af510701f15d02b5a20a58ba72b9ce0",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:recoverUI",
+        "path": "frontend/src/routes/recover-password.tsx",
+        "sha256": "f0420b4c29e9b9fc60b0f795bb111e313df38071afce505cd5e88d1fe1987e3a",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:resetUI",
+        "path": "frontend/src/routes/reset-password.tsx",
+        "sha256": "bfc854382f5e39011c5d30609d7aec7d2c6d03d1feeb390379c155551f94020d",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:sdk",
+        "path": "frontend/src/client/sdk.gen.ts",
+        "sha256": "16b436bc3c8b5cdc4474cefdd00ebc23046f5a4545ef9ea5d3d53acf3b82818c",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:client",
+        "path": "frontend/src/client/client/client.gen.ts",
+        "sha256": "37a505d099fb4fdd169076aef36c1d48724e2fc658cbaaf32fec7dfe14c560b7",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:authParams",
+        "path": "frontend/src/client/client/utils.gen.ts",
+        "sha256": "681e60a1be0343f4c38064268ca1e60f777251f3b1258a4571e0e75c1cff3d51",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      },
+      {
+        "id": "source:bearer",
+        "path": "frontend/src/client/core/auth.gen.ts",
+        "sha256": "dd54b258145c9a9b2fb58dce516e13e20075ee726e7fd4a19e04610f96f5d338",
+        "source_kind": "implementation",
+        "authenticity": "PINNED_SOURCE_NOT_RUNTIME_ATTESTED"
+      }
+    ]
+  },
+  "business": {
+    "objects": [
+      {
+        "key": "auth:workflow:token-lifecycle",
+        "id": "Authentication token lifecycle",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "Task-independent source context for the authentication token workflow. Read all rules for the complete common guide; use the Fxx entity IDs for focused context and dependency queries.",
+        "rules": [
+          {
+            "id": "scope",
+            "statement": "## Scope and provenance\n\nOne existing workflow: form login, access-token creation and use, current-user dependency, browser cleanup, and password recovery token distinction.\n\nAI-reviewed source curation; no domain-expert certification. Authored without hidden task specifications, hidden tests, or solver outputs.\n\nApplication commit: `f4bcfaba7c85be3c6332cc74a20819f586dcdbc6`. OntologyEX commit: `abcefa78a16648afc9b6c9bb20af75b2ca12f772`. Evidence uses inclusive, one-based source lines. Full-file and exact-span SHA-256 digests are in facts.json. Each Fxx below is queryable as `auth:fact:Fxx`; the complete guide is exposed through `auth:workflow:token-lifecycle`.",
+            "status": "AI_SOURCE_READING"
+          },
+          {
+            "id": "sources",
+            "statement": "## Source key\n\n| Key | Repository-relative source |\n| --- | --- |\n| cfg | `backend/app/core/config.py` |\n| api | `backend/app/api/main.py` |\n| app | `backend/app/main.py` |\n| login | `backend/app/api/routes/login.py` |\n| crud | `backend/app/crud.py` |\n| security | `backend/app/core/security.py` |\n| models | `backend/app/models.py` |\n| deps | `backend/app/api/deps.py` |\n| users | `backend/app/api/routes/users.py` |\n| utils | `backend/app/utils.py` |\n| auth | `frontend/src/hooks/useAuth.ts` |\n| main | `frontend/src/main.tsx` |\n| layout | `frontend/src/routes/_layout.tsx` |\n| loginUI | `frontend/src/routes/login.tsx` |\n| recoverUI | `frontend/src/routes/recover-password.tsx` |\n| resetUI | `frontend/src/routes/reset-password.tsx` |\n| sdk | `frontend/src/client/sdk.gen.ts` |\n| client | `frontend/src/client/client/client.gen.ts` |\n| authParams | `frontend/src/client/client/utils.gen.ts` |\n| bearer | `frontend/src/client/core/auth.gen.ts` |",
+            "status": "AI_SOURCE_READING"
+          },
+          {
+            "id": "facts-1",
+            "statement": "## Backend login and token contract\n\n**F01 — Routing and lifetime defaults.** The app mounts api_router under API_V1_STR, whose default is /api/v1; api_router includes login and users. ACCESS_TOKEN_EXPIRE_MINUTES defaults to 60*24*8 (8 days), while EMAIL_RESET_TOKEN_EXPIRE_HOURS defaults to 48. These are source defaults, not observed deployment settings. [cfg:22–25; cfg:57; api:6–10; app:35–36]\n\n**F02 — Login endpoint.** POST /login/access-token accepts OAuth2PasswordRequestForm. It passes form username as email and password to crud.authenticate; failed credential verification and inactive users each produce HTTP 400 with different details. Success passes user.id and the configured access lifetime to create_access_token and returns Token. [login:23–42]\n\n**F03 — Credential verification and hash update.** authenticate looks up the email, verifies a dummy hash when no user exists, rejects failed verification, and persists an upgraded hash when verification returns one. security configures PasswordHash with Argon2 then Bcrypt; verify_password delegates to verify_and_update, while get_password_hash delegates to hash. [crud:34–37; crud:45–60; security:11–16; security:29–36]\n\n**F04 — Access JWT creation.** create_access_token sets exp to datetime.now(UTC)+expires_delta and sub to str(subject), then signs with settings.SECRET_KEY and ALGORITHM='HS256'. Its payload contains exp and sub. Login supplies the user's database ID as subject. [security:19–26; login:37–42]\n\n**F05 — User identity and token schemas.** User has a UUID primary key and hashed_password, separate from its unique indexed email and active/superuser flags. Token returns access_token plus token_type='bearer'. TokenPayload declares only optional string sub. NewPassword requires token and a new_password of 8–128 characters. [models:13–17; models:50–61; models:113–126]\n\n**F06 — Bearer dependency.** reusable_oauth2 is OAuth2PasswordBearer with tokenUrl built from API_V1_STR plus /login/access-token. TokenDep injects that bearer dependency, and SessionDep injects get_db, which yields a SQLModel Session over the engine. [deps:16–27]\n\n**F07 — Current-user decoding.** get_current_user decodes with SECRET_KEY and the allowed security.ALGORITHM, constructs TokenPayload, and maps InvalidTokenError or ValidationError to HTTP 403 ('Could not validate credentials'). It looks up User by sub, returns 404 if absent and 400 if inactive, then returns the User. CurrentUser aliases this dependency. [deps:30–49]\n\n**F08 — Protected route consumers.** GET /users/me and POST /login/test-token receive CurrentUser and return that user through UserPublic response models. get_current_active_superuser also receives CurrentUser and raises HTTP 403 if is_superuser is false; authentication and that privilege check are distinct steps. [users:29; users:124–129; login:45–50; deps:52–57]",
+            "status": "AI_SOURCE_READING"
+          },
+          {
+            "id": "facts-2",
+            "statement": "## Browser storage, requests and cleanup\n\n**F09 — Login form and generated request.** The login form validates username as email and password length at least 8, then invokes loginMutation. The generated LoginService.loginAccessToken sends POST /api/v1/login/access-token using URL-search-parameter body serialization and application/x-www-form-urlencoded. [loginUI:25–31; loginUI:65–68; sdk:27–38]\n\n**F10 — Successful browser login.** useAuth.login calls LoginService.loginAccessToken, stores response.data.access_token in localStorage under 'access_token', and its mutation's success handler navigates to '/'. [auth:41–54]\n\n**F11 — Presence-based browser gating.** isLoggedIn only checks that localStorage.getItem('access_token') is not null. It enables the ['currentUser'] query, which calls UsersService.readUserMe. The protected layout redirects to /login when it is false; the login route redirects to / when true. These checks do not decode or validate the token. [auth:14–27; layout:12–21; loginUI:35–43]\n\n**F12 — Client token supplier.** main.tsx configures the shared generated client with baseURL VITE_API_URL or empty string and an auth callback that reads the current localStorage access_token or returns empty string. The SDK imports that same generated client; the token value is read through a callback, not captured once at initialization. [main:11–20; sdk:3–4]\n\n**F13 — Generated bearer header plumbing.** The generated request path calls setAuthParams when opts.security exists. That helper iterates the security schemes and obtains a token with getAuthToken; bearer auth prefixes a nonempty token with 'Bearer '. With no explicit name or location, setAuthParams writes the Authorization header; empty token results are skipped. [client:38–54; authParams:86–125; bearer:22–34]\n\n**F14 — Current-user request contract.** UsersService.readUserMe declares bearer HTTP security and GET /api/v1/users/me. useAuth's currentUser query invokes it. The server endpoint resolves CurrentUser before returning the user, so local token presence is followed by server-side decoding and database checks on this request. [sdk:151–158; auth:23–27; users:124–129]\n\n**F15 — Global authentication-error cleanup.** Both QueryCache and MutationCache use handleApiError. For AxiosError responses with status 401 or 403, it removes localStorage access_token and assigns window.location.href='/login'. This branch does not include 400 or 404, which get_current_user can return for inactive or missing users. [main:22–38; deps:37–45]\n\n**F16 — Explicit browser logout.** useAuth.logout removes localStorage access_token and navigates to /login. This helper contains no server request or query-cache clear. Its local cleanup alone does not establish server-side revocation of an already issued JWT. [auth:56–59]",
+            "status": "AI_SOURCE_READING"
+          },
+          {
+            "id": "facts-3",
+            "statement": "## Password recovery and token distinction\n\n**F17 — Recovery request.** POST /password-recovery/{email} looks up the email and, only if a user exists, creates a reset token, renders the recovery email and sends it. The normal return message is identical for either lookup result. The browser recovery action supplies the email path parameter and displays a success toast after a successful request. [login:53–74; recoverUI:60–73; sdk:59–65]\n\n**F18 — Recovery link and route entry.** generate_reset_password_email embeds the token in FRONTEND_HOST/reset-password?token=... and includes EMAIL_RESET_TOKEN_EXPIRE_HOURS in template context. The reset route parses token as a string (fallback empty), redirects locally logged-in users to /, and redirects an absent token to /login. [utils:70–84; resetUI:28–30; resetUI:49–59]\n\n**F19 — Password-reset JWT creation.** generate_password_reset_token uses EMAIL_RESET_TOKEN_EXPIRE_HOURS, UTC now, exp as a timestamp, nbf as now, and the email string as sub. It signs with the same settings.SECRET_KEY and security.ALGORITHM used for access tokens; the subject meaning and claims differ from the access-token constructor. [utils:105–115; security:19–26]\n\n**F20 — Password-reset token decoder.** verify_password_reset_token decodes with SECRET_KEY and security.ALGORITHM and returns str(decoded_token['sub']); it catches InvalidTokenError and returns None. The shown access and reset decoders do not explicitly check a token-purpose claim. This source reading is not a claim that tokens are interchangeable through all downstream checks. [utils:118–125; deps:30–45]\n\n**F21 — Reset password endpoint and persistence.** POST /reset-password/ takes NewPassword, verifies the supplied token, treats the returned subject as an email, and looks up that email. A falsey verifier result or missing user yields 400 'Invalid token'; an inactive user yields 400 'Inactive user'. It calls crud.update_user with the new password, which hashes it and commits the update. [login:77–97; crud:20–31; models:124–126]\n\n**F22 — Reset form submission.** The reset form checks a minimum 8-character new password and matching confirmation. It submits only new_password and the URL token to LoginService.resetPassword; the generated SDK posts JSON to /api/v1/reset-password/. Success resets the form and navigates to /login; this path does not store an access token. [resetUI:32–45; resetUI:69–97; sdk:72–82]\n\n**F23 — Authenticated password change.** PATCH /users/me/password receives CurrentUser, verifies current_password against its hash, rejects an incorrect current password or an unchanged new password with 400, hashes the new password and commits. This authenticated path differs from the recovery endpoint, which resolves the user from the reset token's email subject. [users:103–121; login:77–96]\n\n**F24 — Session lifecycle boundaries.** The cited token constructors produce signed strings. The cited reset/logout paths show no refresh token, revocation record, or token-consumption write. Reset writes the user's password hash, while logout removes browser storage. These bounded observations do not prove deployment-wide session invalidation or single-use recovery guarantees. [security:22–26; utils:105–125; login:77–97; auth:56–59]",
+            "status": "AI_SOURCE_READING"
+          },
+          {
+            "id": "relationships",
+            "statement": "## Declared dependencies and impact direction\n\nThe source side consumes, calls or depends on the target side. Evidence is the cited implementation behind the listed facts. Each fact also has a DEPENDS_ON edge to every file it cites, so file changes can be mapped.\n\n| Source → target | Relation | Source-grounded connection | Evidence facts |\n| --- | --- | --- | --- |\n| F02 → F03 | CALLS | Login verifies credentials through crud.authenticate. | F02, F03 |\n| F02 → F04 | CALLS | Login issues the UUID-subject access JWT. | F02, F04 |\n| F02 → F01 | DEPENDS_ON | Login uses the configured access lifetime. | F01, F02 |\n| F04 → F05 | DEPENDS_ON | Login's access subject is the User UUID. | F02, F04, F05 |\n| F07 → F06 | DEPENDS_ON | CurrentUser receives the injected bearer token and session. | F06, F07 |\n| F07 → F04 | CONSUMES | CurrentUser decodes the access-token representation using the shared signer settings. | F04, F07 |\n| F07 → F05 | DEPENDS_ON | CurrentUser validates TokenPayload and resolves the User primary key. | F05, F07 |\n| F08 → F07 | DEPENDS_ON | Protected server consumers resolve CurrentUser. | F07, F08 |\n| F09 → F10 | CALLS | Login form submits through the useAuth login mutation. | F09, F10 |\n| F10 → F02 | CALLS | Browser login uses the generated request for the server token endpoint. | F02, F09, F10 |\n| F11 → F10 | DEPENDS_ON | Presence gating and currentUser-query enabling read the key written at login. | F10, F11 |\n| F12 → F10 | DEPENDS_ON | The auth callback reads the same persisted access_token key. | F10, F12 |\n| F13 → F12 | DEPENDS_ON | Generated auth processing resolves the configured auth callback. | F12, F13 |\n| F14 → F13 | DEPENDS_ON | The profile SDK request declares the bearer security metadata. | F13, F14 |\n| F14 → F08 | CALLS | The profile request targets the protected users/me endpoint. | F08, F14 |\n| F11 → F14 | CALLS | The enabled currentUser query invokes readUserMe. | F11, F14 |\n| F15 → F07 | DEPENDS_ON | Frontend cleanup handles 403 decoder errors; 400 and 404 are outside its branch. | F07, F15 |\n| F16 → F10 | DEPENDS_ON | Logout removes the same access_token key login stores. | F10, F16 |\n| F17 → F19 | CALLS | Recovery creates an email-subject reset token. | F17, F19 |\n| F17 → F18 | CALLS | Recovery renders the reset-token email link. | F17, F18 |\n| F18 → F19 | CONSUMES | The recovery link embeds the reset token. | F18, F19 |\n| F19 → F01 | DEPENDS_ON | Reset generation uses the configured reset lifetime. | F01, F19 |\n| F20 → F19 | CONSUMES | The reset verifier decodes the email-subject token representation. | F19, F20 |\n| F21 → F20 | CALLS | Reset obtains the lookup email from its token verifier. | F20, F21 |\n| F21 → F03 | DEPENDS_ON | Reset persistence uses the same get_password_hash helper. | F03, F21 |\n| F21 → F05 | DEPENDS_ON | Reset accepts NewPassword and looks up the unique User email. | F05, F21 |\n| F22 → F18 | DEPENDS_ON | Reset submission takes its token from the recovery URL. | F18, F22 |\n| F22 → F21 | CALLS | The reset form invokes the reset-password server endpoint. | F21, F22 |\n| F23 → F07 | DEPENDS_ON | Authenticated password change resolves CurrentUser first. | F07, F23 |\n| F23 → F03 | DEPENDS_ON | Authenticated change uses verification and hashing helpers. | F03, F23 |",
+            "status": "AI_SOURCE_READING"
+          },
+          {
+            "id": "unknowns",
+            "statement": "## Unknowns and limits\n\n**U01.** Actual deployment settings, signing-key value/rotation, live token validity, database state and email delivery are unobserved; no application or external service was run. Relevant evidence: F01, F04, F07, F17.\n\n**U02.** No human owner, production topology, measured impact, authenticated reviewer or domain-expert certification is supplied by this context.\n\n**U03.** Single-use reset guarantees, revocation after password changes, refresh/session policy and operational logout guarantees beyond the cited paths remain unestablished. Relevant evidence: F16, F20, F21, F24.\n\n**U04.** Missing/malformed bearer responses, malformed-subject database errors and library-specific validation behavior outside the explicit handlers were not executed or verified here. Relevant evidence: F05, F06, F07, F20.",
+            "status": "AI_SOURCE_READING"
+          },
+          {
+            "id": "native-semantics",
+            "statement": "## Reading the native tools\n\nAll edges run from consumer/dependent to provider/dependency; analyze_impact traverses reverse dependencies, up to four hops. The relations describe source reachability, not observed calls or a measured blast radius.\n\nThis is a hand-curated native context bundle, not a compiled/certified domain skill. There are no human-confirmed system links, decisions or runtime observations; native NO_CONFIRMED_LINK gaps are intentional.\n\nNative check_answerable matches words and known gaps; ANSWERABLE is not semantic proof. Native analyze_change with --bundle accepts file paths, maps cited files, and does not execute or approve a change.",
+            "status": "AI_SOURCE_READING"
+          }
+        ],
+        "evidence": [],
+        "bindings": [
+          {
+            "id": "workflow-sources",
+            "evidence": [
+              {
+                "source": "cfg",
+                "path": "backend/app/core/config.py",
+                "start_line": 22,
+                "end_line": 25,
+                "span_sha256": "a76554eca962ad4ae96f6f65bebcb0853037d697297648b827fda8bf7a0cb347"
+              },
+              {
+                "source": "cfg",
+                "path": "backend/app/core/config.py",
+                "start_line": 57,
+                "end_line": 57,
+                "span_sha256": "09938653b61b3e0131d5519e67e9e896d69469a346c611a2a906c0bcdad174fb"
+              },
+              {
+                "source": "api",
+                "path": "backend/app/api/main.py",
+                "start_line": 6,
+                "end_line": 10,
+                "span_sha256": "645beaf9d6e14139d78c3733719dbb4ca706178735bbf7d11e3630aa5153738a"
+              },
+              {
+                "source": "app",
+                "path": "backend/app/main.py",
+                "start_line": 35,
+                "end_line": 36,
+                "span_sha256": "c4863a1d6fd97851c3f4c2c93cd7497c0d6a1f96aaaebb079a62c24a72b44497"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 23,
+                "end_line": 42,
+                "span_sha256": "3f05692fb939f8d32e47e415cfdd7a3479a9c2cfc92ee35323310458f4b1aa66"
+              },
+              {
+                "source": "crud",
+                "path": "backend/app/crud.py",
+                "start_line": 34,
+                "end_line": 37,
+                "span_sha256": "69199cc0456f487cabbbb71e3b1c968d1fde471a6122d27035fccdef4780b6bb"
+              },
+              {
+                "source": "crud",
+                "path": "backend/app/crud.py",
+                "start_line": 45,
+                "end_line": 60,
+                "span_sha256": "2172689f3cb1494ae88a6a1f50cd6e4a1f94eb09cc91faad80e32d2620d6a18c"
+              },
+              {
+                "source": "security",
+                "path": "backend/app/core/security.py",
+                "start_line": 11,
+                "end_line": 16,
+                "span_sha256": "6b67fdb6587163c57ec30236953413961cc1fa272384bbd736abc91a700dec7d"
+              },
+              {
+                "source": "security",
+                "path": "backend/app/core/security.py",
+                "start_line": 29,
+                "end_line": 36,
+                "span_sha256": "97ac62624585c04497bfa0e4d1a7b47340c9e1ec0466e9c207f3db1860b50c30"
+              },
+              {
+                "source": "security",
+                "path": "backend/app/core/security.py",
+                "start_line": 19,
+                "end_line": 26,
+                "span_sha256": "c32a79445e65f6cfa9aad32590135c85d3af15c4103d36f9724ef564b1c0be47"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 37,
+                "end_line": 42,
+                "span_sha256": "1efe4779f9c02da9ad6afb0c2eecc13c33cf781d19941f3a102c8fe8c38eb27b"
+              },
+              {
+                "source": "models",
+                "path": "backend/app/models.py",
+                "start_line": 13,
+                "end_line": 17,
+                "span_sha256": "681827d4f80f7e4dd6af421b6d463d43e4e18f25234d7d7191fbd8187523fa0e"
+              },
+              {
+                "source": "models",
+                "path": "backend/app/models.py",
+                "start_line": 50,
+                "end_line": 61,
+                "span_sha256": "54504fc05c98f175441cbb19f68895792eab25ceb160f8b102fdde17a315408d"
+              },
+              {
+                "source": "models",
+                "path": "backend/app/models.py",
+                "start_line": 113,
+                "end_line": 126,
+                "span_sha256": "5015ff21d91f4457fe6a770c0f27dd07b477aaf40e4083d5734c472f77877297"
+              },
+              {
+                "source": "deps",
+                "path": "backend/app/api/deps.py",
+                "start_line": 16,
+                "end_line": 27,
+                "span_sha256": "b5c14f249a4a5a4e25dea18ec960a50c4c367a6aa19ec1ff2f0625b0e57381f6"
+              },
+              {
+                "source": "deps",
+                "path": "backend/app/api/deps.py",
+                "start_line": 30,
+                "end_line": 49,
+                "span_sha256": "a099d3874b320e87316c64ea59613a203f0430c3edcf3f684693664d36fd0f04"
+              },
+              {
+                "source": "users",
+                "path": "backend/app/api/routes/users.py",
+                "start_line": 29,
+                "end_line": 29,
+                "span_sha256": "e54b529a9313ff6c545aa8fd811bfe12c741b4fdbcb5942976a1945a15e967c2"
+              },
+              {
+                "source": "users",
+                "path": "backend/app/api/routes/users.py",
+                "start_line": 124,
+                "end_line": 129,
+                "span_sha256": "ecbfae5da6c0b973bd4bf12d60419bfee95e7d69b7c4bcec41f72587410d450d"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 45,
+                "end_line": 50,
+                "span_sha256": "914e0cc6eff1e48967ee81739e185b81dae6c704b86fee3f5017b525b87f6591"
+              },
+              {
+                "source": "deps",
+                "path": "backend/app/api/deps.py",
+                "start_line": 52,
+                "end_line": 57,
+                "span_sha256": "c94346def4b88cca1b3bcf19e27ea0e7220026729866744de6d51f8b52030c9e"
+              },
+              {
+                "source": "loginUI",
+                "path": "frontend/src/routes/login.tsx",
+                "start_line": 25,
+                "end_line": 31,
+                "span_sha256": "8a776ab2fefe87da88da9a33641c3ee4d7fc27f104ff891c02a76eed1ca7f9a4"
+              },
+              {
+                "source": "loginUI",
+                "path": "frontend/src/routes/login.tsx",
+                "start_line": 65,
+                "end_line": 68,
+                "span_sha256": "85c8eb9f4ec8744bf04b1960478ad589d4594aa14e54b954711bc29e93abef19"
+              },
+              {
+                "source": "sdk",
+                "path": "frontend/src/client/sdk.gen.ts",
+                "start_line": 27,
+                "end_line": 38,
+                "span_sha256": "6645034a80aa852150c1ee0e3585aeedd8754c8da95b09edbc8786927bf32b0f"
+              },
+              {
+                "source": "auth",
+                "path": "frontend/src/hooks/useAuth.ts",
+                "start_line": 41,
+                "end_line": 54,
+                "span_sha256": "373286eb9fbff68f91b107538ff22d5a85cdd6c92f114d4b590914ae030b9d0b"
+              },
+              {
+                "source": "auth",
+                "path": "frontend/src/hooks/useAuth.ts",
+                "start_line": 14,
+                "end_line": 27,
+                "span_sha256": "d313dddf44552a035c533b4c67e71dc59d271c6c108b534aa35e296b6be321d0"
+              },
+              {
+                "source": "layout",
+                "path": "frontend/src/routes/_layout.tsx",
+                "start_line": 12,
+                "end_line": 21,
+                "span_sha256": "6de8fef24363fd82a0c67df985323fc62cc8743974fc0020df020617d379ac8c"
+              },
+              {
+                "source": "loginUI",
+                "path": "frontend/src/routes/login.tsx",
+                "start_line": 35,
+                "end_line": 43,
+                "span_sha256": "0cf643c9ffbb49a6980d3efb645248e767af2e9d3f3dc32caf954ecf3fa1ef5a"
+              },
+              {
+                "source": "main",
+                "path": "frontend/src/main.tsx",
+                "start_line": 11,
+                "end_line": 20,
+                "span_sha256": "d2aaa0daf566f77f8000419eca44863fb3756a83de0f0ce7ac2d44f0a6150c52"
+              },
+              {
+                "source": "sdk",
+                "path": "frontend/src/client/sdk.gen.ts",
+                "start_line": 3,
+                "end_line": 4,
+                "span_sha256": "616ded1bd19b9ecf7f85f3e75d454543861d056d8d3fda9a0eb7a27598b8ab6b"
+              },
+              {
+                "source": "client",
+                "path": "frontend/src/client/client/client.gen.ts",
+                "start_line": 38,
+                "end_line": 54,
+                "span_sha256": "83673f0e1c7cc29f1c0e604b97bbfed60ef0872330aa7895c655450c00714c6c"
+              },
+              {
+                "source": "authParams",
+                "path": "frontend/src/client/client/utils.gen.ts",
+                "start_line": 86,
+                "end_line": 125,
+                "span_sha256": "c4ed84a77a24d71de2e8834c9f4adaa0ed3806236b0f9d8769318c8b11a182cf"
+              },
+              {
+                "source": "bearer",
+                "path": "frontend/src/client/core/auth.gen.ts",
+                "start_line": 22,
+                "end_line": 34,
+                "span_sha256": "efe0bb2d7befe1e8bfba09f4d27aa70e25f9789e4a6afe789f78b4a69d4c3a10"
+              },
+              {
+                "source": "sdk",
+                "path": "frontend/src/client/sdk.gen.ts",
+                "start_line": 151,
+                "end_line": 158,
+                "span_sha256": "0ce2d65fb5cd58acab3bea255eaef3c59316ccca4063bbb9fafbc20b8eb9f245"
+              },
+              {
+                "source": "auth",
+                "path": "frontend/src/hooks/useAuth.ts",
+                "start_line": 23,
+                "end_line": 27,
+                "span_sha256": "b919f62fa4927bc5aabbaa519736182af16c36e338a02fab0d9821b0c0fbec7b"
+              },
+              {
+                "source": "users",
+                "path": "backend/app/api/routes/users.py",
+                "start_line": 124,
+                "end_line": 129,
+                "span_sha256": "ecbfae5da6c0b973bd4bf12d60419bfee95e7d69b7c4bcec41f72587410d450d"
+              },
+              {
+                "source": "main",
+                "path": "frontend/src/main.tsx",
+                "start_line": 22,
+                "end_line": 38,
+                "span_sha256": "ab6c9bafeb4c6350e39210dbb908fec03118f2e5e95d934cea5dbccb12a8a599"
+              },
+              {
+                "source": "deps",
+                "path": "backend/app/api/deps.py",
+                "start_line": 37,
+                "end_line": 45,
+                "span_sha256": "145505cf8395ead50e6a2ac3172b0b0f715e9ad5dab301da52f718d0809be466"
+              },
+              {
+                "source": "auth",
+                "path": "frontend/src/hooks/useAuth.ts",
+                "start_line": 56,
+                "end_line": 59,
+                "span_sha256": "ee4051f9641bea696f3fbca149cba9017ebfebddc7a88c6e4469d41ceb15cf77"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 53,
+                "end_line": 74,
+                "span_sha256": "60e5d3792ba31c04e6e48292b4f4d0e7346686c6ab08b743246774920193941d"
+              },
+              {
+                "source": "recoverUI",
+                "path": "frontend/src/routes/recover-password.tsx",
+                "start_line": 60,
+                "end_line": 73,
+                "span_sha256": "4eebb5bec38d7f05699cbc45785aa41d02396b78b9748f0f2f9dd80681430542"
+              },
+              {
+                "source": "sdk",
+                "path": "frontend/src/client/sdk.gen.ts",
+                "start_line": 59,
+                "end_line": 65,
+                "span_sha256": "da8cbfce2b15ca31ef11faaed9584d4dee49e6ec911f32ee6a87d2d760d1ed35"
+              },
+              {
+                "source": "utils",
+                "path": "backend/app/utils.py",
+                "start_line": 70,
+                "end_line": 84,
+                "span_sha256": "dcc78ece69cf7306910113ca1c0b9dd5942ffdf4a044e62a9be451e25559cae4"
+              },
+              {
+                "source": "resetUI",
+                "path": "frontend/src/routes/reset-password.tsx",
+                "start_line": 28,
+                "end_line": 30,
+                "span_sha256": "948dfa53f39aa939ffb15f46bc2207e719b4269d5c718fcc4d9924112c4563de"
+              },
+              {
+                "source": "resetUI",
+                "path": "frontend/src/routes/reset-password.tsx",
+                "start_line": 49,
+                "end_line": 59,
+                "span_sha256": "0124848caeb6e125e22565e96eee6d9508f7fb0ed30cd067694b861292ecaaea"
+              },
+              {
+                "source": "utils",
+                "path": "backend/app/utils.py",
+                "start_line": 105,
+                "end_line": 115,
+                "span_sha256": "48227acf13df64f5092a99d53faf8265b1963151ac2e66174f3154d6e95062a2"
+              },
+              {
+                "source": "security",
+                "path": "backend/app/core/security.py",
+                "start_line": 19,
+                "end_line": 26,
+                "span_sha256": "c32a79445e65f6cfa9aad32590135c85d3af15c4103d36f9724ef564b1c0be47"
+              },
+              {
+                "source": "utils",
+                "path": "backend/app/utils.py",
+                "start_line": 118,
+                "end_line": 125,
+                "span_sha256": "5c9ee77d5430020681880a9e094d945e3f5e713f8e104ca15296b0a40cc17085"
+              },
+              {
+                "source": "deps",
+                "path": "backend/app/api/deps.py",
+                "start_line": 30,
+                "end_line": 45,
+                "span_sha256": "d63797c8f1166020db0720e541c73e27761f03970a1429fbd5f1a739544bdcbb"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 77,
+                "end_line": 97,
+                "span_sha256": "d0d94c6d7d2f6b7d23f2eaf01743cdc23a4372cd6222b29f504245ac40323d52"
+              },
+              {
+                "source": "crud",
+                "path": "backend/app/crud.py",
+                "start_line": 20,
+                "end_line": 31,
+                "span_sha256": "e7d8adf45ad8e3c9fad19a63133a7ad9ebafa3a7738c49862fbffd47187bacd2"
+              },
+              {
+                "source": "models",
+                "path": "backend/app/models.py",
+                "start_line": 124,
+                "end_line": 126,
+                "span_sha256": "ecf5aef2bdbedcebb54fbe4f098dca735fdcc065d1ff77a762c79586e9b91466"
+              },
+              {
+                "source": "resetUI",
+                "path": "frontend/src/routes/reset-password.tsx",
+                "start_line": 32,
+                "end_line": 45,
+                "span_sha256": "fbf4398cf91a1157ab10a11fad1b2cc4fcc3b4f130eff6a87800ee8821a18bba"
+              },
+              {
+                "source": "resetUI",
+                "path": "frontend/src/routes/reset-password.tsx",
+                "start_line": 69,
+                "end_line": 97,
+                "span_sha256": "04cb9f6034df24bc12ddc270995fdc03599c24f6251db057927b70b48f4090a9"
+              },
+              {
+                "source": "sdk",
+                "path": "frontend/src/client/sdk.gen.ts",
+                "start_line": 72,
+                "end_line": 82,
+                "span_sha256": "9c14c7963e0f94ddccdab9d099cdd77d31c83194ba35ea5d79fa4e930d057081"
+              },
+              {
+                "source": "users",
+                "path": "backend/app/api/routes/users.py",
+                "start_line": 103,
+                "end_line": 121,
+                "span_sha256": "f32f12566e2576b7d7d00232c08f91e1572d646d5b30453273f6bbf4e3696591"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 77,
+                "end_line": 96,
+                "span_sha256": "d9d1467a0379c94f35d679f9bd1f6894fe7b62a4a42a55b6c80a563a8b061d0d"
+              },
+              {
+                "source": "security",
+                "path": "backend/app/core/security.py",
+                "start_line": 22,
+                "end_line": 26,
+                "span_sha256": "70c5be9907b3c435088c2e3d79e224d103bde272d0d7148f82e1434c45dd8cd9"
+              },
+              {
+                "source": "utils",
+                "path": "backend/app/utils.py",
+                "start_line": 105,
+                "end_line": 125,
+                "span_sha256": "704e4bdfbb41d18b7279d06de36a23d79e7a1650100af9d3a1159298361845fa"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 77,
+                "end_line": 97,
+                "span_sha256": "d0d94c6d7d2f6b7d23f2eaf01743cdc23a4372cd6222b29f504245ac40323d52"
+              },
+              {
+                "source": "auth",
+                "path": "frontend/src/hooks/useAuth.ts",
+                "start_line": 56,
+                "end_line": 59,
+                "span_sha256": "ee4051f9641bea696f3fbca149cba9017ebfebddc7a88c6e4469d41ceb15cf77"
+              }
+            ]
+          }
+        ],
+        "blockers": [
+          {
+            "id": "U01",
+            "type": "unknown",
+            "statement": "Actual deployment settings, signing-key value/rotation, live token validity, database state and email delivery are unobserved; no application or external service was run."
+          },
+          {
+            "id": "U02",
+            "type": "unknown",
+            "statement": "No human owner, production topology, measured impact, authenticated reviewer or domain-expert certification is supplied by this context."
+          },
+          {
+            "id": "U03",
+            "type": "unknown",
+            "statement": "Single-use reset guarantees, revocation after password changes, refresh/session policy and operational logout guarantees beyond the cited paths remain unestablished."
+          },
+          {
+            "id": "U04",
+            "type": "unknown",
+            "statement": "Missing/malformed bearer responses, malformed-subject database errors and library-specific validation behavior outside the explicit handlers were not executed or verified here."
+          }
+        ]
+      },
+      {
+        "key": "auth:fact:F01",
+        "id": "F01 Routing and lifetime defaults",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "The app mounts api_router under API_V1_STR, whose default is /api/v1; api_router includes login and users. ACCESS_TOKEN_EXPIRE_MINUTES defaults to 60*24*8 (8 days), while EMAIL_RESET_TOKEN_EXPIRE_HOURS defaults to 48. These are source defaults, not observed deployment settings.",
+        "evidence": [
+          {
+            "source": "cfg",
+            "path": "backend/app/core/config.py",
+            "start_line": 22,
+            "end_line": 25,
+            "span_sha256": "a76554eca962ad4ae96f6f65bebcb0853037d697297648b827fda8bf7a0cb347",
+            "quote": null
+          },
+          {
+            "source": "cfg",
+            "path": "backend/app/core/config.py",
+            "start_line": 57,
+            "end_line": 57,
+            "span_sha256": "09938653b61b3e0131d5519e67e9e896d69469a346c611a2a906c0bcdad174fb",
+            "quote": null
+          },
+          {
+            "source": "api",
+            "path": "backend/app/api/main.py",
+            "start_line": 6,
+            "end_line": 10,
+            "span_sha256": "645beaf9d6e14139d78c3733719dbb4ca706178735bbf7d11e3630aa5153738a",
+            "quote": null
+          },
+          {
+            "source": "app",
+            "path": "backend/app/main.py",
+            "start_line": 35,
+            "end_line": 36,
+            "span_sha256": "c4863a1d6fd97851c3f4c2c93cd7497c0d6a1f96aaaebb079a62c24a72b44497",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F01",
+            "evidence": [
+              {
+                "source": "cfg",
+                "path": "backend/app/core/config.py",
+                "start_line": 22,
+                "end_line": 25,
+                "span_sha256": "a76554eca962ad4ae96f6f65bebcb0853037d697297648b827fda8bf7a0cb347"
+              },
+              {
+                "source": "cfg",
+                "path": "backend/app/core/config.py",
+                "start_line": 57,
+                "end_line": 57,
+                "span_sha256": "09938653b61b3e0131d5519e67e9e896d69469a346c611a2a906c0bcdad174fb"
+              },
+              {
+                "source": "api",
+                "path": "backend/app/api/main.py",
+                "start_line": 6,
+                "end_line": 10,
+                "span_sha256": "645beaf9d6e14139d78c3733719dbb4ca706178735bbf7d11e3630aa5153738a"
+              },
+              {
+                "source": "app",
+                "path": "backend/app/main.py",
+                "start_line": 35,
+                "end_line": 36,
+                "span_sha256": "c4863a1d6fd97851c3f4c2c93cd7497c0d6a1f96aaaebb079a62c24a72b44497"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": [
+          {
+            "id": "U01",
+            "type": "unknown",
+            "statement": "Actual deployment settings, signing-key value/rotation, live token validity, database state and email delivery are unobserved; no application or external service was run."
+          }
+        ]
+      },
+      {
+        "key": "auth:fact:F05",
+        "id": "F05 User identity and token schemas",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "User has a UUID primary key and hashed_password, separate from its unique indexed email and active/superuser flags. Token returns access_token plus token_type='bearer'. TokenPayload declares only optional string sub. NewPassword requires token and a new_password of 8–128 characters.",
+        "evidence": [
+          {
+            "source": "models",
+            "path": "backend/app/models.py",
+            "start_line": 13,
+            "end_line": 17,
+            "span_sha256": "681827d4f80f7e4dd6af421b6d463d43e4e18f25234d7d7191fbd8187523fa0e",
+            "quote": null
+          },
+          {
+            "source": "models",
+            "path": "backend/app/models.py",
+            "start_line": 50,
+            "end_line": 61,
+            "span_sha256": "54504fc05c98f175441cbb19f68895792eab25ceb160f8b102fdde17a315408d",
+            "quote": null
+          },
+          {
+            "source": "models",
+            "path": "backend/app/models.py",
+            "start_line": 113,
+            "end_line": 126,
+            "span_sha256": "5015ff21d91f4457fe6a770c0f27dd07b477aaf40e4083d5734c472f77877297",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F05",
+            "evidence": [
+              {
+                "source": "models",
+                "path": "backend/app/models.py",
+                "start_line": 13,
+                "end_line": 17,
+                "span_sha256": "681827d4f80f7e4dd6af421b6d463d43e4e18f25234d7d7191fbd8187523fa0e"
+              },
+              {
+                "source": "models",
+                "path": "backend/app/models.py",
+                "start_line": 50,
+                "end_line": 61,
+                "span_sha256": "54504fc05c98f175441cbb19f68895792eab25ceb160f8b102fdde17a315408d"
+              },
+              {
+                "source": "models",
+                "path": "backend/app/models.py",
+                "start_line": 113,
+                "end_line": 126,
+                "span_sha256": "5015ff21d91f4457fe6a770c0f27dd07b477aaf40e4083d5734c472f77877297"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": [
+          {
+            "id": "U04",
+            "type": "unknown",
+            "statement": "Missing/malformed bearer responses, malformed-subject database errors and library-specific validation behavior outside the explicit handlers were not executed or verified here."
+          }
+        ]
+      },
+      {
+        "key": "auth:fact:F24",
+        "id": "F24 Session lifecycle boundaries",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "The cited token constructors produce signed strings. The cited reset/logout paths show no refresh token, revocation record, or token-consumption write. Reset writes the user's password hash, while logout removes browser storage. These bounded observations do not prove deployment-wide session invalidation or single-use recovery guarantees.",
+        "evidence": [
+          {
+            "source": "security",
+            "path": "backend/app/core/security.py",
+            "start_line": 22,
+            "end_line": 26,
+            "span_sha256": "70c5be9907b3c435088c2e3d79e224d103bde272d0d7148f82e1434c45dd8cd9",
+            "quote": null
+          },
+          {
+            "source": "utils",
+            "path": "backend/app/utils.py",
+            "start_line": 105,
+            "end_line": 125,
+            "span_sha256": "704e4bdfbb41d18b7279d06de36a23d79e7a1650100af9d3a1159298361845fa",
+            "quote": null
+          },
+          {
+            "source": "login",
+            "path": "backend/app/api/routes/login.py",
+            "start_line": 77,
+            "end_line": 97,
+            "span_sha256": "d0d94c6d7d2f6b7d23f2eaf01743cdc23a4372cd6222b29f504245ac40323d52",
+            "quote": null
+          },
+          {
+            "source": "auth",
+            "path": "frontend/src/hooks/useAuth.ts",
+            "start_line": 56,
+            "end_line": 59,
+            "span_sha256": "ee4051f9641bea696f3fbca149cba9017ebfebddc7a88c6e4469d41ceb15cf77",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F24",
+            "evidence": [
+              {
+                "source": "security",
+                "path": "backend/app/core/security.py",
+                "start_line": 22,
+                "end_line": 26,
+                "span_sha256": "70c5be9907b3c435088c2e3d79e224d103bde272d0d7148f82e1434c45dd8cd9"
+              },
+              {
+                "source": "utils",
+                "path": "backend/app/utils.py",
+                "start_line": 105,
+                "end_line": 125,
+                "span_sha256": "704e4bdfbb41d18b7279d06de36a23d79e7a1650100af9d3a1159298361845fa"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 77,
+                "end_line": 97,
+                "span_sha256": "d0d94c6d7d2f6b7d23f2eaf01743cdc23a4372cd6222b29f504245ac40323d52"
+              },
+              {
+                "source": "auth",
+                "path": "frontend/src/hooks/useAuth.ts",
+                "start_line": 56,
+                "end_line": 59,
+                "span_sha256": "ee4051f9641bea696f3fbca149cba9017ebfebddc7a88c6e4469d41ceb15cf77"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": [
+          {
+            "id": "U03",
+            "type": "unknown",
+            "statement": "Single-use reset guarantees, revocation after password changes, refresh/session policy and operational logout guarantees beyond the cited paths remain unestablished."
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "key": "auth:fact:F02",
+        "id": "F02 Login endpoint",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "POST /login/access-token accepts OAuth2PasswordRequestForm. It passes form username as email and password to crud.authenticate; failed credential verification and inactive users each produce HTTP 400 with different details. Success passes user.id and the configured access lifetime to create_access_token and returns Token.",
+        "evidence": [
+          {
+            "source": "login",
+            "path": "backend/app/api/routes/login.py",
+            "start_line": 23,
+            "end_line": 42,
+            "span_sha256": "3f05692fb939f8d32e47e415cfdd7a3479a9c2cfc92ee35323310458f4b1aa66",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F02",
+            "evidence": [
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 23,
+                "end_line": 42,
+                "span_sha256": "3f05692fb939f8d32e47e415cfdd7a3479a9c2cfc92ee35323310458f4b1aa66"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F03",
+        "id": "F03 Credential verification and hash update",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "authenticate looks up the email, verifies a dummy hash when no user exists, rejects failed verification, and persists an upgraded hash when verification returns one. security configures PasswordHash with Argon2 then Bcrypt; verify_password delegates to verify_and_update, while get_password_hash delegates to hash.",
+        "evidence": [
+          {
+            "source": "crud",
+            "path": "backend/app/crud.py",
+            "start_line": 34,
+            "end_line": 37,
+            "span_sha256": "69199cc0456f487cabbbb71e3b1c968d1fde471a6122d27035fccdef4780b6bb",
+            "quote": null
+          },
+          {
+            "source": "crud",
+            "path": "backend/app/crud.py",
+            "start_line": 45,
+            "end_line": 60,
+            "span_sha256": "2172689f3cb1494ae88a6a1f50cd6e4a1f94eb09cc91faad80e32d2620d6a18c",
+            "quote": null
+          },
+          {
+            "source": "security",
+            "path": "backend/app/core/security.py",
+            "start_line": 11,
+            "end_line": 16,
+            "span_sha256": "6b67fdb6587163c57ec30236953413961cc1fa272384bbd736abc91a700dec7d",
+            "quote": null
+          },
+          {
+            "source": "security",
+            "path": "backend/app/core/security.py",
+            "start_line": 29,
+            "end_line": 36,
+            "span_sha256": "97ac62624585c04497bfa0e4d1a7b47340c9e1ec0466e9c207f3db1860b50c30",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F03",
+            "evidence": [
+              {
+                "source": "crud",
+                "path": "backend/app/crud.py",
+                "start_line": 34,
+                "end_line": 37,
+                "span_sha256": "69199cc0456f487cabbbb71e3b1c968d1fde471a6122d27035fccdef4780b6bb"
+              },
+              {
+                "source": "crud",
+                "path": "backend/app/crud.py",
+                "start_line": 45,
+                "end_line": 60,
+                "span_sha256": "2172689f3cb1494ae88a6a1f50cd6e4a1f94eb09cc91faad80e32d2620d6a18c"
+              },
+              {
+                "source": "security",
+                "path": "backend/app/core/security.py",
+                "start_line": 11,
+                "end_line": 16,
+                "span_sha256": "6b67fdb6587163c57ec30236953413961cc1fa272384bbd736abc91a700dec7d"
+              },
+              {
+                "source": "security",
+                "path": "backend/app/core/security.py",
+                "start_line": 29,
+                "end_line": 36,
+                "span_sha256": "97ac62624585c04497bfa0e4d1a7b47340c9e1ec0466e9c207f3db1860b50c30"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F04",
+        "id": "F04 Access JWT creation",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "create_access_token sets exp to datetime.now(UTC)+expires_delta and sub to str(subject), then signs with settings.SECRET_KEY and ALGORITHM='HS256'. Its payload contains exp and sub. Login supplies the user's database ID as subject.",
+        "evidence": [
+          {
+            "source": "security",
+            "path": "backend/app/core/security.py",
+            "start_line": 19,
+            "end_line": 26,
+            "span_sha256": "c32a79445e65f6cfa9aad32590135c85d3af15c4103d36f9724ef564b1c0be47",
+            "quote": null
+          },
+          {
+            "source": "login",
+            "path": "backend/app/api/routes/login.py",
+            "start_line": 37,
+            "end_line": 42,
+            "span_sha256": "1efe4779f9c02da9ad6afb0c2eecc13c33cf781d19941f3a102c8fe8c38eb27b",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F04",
+            "evidence": [
+              {
+                "source": "security",
+                "path": "backend/app/core/security.py",
+                "start_line": 19,
+                "end_line": 26,
+                "span_sha256": "c32a79445e65f6cfa9aad32590135c85d3af15c4103d36f9724ef564b1c0be47"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 37,
+                "end_line": 42,
+                "span_sha256": "1efe4779f9c02da9ad6afb0c2eecc13c33cf781d19941f3a102c8fe8c38eb27b"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": [
+          {
+            "id": "U01",
+            "type": "unknown",
+            "statement": "Actual deployment settings, signing-key value/rotation, live token validity, database state and email delivery are unobserved; no application or external service was run."
+          }
+        ]
+      },
+      {
+        "key": "auth:fact:F06",
+        "id": "F06 Bearer dependency",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "reusable_oauth2 is OAuth2PasswordBearer with tokenUrl built from API_V1_STR plus /login/access-token. TokenDep injects that bearer dependency, and SessionDep injects get_db, which yields a SQLModel Session over the engine.",
+        "evidence": [
+          {
+            "source": "deps",
+            "path": "backend/app/api/deps.py",
+            "start_line": 16,
+            "end_line": 27,
+            "span_sha256": "b5c14f249a4a5a4e25dea18ec960a50c4c367a6aa19ec1ff2f0625b0e57381f6",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F06",
+            "evidence": [
+              {
+                "source": "deps",
+                "path": "backend/app/api/deps.py",
+                "start_line": 16,
+                "end_line": 27,
+                "span_sha256": "b5c14f249a4a5a4e25dea18ec960a50c4c367a6aa19ec1ff2f0625b0e57381f6"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": [
+          {
+            "id": "U04",
+            "type": "unknown",
+            "statement": "Missing/malformed bearer responses, malformed-subject database errors and library-specific validation behavior outside the explicit handlers were not executed or verified here."
+          }
+        ]
+      },
+      {
+        "key": "auth:fact:F07",
+        "id": "F07 Current-user decoding",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "get_current_user decodes with SECRET_KEY and the allowed security.ALGORITHM, constructs TokenPayload, and maps InvalidTokenError or ValidationError to HTTP 403 ('Could not validate credentials'). It looks up User by sub, returns 404 if absent and 400 if inactive, then returns the User. CurrentUser aliases this dependency.",
+        "evidence": [
+          {
+            "source": "deps",
+            "path": "backend/app/api/deps.py",
+            "start_line": 30,
+            "end_line": 49,
+            "span_sha256": "a099d3874b320e87316c64ea59613a203f0430c3edcf3f684693664d36fd0f04",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F07",
+            "evidence": [
+              {
+                "source": "deps",
+                "path": "backend/app/api/deps.py",
+                "start_line": 30,
+                "end_line": 49,
+                "span_sha256": "a099d3874b320e87316c64ea59613a203f0430c3edcf3f684693664d36fd0f04"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": [
+          {
+            "id": "U01",
+            "type": "unknown",
+            "statement": "Actual deployment settings, signing-key value/rotation, live token validity, database state and email delivery are unobserved; no application or external service was run."
+          },
+          {
+            "id": "U04",
+            "type": "unknown",
+            "statement": "Missing/malformed bearer responses, malformed-subject database errors and library-specific validation behavior outside the explicit handlers were not executed or verified here."
+          }
+        ]
+      },
+      {
+        "key": "auth:fact:F08",
+        "id": "F08 Protected route consumers",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "GET /users/me and POST /login/test-token receive CurrentUser and return that user through UserPublic response models. get_current_active_superuser also receives CurrentUser and raises HTTP 403 if is_superuser is false; authentication and that privilege check are distinct steps.",
+        "evidence": [
+          {
+            "source": "users",
+            "path": "backend/app/api/routes/users.py",
+            "start_line": 29,
+            "end_line": 29,
+            "span_sha256": "e54b529a9313ff6c545aa8fd811bfe12c741b4fdbcb5942976a1945a15e967c2",
+            "quote": null
+          },
+          {
+            "source": "users",
+            "path": "backend/app/api/routes/users.py",
+            "start_line": 124,
+            "end_line": 129,
+            "span_sha256": "ecbfae5da6c0b973bd4bf12d60419bfee95e7d69b7c4bcec41f72587410d450d",
+            "quote": null
+          },
+          {
+            "source": "login",
+            "path": "backend/app/api/routes/login.py",
+            "start_line": 45,
+            "end_line": 50,
+            "span_sha256": "914e0cc6eff1e48967ee81739e185b81dae6c704b86fee3f5017b525b87f6591",
+            "quote": null
+          },
+          {
+            "source": "deps",
+            "path": "backend/app/api/deps.py",
+            "start_line": 52,
+            "end_line": 57,
+            "span_sha256": "c94346def4b88cca1b3bcf19e27ea0e7220026729866744de6d51f8b52030c9e",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F08",
+            "evidence": [
+              {
+                "source": "users",
+                "path": "backend/app/api/routes/users.py",
+                "start_line": 29,
+                "end_line": 29,
+                "span_sha256": "e54b529a9313ff6c545aa8fd811bfe12c741b4fdbcb5942976a1945a15e967c2"
+              },
+              {
+                "source": "users",
+                "path": "backend/app/api/routes/users.py",
+                "start_line": 124,
+                "end_line": 129,
+                "span_sha256": "ecbfae5da6c0b973bd4bf12d60419bfee95e7d69b7c4bcec41f72587410d450d"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 45,
+                "end_line": 50,
+                "span_sha256": "914e0cc6eff1e48967ee81739e185b81dae6c704b86fee3f5017b525b87f6591"
+              },
+              {
+                "source": "deps",
+                "path": "backend/app/api/deps.py",
+                "start_line": 52,
+                "end_line": 57,
+                "span_sha256": "c94346def4b88cca1b3bcf19e27ea0e7220026729866744de6d51f8b52030c9e"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F09",
+        "id": "F09 Login form and generated request",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "The login form validates username as email and password length at least 8, then invokes loginMutation. The generated LoginService.loginAccessToken sends POST /api/v1/login/access-token using URL-search-parameter body serialization and application/x-www-form-urlencoded.",
+        "evidence": [
+          {
+            "source": "loginUI",
+            "path": "frontend/src/routes/login.tsx",
+            "start_line": 25,
+            "end_line": 31,
+            "span_sha256": "8a776ab2fefe87da88da9a33641c3ee4d7fc27f104ff891c02a76eed1ca7f9a4",
+            "quote": null
+          },
+          {
+            "source": "loginUI",
+            "path": "frontend/src/routes/login.tsx",
+            "start_line": 65,
+            "end_line": 68,
+            "span_sha256": "85c8eb9f4ec8744bf04b1960478ad589d4594aa14e54b954711bc29e93abef19",
+            "quote": null
+          },
+          {
+            "source": "sdk",
+            "path": "frontend/src/client/sdk.gen.ts",
+            "start_line": 27,
+            "end_line": 38,
+            "span_sha256": "6645034a80aa852150c1ee0e3585aeedd8754c8da95b09edbc8786927bf32b0f",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F09",
+            "evidence": [
+              {
+                "source": "loginUI",
+                "path": "frontend/src/routes/login.tsx",
+                "start_line": 25,
+                "end_line": 31,
+                "span_sha256": "8a776ab2fefe87da88da9a33641c3ee4d7fc27f104ff891c02a76eed1ca7f9a4"
+              },
+              {
+                "source": "loginUI",
+                "path": "frontend/src/routes/login.tsx",
+                "start_line": 65,
+                "end_line": 68,
+                "span_sha256": "85c8eb9f4ec8744bf04b1960478ad589d4594aa14e54b954711bc29e93abef19"
+              },
+              {
+                "source": "sdk",
+                "path": "frontend/src/client/sdk.gen.ts",
+                "start_line": 27,
+                "end_line": 38,
+                "span_sha256": "6645034a80aa852150c1ee0e3585aeedd8754c8da95b09edbc8786927bf32b0f"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F10",
+        "id": "F10 Successful browser login",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "useAuth.login calls LoginService.loginAccessToken, stores response.data.access_token in localStorage under 'access_token', and its mutation's success handler navigates to '/'.",
+        "evidence": [
+          {
+            "source": "auth",
+            "path": "frontend/src/hooks/useAuth.ts",
+            "start_line": 41,
+            "end_line": 54,
+            "span_sha256": "373286eb9fbff68f91b107538ff22d5a85cdd6c92f114d4b590914ae030b9d0b",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F10",
+            "evidence": [
+              {
+                "source": "auth",
+                "path": "frontend/src/hooks/useAuth.ts",
+                "start_line": 41,
+                "end_line": 54,
+                "span_sha256": "373286eb9fbff68f91b107538ff22d5a85cdd6c92f114d4b590914ae030b9d0b"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F11",
+        "id": "F11 Presence-based browser gating",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "isLoggedIn only checks that localStorage.getItem('access_token') is not null. It enables the ['currentUser'] query, which calls UsersService.readUserMe. The protected layout redirects to /login when it is false; the login route redirects to / when true. These checks do not decode or validate the token.",
+        "evidence": [
+          {
+            "source": "auth",
+            "path": "frontend/src/hooks/useAuth.ts",
+            "start_line": 14,
+            "end_line": 27,
+            "span_sha256": "d313dddf44552a035c533b4c67e71dc59d271c6c108b534aa35e296b6be321d0",
+            "quote": null
+          },
+          {
+            "source": "layout",
+            "path": "frontend/src/routes/_layout.tsx",
+            "start_line": 12,
+            "end_line": 21,
+            "span_sha256": "6de8fef24363fd82a0c67df985323fc62cc8743974fc0020df020617d379ac8c",
+            "quote": null
+          },
+          {
+            "source": "loginUI",
+            "path": "frontend/src/routes/login.tsx",
+            "start_line": 35,
+            "end_line": 43,
+            "span_sha256": "0cf643c9ffbb49a6980d3efb645248e767af2e9d3f3dc32caf954ecf3fa1ef5a",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F11",
+            "evidence": [
+              {
+                "source": "auth",
+                "path": "frontend/src/hooks/useAuth.ts",
+                "start_line": 14,
+                "end_line": 27,
+                "span_sha256": "d313dddf44552a035c533b4c67e71dc59d271c6c108b534aa35e296b6be321d0"
+              },
+              {
+                "source": "layout",
+                "path": "frontend/src/routes/_layout.tsx",
+                "start_line": 12,
+                "end_line": 21,
+                "span_sha256": "6de8fef24363fd82a0c67df985323fc62cc8743974fc0020df020617d379ac8c"
+              },
+              {
+                "source": "loginUI",
+                "path": "frontend/src/routes/login.tsx",
+                "start_line": 35,
+                "end_line": 43,
+                "span_sha256": "0cf643c9ffbb49a6980d3efb645248e767af2e9d3f3dc32caf954ecf3fa1ef5a"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F12",
+        "id": "F12 Client token supplier",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "main.tsx configures the shared generated client with baseURL VITE_API_URL or empty string and an auth callback that reads the current localStorage access_token or returns empty string. The SDK imports that same generated client; the token value is read through a callback, not captured once at initialization.",
+        "evidence": [
+          {
+            "source": "main",
+            "path": "frontend/src/main.tsx",
+            "start_line": 11,
+            "end_line": 20,
+            "span_sha256": "d2aaa0daf566f77f8000419eca44863fb3756a83de0f0ce7ac2d44f0a6150c52",
+            "quote": null
+          },
+          {
+            "source": "sdk",
+            "path": "frontend/src/client/sdk.gen.ts",
+            "start_line": 3,
+            "end_line": 4,
+            "span_sha256": "616ded1bd19b9ecf7f85f3e75d454543861d056d8d3fda9a0eb7a27598b8ab6b",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F12",
+            "evidence": [
+              {
+                "source": "main",
+                "path": "frontend/src/main.tsx",
+                "start_line": 11,
+                "end_line": 20,
+                "span_sha256": "d2aaa0daf566f77f8000419eca44863fb3756a83de0f0ce7ac2d44f0a6150c52"
+              },
+              {
+                "source": "sdk",
+                "path": "frontend/src/client/sdk.gen.ts",
+                "start_line": 3,
+                "end_line": 4,
+                "span_sha256": "616ded1bd19b9ecf7f85f3e75d454543861d056d8d3fda9a0eb7a27598b8ab6b"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F13",
+        "id": "F13 Generated bearer header plumbing",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "The generated request path calls setAuthParams when opts.security exists. That helper iterates the security schemes and obtains a token with getAuthToken; bearer auth prefixes a nonempty token with 'Bearer '. With no explicit name or location, setAuthParams writes the Authorization header; empty token results are skipped.",
+        "evidence": [
+          {
+            "source": "client",
+            "path": "frontend/src/client/client/client.gen.ts",
+            "start_line": 38,
+            "end_line": 54,
+            "span_sha256": "83673f0e1c7cc29f1c0e604b97bbfed60ef0872330aa7895c655450c00714c6c",
+            "quote": null
+          },
+          {
+            "source": "authParams",
+            "path": "frontend/src/client/client/utils.gen.ts",
+            "start_line": 86,
+            "end_line": 125,
+            "span_sha256": "c4ed84a77a24d71de2e8834c9f4adaa0ed3806236b0f9d8769318c8b11a182cf",
+            "quote": null
+          },
+          {
+            "source": "bearer",
+            "path": "frontend/src/client/core/auth.gen.ts",
+            "start_line": 22,
+            "end_line": 34,
+            "span_sha256": "efe0bb2d7befe1e8bfba09f4d27aa70e25f9789e4a6afe789f78b4a69d4c3a10",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F13",
+            "evidence": [
+              {
+                "source": "client",
+                "path": "frontend/src/client/client/client.gen.ts",
+                "start_line": 38,
+                "end_line": 54,
+                "span_sha256": "83673f0e1c7cc29f1c0e604b97bbfed60ef0872330aa7895c655450c00714c6c"
+              },
+              {
+                "source": "authParams",
+                "path": "frontend/src/client/client/utils.gen.ts",
+                "start_line": 86,
+                "end_line": 125,
+                "span_sha256": "c4ed84a77a24d71de2e8834c9f4adaa0ed3806236b0f9d8769318c8b11a182cf"
+              },
+              {
+                "source": "bearer",
+                "path": "frontend/src/client/core/auth.gen.ts",
+                "start_line": 22,
+                "end_line": 34,
+                "span_sha256": "efe0bb2d7befe1e8bfba09f4d27aa70e25f9789e4a6afe789f78b4a69d4c3a10"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F14",
+        "id": "F14 Current-user request contract",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "UsersService.readUserMe declares bearer HTTP security and GET /api/v1/users/me. useAuth's currentUser query invokes it. The server endpoint resolves CurrentUser before returning the user, so local token presence is followed by server-side decoding and database checks on this request.",
+        "evidence": [
+          {
+            "source": "sdk",
+            "path": "frontend/src/client/sdk.gen.ts",
+            "start_line": 151,
+            "end_line": 158,
+            "span_sha256": "0ce2d65fb5cd58acab3bea255eaef3c59316ccca4063bbb9fafbc20b8eb9f245",
+            "quote": null
+          },
+          {
+            "source": "auth",
+            "path": "frontend/src/hooks/useAuth.ts",
+            "start_line": 23,
+            "end_line": 27,
+            "span_sha256": "b919f62fa4927bc5aabbaa519736182af16c36e338a02fab0d9821b0c0fbec7b",
+            "quote": null
+          },
+          {
+            "source": "users",
+            "path": "backend/app/api/routes/users.py",
+            "start_line": 124,
+            "end_line": 129,
+            "span_sha256": "ecbfae5da6c0b973bd4bf12d60419bfee95e7d69b7c4bcec41f72587410d450d",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F14",
+            "evidence": [
+              {
+                "source": "sdk",
+                "path": "frontend/src/client/sdk.gen.ts",
+                "start_line": 151,
+                "end_line": 158,
+                "span_sha256": "0ce2d65fb5cd58acab3bea255eaef3c59316ccca4063bbb9fafbc20b8eb9f245"
+              },
+              {
+                "source": "auth",
+                "path": "frontend/src/hooks/useAuth.ts",
+                "start_line": 23,
+                "end_line": 27,
+                "span_sha256": "b919f62fa4927bc5aabbaa519736182af16c36e338a02fab0d9821b0c0fbec7b"
+              },
+              {
+                "source": "users",
+                "path": "backend/app/api/routes/users.py",
+                "start_line": 124,
+                "end_line": 129,
+                "span_sha256": "ecbfae5da6c0b973bd4bf12d60419bfee95e7d69b7c4bcec41f72587410d450d"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F15",
+        "id": "F15 Global authentication-error cleanup",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "Both QueryCache and MutationCache use handleApiError. For AxiosError responses with status 401 or 403, it removes localStorage access_token and assigns window.location.href='/login'. This branch does not include 400 or 404, which get_current_user can return for inactive or missing users.",
+        "evidence": [
+          {
+            "source": "main",
+            "path": "frontend/src/main.tsx",
+            "start_line": 22,
+            "end_line": 38,
+            "span_sha256": "ab6c9bafeb4c6350e39210dbb908fec03118f2e5e95d934cea5dbccb12a8a599",
+            "quote": null
+          },
+          {
+            "source": "deps",
+            "path": "backend/app/api/deps.py",
+            "start_line": 37,
+            "end_line": 45,
+            "span_sha256": "145505cf8395ead50e6a2ac3172b0b0f715e9ad5dab301da52f718d0809be466",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F15",
+            "evidence": [
+              {
+                "source": "main",
+                "path": "frontend/src/main.tsx",
+                "start_line": 22,
+                "end_line": 38,
+                "span_sha256": "ab6c9bafeb4c6350e39210dbb908fec03118f2e5e95d934cea5dbccb12a8a599"
+              },
+              {
+                "source": "deps",
+                "path": "backend/app/api/deps.py",
+                "start_line": 37,
+                "end_line": 45,
+                "span_sha256": "145505cf8395ead50e6a2ac3172b0b0f715e9ad5dab301da52f718d0809be466"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F16",
+        "id": "F16 Explicit browser logout",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "useAuth.logout removes localStorage access_token and navigates to /login. This helper contains no server request or query-cache clear. Its local cleanup alone does not establish server-side revocation of an already issued JWT.",
+        "evidence": [
+          {
+            "source": "auth",
+            "path": "frontend/src/hooks/useAuth.ts",
+            "start_line": 56,
+            "end_line": 59,
+            "span_sha256": "ee4051f9641bea696f3fbca149cba9017ebfebddc7a88c6e4469d41ceb15cf77",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F16",
+            "evidence": [
+              {
+                "source": "auth",
+                "path": "frontend/src/hooks/useAuth.ts",
+                "start_line": 56,
+                "end_line": 59,
+                "span_sha256": "ee4051f9641bea696f3fbca149cba9017ebfebddc7a88c6e4469d41ceb15cf77"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": [
+          {
+            "id": "U03",
+            "type": "unknown",
+            "statement": "Single-use reset guarantees, revocation after password changes, refresh/session policy and operational logout guarantees beyond the cited paths remain unestablished."
+          }
+        ]
+      },
+      {
+        "key": "auth:fact:F17",
+        "id": "F17 Recovery request",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "POST /password-recovery/{email} looks up the email and, only if a user exists, creates a reset token, renders the recovery email and sends it. The normal return message is identical for either lookup result. The browser recovery action supplies the email path parameter and displays a success toast after a successful request.",
+        "evidence": [
+          {
+            "source": "login",
+            "path": "backend/app/api/routes/login.py",
+            "start_line": 53,
+            "end_line": 74,
+            "span_sha256": "60e5d3792ba31c04e6e48292b4f4d0e7346686c6ab08b743246774920193941d",
+            "quote": null
+          },
+          {
+            "source": "recoverUI",
+            "path": "frontend/src/routes/recover-password.tsx",
+            "start_line": 60,
+            "end_line": 73,
+            "span_sha256": "4eebb5bec38d7f05699cbc45785aa41d02396b78b9748f0f2f9dd80681430542",
+            "quote": null
+          },
+          {
+            "source": "sdk",
+            "path": "frontend/src/client/sdk.gen.ts",
+            "start_line": 59,
+            "end_line": 65,
+            "span_sha256": "da8cbfce2b15ca31ef11faaed9584d4dee49e6ec911f32ee6a87d2d760d1ed35",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F17",
+            "evidence": [
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 53,
+                "end_line": 74,
+                "span_sha256": "60e5d3792ba31c04e6e48292b4f4d0e7346686c6ab08b743246774920193941d"
+              },
+              {
+                "source": "recoverUI",
+                "path": "frontend/src/routes/recover-password.tsx",
+                "start_line": 60,
+                "end_line": 73,
+                "span_sha256": "4eebb5bec38d7f05699cbc45785aa41d02396b78b9748f0f2f9dd80681430542"
+              },
+              {
+                "source": "sdk",
+                "path": "frontend/src/client/sdk.gen.ts",
+                "start_line": 59,
+                "end_line": 65,
+                "span_sha256": "da8cbfce2b15ca31ef11faaed9584d4dee49e6ec911f32ee6a87d2d760d1ed35"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": [
+          {
+            "id": "U01",
+            "type": "unknown",
+            "statement": "Actual deployment settings, signing-key value/rotation, live token validity, database state and email delivery are unobserved; no application or external service was run."
+          }
+        ]
+      },
+      {
+        "key": "auth:fact:F18",
+        "id": "F18 Recovery link and route entry",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "generate_reset_password_email embeds the token in FRONTEND_HOST/reset-password?token=... and includes EMAIL_RESET_TOKEN_EXPIRE_HOURS in template context. The reset route parses token as a string (fallback empty), redirects locally logged-in users to /, and redirects an absent token to /login.",
+        "evidence": [
+          {
+            "source": "utils",
+            "path": "backend/app/utils.py",
+            "start_line": 70,
+            "end_line": 84,
+            "span_sha256": "dcc78ece69cf7306910113ca1c0b9dd5942ffdf4a044e62a9be451e25559cae4",
+            "quote": null
+          },
+          {
+            "source": "resetUI",
+            "path": "frontend/src/routes/reset-password.tsx",
+            "start_line": 28,
+            "end_line": 30,
+            "span_sha256": "948dfa53f39aa939ffb15f46bc2207e719b4269d5c718fcc4d9924112c4563de",
+            "quote": null
+          },
+          {
+            "source": "resetUI",
+            "path": "frontend/src/routes/reset-password.tsx",
+            "start_line": 49,
+            "end_line": 59,
+            "span_sha256": "0124848caeb6e125e22565e96eee6d9508f7fb0ed30cd067694b861292ecaaea",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F18",
+            "evidence": [
+              {
+                "source": "utils",
+                "path": "backend/app/utils.py",
+                "start_line": 70,
+                "end_line": 84,
+                "span_sha256": "dcc78ece69cf7306910113ca1c0b9dd5942ffdf4a044e62a9be451e25559cae4"
+              },
+              {
+                "source": "resetUI",
+                "path": "frontend/src/routes/reset-password.tsx",
+                "start_line": 28,
+                "end_line": 30,
+                "span_sha256": "948dfa53f39aa939ffb15f46bc2207e719b4269d5c718fcc4d9924112c4563de"
+              },
+              {
+                "source": "resetUI",
+                "path": "frontend/src/routes/reset-password.tsx",
+                "start_line": 49,
+                "end_line": 59,
+                "span_sha256": "0124848caeb6e125e22565e96eee6d9508f7fb0ed30cd067694b861292ecaaea"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F19",
+        "id": "F19 Password-reset JWT creation",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "generate_password_reset_token uses EMAIL_RESET_TOKEN_EXPIRE_HOURS, UTC now, exp as a timestamp, nbf as now, and the email string as sub. It signs with the same settings.SECRET_KEY and security.ALGORITHM used for access tokens; the subject meaning and claims differ from the access-token constructor.",
+        "evidence": [
+          {
+            "source": "utils",
+            "path": "backend/app/utils.py",
+            "start_line": 105,
+            "end_line": 115,
+            "span_sha256": "48227acf13df64f5092a99d53faf8265b1963151ac2e66174f3154d6e95062a2",
+            "quote": null
+          },
+          {
+            "source": "security",
+            "path": "backend/app/core/security.py",
+            "start_line": 19,
+            "end_line": 26,
+            "span_sha256": "c32a79445e65f6cfa9aad32590135c85d3af15c4103d36f9724ef564b1c0be47",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F19",
+            "evidence": [
+              {
+                "source": "utils",
+                "path": "backend/app/utils.py",
+                "start_line": 105,
+                "end_line": 115,
+                "span_sha256": "48227acf13df64f5092a99d53faf8265b1963151ac2e66174f3154d6e95062a2"
+              },
+              {
+                "source": "security",
+                "path": "backend/app/core/security.py",
+                "start_line": 19,
+                "end_line": 26,
+                "span_sha256": "c32a79445e65f6cfa9aad32590135c85d3af15c4103d36f9724ef564b1c0be47"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F20",
+        "id": "F20 Password-reset token decoder",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "verify_password_reset_token decodes with SECRET_KEY and security.ALGORITHM and returns str(decoded_token['sub']); it catches InvalidTokenError and returns None. The shown access and reset decoders do not explicitly check a token-purpose claim. This source reading is not a claim that tokens are interchangeable through all downstream checks.",
+        "evidence": [
+          {
+            "source": "utils",
+            "path": "backend/app/utils.py",
+            "start_line": 118,
+            "end_line": 125,
+            "span_sha256": "5c9ee77d5430020681880a9e094d945e3f5e713f8e104ca15296b0a40cc17085",
+            "quote": null
+          },
+          {
+            "source": "deps",
+            "path": "backend/app/api/deps.py",
+            "start_line": 30,
+            "end_line": 45,
+            "span_sha256": "d63797c8f1166020db0720e541c73e27761f03970a1429fbd5f1a739544bdcbb",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F20",
+            "evidence": [
+              {
+                "source": "utils",
+                "path": "backend/app/utils.py",
+                "start_line": 118,
+                "end_line": 125,
+                "span_sha256": "5c9ee77d5430020681880a9e094d945e3f5e713f8e104ca15296b0a40cc17085"
+              },
+              {
+                "source": "deps",
+                "path": "backend/app/api/deps.py",
+                "start_line": 30,
+                "end_line": 45,
+                "span_sha256": "d63797c8f1166020db0720e541c73e27761f03970a1429fbd5f1a739544bdcbb"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": [
+          {
+            "id": "U03",
+            "type": "unknown",
+            "statement": "Single-use reset guarantees, revocation after password changes, refresh/session policy and operational logout guarantees beyond the cited paths remain unestablished."
+          },
+          {
+            "id": "U04",
+            "type": "unknown",
+            "statement": "Missing/malformed bearer responses, malformed-subject database errors and library-specific validation behavior outside the explicit handlers were not executed or verified here."
+          }
+        ]
+      },
+      {
+        "key": "auth:fact:F21",
+        "id": "F21 Reset password endpoint and persistence",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "POST /reset-password/ takes NewPassword, verifies the supplied token, treats the returned subject as an email, and looks up that email. A falsey verifier result or missing user yields 400 'Invalid token'; an inactive user yields 400 'Inactive user'. It calls crud.update_user with the new password, which hashes it and commits the update.",
+        "evidence": [
+          {
+            "source": "login",
+            "path": "backend/app/api/routes/login.py",
+            "start_line": 77,
+            "end_line": 97,
+            "span_sha256": "d0d94c6d7d2f6b7d23f2eaf01743cdc23a4372cd6222b29f504245ac40323d52",
+            "quote": null
+          },
+          {
+            "source": "crud",
+            "path": "backend/app/crud.py",
+            "start_line": 20,
+            "end_line": 31,
+            "span_sha256": "e7d8adf45ad8e3c9fad19a63133a7ad9ebafa3a7738c49862fbffd47187bacd2",
+            "quote": null
+          },
+          {
+            "source": "models",
+            "path": "backend/app/models.py",
+            "start_line": 124,
+            "end_line": 126,
+            "span_sha256": "ecf5aef2bdbedcebb54fbe4f098dca735fdcc065d1ff77a762c79586e9b91466",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F21",
+            "evidence": [
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 77,
+                "end_line": 97,
+                "span_sha256": "d0d94c6d7d2f6b7d23f2eaf01743cdc23a4372cd6222b29f504245ac40323d52"
+              },
+              {
+                "source": "crud",
+                "path": "backend/app/crud.py",
+                "start_line": 20,
+                "end_line": 31,
+                "span_sha256": "e7d8adf45ad8e3c9fad19a63133a7ad9ebafa3a7738c49862fbffd47187bacd2"
+              },
+              {
+                "source": "models",
+                "path": "backend/app/models.py",
+                "start_line": 124,
+                "end_line": 126,
+                "span_sha256": "ecf5aef2bdbedcebb54fbe4f098dca735fdcc065d1ff77a762c79586e9b91466"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": [
+          {
+            "id": "U03",
+            "type": "unknown",
+            "statement": "Single-use reset guarantees, revocation after password changes, refresh/session policy and operational logout guarantees beyond the cited paths remain unestablished."
+          }
+        ]
+      },
+      {
+        "key": "auth:fact:F22",
+        "id": "F22 Reset form submission",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "The reset form checks a minimum 8-character new password and matching confirmation. It submits only new_password and the URL token to LoginService.resetPassword; the generated SDK posts JSON to /api/v1/reset-password/. Success resets the form and navigates to /login; this path does not store an access token.",
+        "evidence": [
+          {
+            "source": "resetUI",
+            "path": "frontend/src/routes/reset-password.tsx",
+            "start_line": 32,
+            "end_line": 45,
+            "span_sha256": "fbf4398cf91a1157ab10a11fad1b2cc4fcc3b4f130eff6a87800ee8821a18bba",
+            "quote": null
+          },
+          {
+            "source": "resetUI",
+            "path": "frontend/src/routes/reset-password.tsx",
+            "start_line": 69,
+            "end_line": 97,
+            "span_sha256": "04cb9f6034df24bc12ddc270995fdc03599c24f6251db057927b70b48f4090a9",
+            "quote": null
+          },
+          {
+            "source": "sdk",
+            "path": "frontend/src/client/sdk.gen.ts",
+            "start_line": 72,
+            "end_line": 82,
+            "span_sha256": "9c14c7963e0f94ddccdab9d099cdd77d31c83194ba35ea5d79fa4e930d057081",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F22",
+            "evidence": [
+              {
+                "source": "resetUI",
+                "path": "frontend/src/routes/reset-password.tsx",
+                "start_line": 32,
+                "end_line": 45,
+                "span_sha256": "fbf4398cf91a1157ab10a11fad1b2cc4fcc3b4f130eff6a87800ee8821a18bba"
+              },
+              {
+                "source": "resetUI",
+                "path": "frontend/src/routes/reset-password.tsx",
+                "start_line": 69,
+                "end_line": 97,
+                "span_sha256": "04cb9f6034df24bc12ddc270995fdc03599c24f6251db057927b70b48f4090a9"
+              },
+              {
+                "source": "sdk",
+                "path": "frontend/src/client/sdk.gen.ts",
+                "start_line": 72,
+                "end_line": 82,
+                "span_sha256": "9c14c7963e0f94ddccdab9d099cdd77d31c83194ba35ea5d79fa4e930d057081"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      },
+      {
+        "key": "auth:fact:F23",
+        "id": "F23 Authenticated password change",
+        "skill": "auth-token-context",
+        "health": "UNKNOWN",
+        "definition": "PATCH /users/me/password receives CurrentUser, verifies current_password against its hash, rejects an incorrect current password or an unchanged new password with 400, hashes the new password and commits. This authenticated path differs from the recovery endpoint, which resolves the user from the reset token's email subject.",
+        "evidence": [
+          {
+            "source": "users",
+            "path": "backend/app/api/routes/users.py",
+            "start_line": 103,
+            "end_line": 121,
+            "span_sha256": "f32f12566e2576b7d7d00232c08f91e1572d646d5b30453273f6bbf4e3696591",
+            "quote": null
+          },
+          {
+            "source": "login",
+            "path": "backend/app/api/routes/login.py",
+            "start_line": 77,
+            "end_line": 96,
+            "span_sha256": "d9d1467a0379c94f35d679f9bd1f6894fe7b62a4a42a55b6c80a563a8b061d0d",
+            "quote": null
+          }
+        ],
+        "bindings": [
+          {
+            "id": "F23",
+            "evidence": [
+              {
+                "source": "users",
+                "path": "backend/app/api/routes/users.py",
+                "start_line": 103,
+                "end_line": 121,
+                "span_sha256": "f32f12566e2576b7d7d00232c08f91e1572d646d5b30453273f6bbf4e3696591"
+              },
+              {
+                "source": "login",
+                "path": "backend/app/api/routes/login.py",
+                "start_line": 77,
+                "end_line": 96,
+                "span_sha256": "d9d1467a0379c94f35d679f9bd1f6894fe7b62a4a42a55b6c80a563a8b061d0d"
+              }
+            ]
+          }
+        ],
+        "rules": [],
+        "blockers": []
+      }
+    ],
+    "graph": {
+      "edges": [
+        {
+          "source": "auth:fact:F01",
+          "target": "auth:source:cfg",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: cfg:22–25; cfg:57; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F01",
+          "target": "auth:source:api",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: api:6–10; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F01",
+          "target": "auth:source:app",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: app:35–36; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F02",
+          "target": "auth:source:login",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: login:23–42; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F03",
+          "target": "auth:source:crud",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: crud:34–37; crud:45–60; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F03",
+          "target": "auth:source:security",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: security:11–16; security:29–36; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F04",
+          "target": "auth:source:security",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: security:19–26; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F04",
+          "target": "auth:source:login",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: login:37–42; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F05",
+          "target": "auth:source:models",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: models:13–17; models:50–61; models:113–126; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F06",
+          "target": "auth:source:deps",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: deps:16–27; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F07",
+          "target": "auth:source:deps",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: deps:30–49; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F08",
+          "target": "auth:source:users",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: users:29; users:124–129; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F08",
+          "target": "auth:source:login",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: login:45–50; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F08",
+          "target": "auth:source:deps",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: deps:52–57; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F09",
+          "target": "auth:source:loginUI",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: loginUI:25–31; loginUI:65–68; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F09",
+          "target": "auth:source:sdk",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: sdk:27–38; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F10",
+          "target": "auth:source:auth",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: auth:41–54; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F11",
+          "target": "auth:source:auth",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: auth:14–27; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F11",
+          "target": "auth:source:layout",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: layout:12–21; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F11",
+          "target": "auth:source:loginUI",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: loginUI:35–43; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F12",
+          "target": "auth:source:main",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: main:11–20; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F12",
+          "target": "auth:source:sdk",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: sdk:3–4; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F13",
+          "target": "auth:source:client",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: client:38–54; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F13",
+          "target": "auth:source:authParams",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: authParams:86–125; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F13",
+          "target": "auth:source:bearer",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: bearer:22–34; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F14",
+          "target": "auth:source:sdk",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: sdk:151–158; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F14",
+          "target": "auth:source:auth",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: auth:23–27; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F14",
+          "target": "auth:source:users",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: users:124–129; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F15",
+          "target": "auth:source:main",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: main:22–38; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F15",
+          "target": "auth:source:deps",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: deps:37–45; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F16",
+          "target": "auth:source:auth",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: auth:56–59; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F17",
+          "target": "auth:source:login",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: login:53–74; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F17",
+          "target": "auth:source:recoverUI",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: recoverUI:60–73; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F17",
+          "target": "auth:source:sdk",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: sdk:59–65; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F18",
+          "target": "auth:source:utils",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: utils:70–84; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F18",
+          "target": "auth:source:resetUI",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: resetUI:28–30; resetUI:49–59; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F19",
+          "target": "auth:source:utils",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: utils:105–115; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F19",
+          "target": "auth:source:security",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: security:19–26; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F20",
+          "target": "auth:source:utils",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: utils:118–125; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F20",
+          "target": "auth:source:deps",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: deps:30–45; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F21",
+          "target": "auth:source:login",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: login:77–97; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F21",
+          "target": "auth:source:crud",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: crud:20–31; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F21",
+          "target": "auth:source:models",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: models:124–126; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F22",
+          "target": "auth:source:resetUI",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: resetUI:32–45; resetUI:69–97; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F22",
+          "target": "auth:source:sdk",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: sdk:72–82; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F23",
+          "target": "auth:source:users",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: users:103–121; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F23",
+          "target": "auth:source:login",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: login:77–96; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F24",
+          "target": "auth:source:security",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: security:22–26; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F24",
+          "target": "auth:source:utils",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: utils:105–125; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F24",
+          "target": "auth:source:login",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: login:77–97; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F24",
+          "target": "auth:source:auth",
+          "relation": "DEPENDS_ON",
+          "label": "Cited implementation: auth:56–59; source attribution, not a runtime deployment link."
+        },
+        {
+          "source": "auth:fact:F02",
+          "target": "auth:fact:F03",
+          "relation": "CALLS",
+          "label": "Login verifies credentials through crud.authenticate. Evidence: F02, F03."
+        },
+        {
+          "source": "auth:fact:F02",
+          "target": "auth:fact:F04",
+          "relation": "CALLS",
+          "label": "Login issues the UUID-subject access JWT. Evidence: F02, F04."
+        },
+        {
+          "source": "auth:fact:F02",
+          "target": "auth:fact:F01",
+          "relation": "DEPENDS_ON",
+          "label": "Login uses the configured access lifetime. Evidence: F01, F02."
+        },
+        {
+          "source": "auth:fact:F04",
+          "target": "auth:fact:F05",
+          "relation": "DEPENDS_ON",
+          "label": "Login's access subject is the User UUID. Evidence: F02, F04, F05."
+        },
+        {
+          "source": "auth:fact:F07",
+          "target": "auth:fact:F06",
+          "relation": "DEPENDS_ON",
+          "label": "CurrentUser receives the injected bearer token and session. Evidence: F06, F07."
+        },
+        {
+          "source": "auth:fact:F07",
+          "target": "auth:fact:F04",
+          "relation": "CONSUMES",
+          "label": "CurrentUser decodes the access-token representation using the shared signer settings. Evidence: F04, F07."
+        },
+        {
+          "source": "auth:fact:F07",
+          "target": "auth:fact:F05",
+          "relation": "DEPENDS_ON",
+          "label": "CurrentUser validates TokenPayload and resolves the User primary key. Evidence: F05, F07."
+        },
+        {
+          "source": "auth:fact:F08",
+          "target": "auth:fact:F07",
+          "relation": "DEPENDS_ON",
+          "label": "Protected server consumers resolve CurrentUser. Evidence: F07, F08."
+        },
+        {
+          "source": "auth:fact:F09",
+          "target": "auth:fact:F10",
+          "relation": "CALLS",
+          "label": "Login form submits through the useAuth login mutation. Evidence: F09, F10."
+        },
+        {
+          "source": "auth:fact:F10",
+          "target": "auth:fact:F02",
+          "relation": "CALLS",
+          "label": "Browser login uses the generated request for the server token endpoint. Evidence: F02, F09, F10."
+        },
+        {
+          "source": "auth:fact:F11",
+          "target": "auth:fact:F10",
+          "relation": "DEPENDS_ON",
+          "label": "Presence gating and currentUser-query enabling read the key written at login. Evidence: F10, F11."
+        },
+        {
+          "source": "auth:fact:F12",
+          "target": "auth:fact:F10",
+          "relation": "DEPENDS_ON",
+          "label": "The auth callback reads the same persisted access_token key. Evidence: F10, F12."
+        },
+        {
+          "source": "auth:fact:F13",
+          "target": "auth:fact:F12",
+          "relation": "DEPENDS_ON",
+          "label": "Generated auth processing resolves the configured auth callback. Evidence: F12, F13."
+        },
+        {
+          "source": "auth:fact:F14",
+          "target": "auth:fact:F13",
+          "relation": "DEPENDS_ON",
+          "label": "The profile SDK request declares the bearer security metadata. Evidence: F13, F14."
+        },
+        {
+          "source": "auth:fact:F14",
+          "target": "auth:fact:F08",
+          "relation": "CALLS",
+          "label": "The profile request targets the protected users/me endpoint. Evidence: F08, F14."
+        },
+        {
+          "source": "auth:fact:F11",
+          "target": "auth:fact:F14",
+          "relation": "CALLS",
+          "label": "The enabled currentUser query invokes readUserMe. Evidence: F11, F14."
+        },
+        {
+          "source": "auth:fact:F15",
+          "target": "auth:fact:F07",
+          "relation": "DEPENDS_ON",
+          "label": "Frontend cleanup handles 403 decoder errors; 400 and 404 are outside its branch. Evidence: F07, F15."
+        },
+        {
+          "source": "auth:fact:F16",
+          "target": "auth:fact:F10",
+          "relation": "DEPENDS_ON",
+          "label": "Logout removes the same access_token key login stores. Evidence: F10, F16."
+        },
+        {
+          "source": "auth:fact:F17",
+          "target": "auth:fact:F19",
+          "relation": "CALLS",
+          "label": "Recovery creates an email-subject reset token. Evidence: F17, F19."
+        },
+        {
+          "source": "auth:fact:F17",
+          "target": "auth:fact:F18",
+          "relation": "CALLS",
+          "label": "Recovery renders the reset-token email link. Evidence: F17, F18."
+        },
+        {
+          "source": "auth:fact:F18",
+          "target": "auth:fact:F19",
+          "relation": "CONSUMES",
+          "label": "The recovery link embeds the reset token. Evidence: F18, F19."
+        },
+        {
+          "source": "auth:fact:F19",
+          "target": "auth:fact:F01",
+          "relation": "DEPENDS_ON",
+          "label": "Reset generation uses the configured reset lifetime. Evidence: F01, F19."
+        },
+        {
+          "source": "auth:fact:F20",
+          "target": "auth:fact:F19",
+          "relation": "CONSUMES",
+          "label": "The reset verifier decodes the email-subject token representation. Evidence: F19, F20."
+        },
+        {
+          "source": "auth:fact:F21",
+          "target": "auth:fact:F20",
+          "relation": "CALLS",
+          "label": "Reset obtains the lookup email from its token verifier. Evidence: F20, F21."
+        },
+        {
+          "source": "auth:fact:F21",
+          "target": "auth:fact:F03",
+          "relation": "DEPENDS_ON",
+          "label": "Reset persistence uses the same get_password_hash helper. Evidence: F03, F21."
+        },
+        {
+          "source": "auth:fact:F21",
+          "target": "auth:fact:F05",
+          "relation": "DEPENDS_ON",
+          "label": "Reset accepts NewPassword and looks up the unique User email. Evidence: F05, F21."
+        },
+        {
+          "source": "auth:fact:F22",
+          "target": "auth:fact:F18",
+          "relation": "DEPENDS_ON",
+          "label": "Reset submission takes its token from the recovery URL. Evidence: F18, F22."
+        },
+        {
+          "source": "auth:fact:F22",
+          "target": "auth:fact:F21",
+          "relation": "CALLS",
+          "label": "The reset form invokes the reset-password server endpoint. Evidence: F21, F22."
+        },
+        {
+          "source": "auth:fact:F23",
+          "target": "auth:fact:F07",
+          "relation": "DEPENDS_ON",
+          "label": "Authenticated password change resolves CurrentUser first. Evidence: F07, F23."
+        },
+        {
+          "source": "auth:fact:F23",
+          "target": "auth:fact:F03",
+          "relation": "DEPENDS_ON",
+          "label": "Authenticated change uses verification and hashing helpers. Evidence: F03, F23."
+        }
+      ]
+    },
+    "link_decided": [],
+    "link_watermarks": [],
+    "link_gaps": [],
+    "link_suggestions": {
+      "suggestions": []
+    },
+    "dependency_suggestions": {
+      "suggestions": []
+    }
+  },
+  "link_history": [],
+  "dependency_history": [],
+  "ownership": {
+    "status": "NOT_SCANNED",
+    "entities": [],
+    "people": []
+  }
+}

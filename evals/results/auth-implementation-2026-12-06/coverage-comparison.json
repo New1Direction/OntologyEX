@@ -1,0 +1,1426 @@
+{
+  "scope": "Separate deterministic graph probe, never shown to solvers; not a model outcome or runtime impact measurement.",
+  "rows": [
+    {
+      "bundle": "automatic",
+      "file": "backend/app/core/security.py",
+      "touched_total": 0,
+      "impacted_total": 0,
+      "unmapped_files": [
+        "backend/app/core/security.py"
+      ],
+      "result": {
+        "schema_version": 1,
+        "kind": "CHANGE_IMPACT",
+        "changed_files": 1,
+        "touched": [],
+        "touched_total": 0,
+        "impacted": [],
+        "impacted_total": 0,
+        "reconfirm_after_merge": [],
+        "unmapped_files": [
+          "backend/app/core/security.py"
+        ],
+        "semantics": "DECLARED_REACHABILITY_FROM_CHANGED_FILES_NOT_RUNTIME_IMPACT",
+        "execution_authorized": false
+      }
+    },
+    {
+      "bundle": "automatic",
+      "file": "backend/app/core/config.py",
+      "touched_total": 0,
+      "impacted_total": 0,
+      "unmapped_files": [
+        "backend/app/core/config.py"
+      ],
+      "result": {
+        "schema_version": 1,
+        "kind": "CHANGE_IMPACT",
+        "changed_files": 1,
+        "touched": [],
+        "touched_total": 0,
+        "impacted": [],
+        "impacted_total": 0,
+        "reconfirm_after_merge": [],
+        "unmapped_files": [
+          "backend/app/core/config.py"
+        ],
+        "semantics": "DECLARED_REACHABILITY_FROM_CHANGED_FILES_NOT_RUNTIME_IMPACT",
+        "execution_authorized": false
+      }
+    },
+    {
+      "bundle": "automatic",
+      "file": "backend/app/api/deps.py",
+      "touched_total": 0,
+      "impacted_total": 0,
+      "unmapped_files": [
+        "backend/app/api/deps.py"
+      ],
+      "result": {
+        "schema_version": 1,
+        "kind": "CHANGE_IMPACT",
+        "changed_files": 1,
+        "touched": [],
+        "touched_total": 0,
+        "impacted": [],
+        "impacted_total": 0,
+        "reconfirm_after_merge": [],
+        "unmapped_files": [
+          "backend/app/api/deps.py"
+        ],
+        "semantics": "DECLARED_REACHABILITY_FROM_CHANGED_FILES_NOT_RUNTIME_IMPACT",
+        "execution_authorized": false
+      }
+    },
+    {
+      "bundle": "automatic",
+      "file": "backend/app/utils.py",
+      "touched_total": 0,
+      "impacted_total": 0,
+      "unmapped_files": [
+        "backend/app/utils.py"
+      ],
+      "result": {
+        "schema_version": 1,
+        "kind": "CHANGE_IMPACT",
+        "changed_files": 1,
+        "touched": [],
+        "touched_total": 0,
+        "impacted": [],
+        "impacted_total": 0,
+        "reconfirm_after_merge": [],
+        "unmapped_files": [
+          "backend/app/utils.py"
+        ],
+        "semantics": "DECLARED_REACHABILITY_FROM_CHANGED_FILES_NOT_RUNTIME_IMPACT",
+        "execution_authorized": false
+      }
+    },
+    {
+      "bundle": "automatic",
+      "file": "backend/app/api/routes/login.py",
+      "touched_total": 5,
+      "impacted_total": 0,
+      "unmapped_files": [],
+      "result": {
+        "schema_version": 1,
+        "kind": "CHANGE_IMPACT",
+        "changed_files": 1,
+        "touched": [
+          {
+            "id": "discovery:api_route:backend/app/api/routes/login.py:POST%20/login/access-token",
+            "layer": "system",
+            "kind": "api_route",
+            "label": "POST /login/access-token",
+            "reasons": [
+              {
+                "reason": "DECLARED_IN_CHANGED_FILE",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "discovery:api_route:backend/app/api/routes/login.py:POST%20/login/test-token",
+            "layer": "system",
+            "kind": "api_route",
+            "label": "POST /login/test-token",
+            "reasons": [
+              {
+                "reason": "DECLARED_IN_CHANGED_FILE",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "discovery:api_route:backend/app/api/routes/login.py:POST%20/password-recovery-html-content/%7Bemail%7D",
+            "layer": "system",
+            "kind": "api_route",
+            "label": "POST /password-recovery-html-content/{email}",
+            "reasons": [
+              {
+                "reason": "DECLARED_IN_CHANGED_FILE",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "discovery:api_route:backend/app/api/routes/login.py:POST%20/password-recovery/%7Bemail%7D",
+            "layer": "system",
+            "kind": "api_route",
+            "label": "POST /password-recovery/{email}",
+            "reasons": [
+              {
+                "reason": "DECLARED_IN_CHANGED_FILE",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "discovery:api_route:backend/app/api/routes/login.py:POST%20/reset-password/",
+            "layer": "system",
+            "kind": "api_route",
+            "label": "POST /reset-password/",
+            "reasons": [
+              {
+                "reason": "DECLARED_IN_CHANGED_FILE",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          }
+        ],
+        "touched_total": 5,
+        "impacted": [],
+        "impacted_total": 0,
+        "reconfirm_after_merge": [],
+        "unmapped_files": [],
+        "semantics": "DECLARED_REACHABILITY_FROM_CHANGED_FILES_NOT_RUNTIME_IMPACT",
+        "execution_authorized": false
+      }
+    },
+    {
+      "bundle": "curated_auth",
+      "file": "backend/app/core/security.py",
+      "touched_total": 6,
+      "impacted_total": 17,
+      "unmapped_files": [],
+      "result": {
+        "schema_version": 1,
+        "kind": "CHANGE_IMPACT",
+        "changed_files": 1,
+        "touched": [
+          {
+            "id": "auth:workflow:token-lifecycle",
+            "layer": "business",
+            "kind": "business_object",
+            "label": "Authentication token lifecycle",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/core/security.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F03",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F03 Credential verification and hash update",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/core/security.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/core/security.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F04",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F04 Access JWT creation",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/core/security.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/core/security.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F19",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F19 Password-reset JWT creation",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/core/security.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/core/security.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F24",
+            "layer": "business",
+            "kind": "business_object",
+            "label": "F24 Session lifecycle boundaries",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/core/security.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/core/security.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:source:security",
+            "layer": "system",
+            "kind": "source_file",
+            "label": "backend/app/core/security.py",
+            "reasons": [
+              {
+                "reason": "DECLARED_IN_CHANGED_FILE",
+                "path": "backend/app/core/security.py",
+                "line_hit": null
+              }
+            ]
+          }
+        ],
+        "touched_total": 6,
+        "impacted": [
+          {
+            "id": "auth:fact:F02",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F02 Login endpoint",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 CALLS auth:fact:F03"
+            ],
+            "via": "auth:fact:F03"
+          },
+          {
+            "id": "auth:fact:F21",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F21 Reset password endpoint and persistence",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F21 DEPENDS_ON auth:fact:F03"
+            ],
+            "via": "auth:fact:F03"
+          },
+          {
+            "id": "auth:fact:F23",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F23 Authenticated password change",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F23 DEPENDS_ON auth:fact:F03"
+            ],
+            "via": "auth:fact:F03"
+          },
+          {
+            "id": "auth:fact:F07",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F07 Current-user decoding",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F07 CONSUMES auth:fact:F04"
+            ],
+            "via": "auth:fact:F04"
+          },
+          {
+            "id": "auth:fact:F17",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F17 Recovery request",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F17 CALLS auth:fact:F19"
+            ],
+            "via": "auth:fact:F19"
+          },
+          {
+            "id": "auth:fact:F18",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F18 Recovery link and route entry",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F18 CONSUMES auth:fact:F19"
+            ],
+            "via": "auth:fact:F19"
+          },
+          {
+            "id": "auth:fact:F20",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F20 Password-reset token decoder",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F20 CONSUMES auth:fact:F19"
+            ],
+            "via": "auth:fact:F19"
+          },
+          {
+            "id": "auth:fact:F10",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F10 Successful browser login",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 CALLS auth:fact:F03",
+              "auth:fact:F10 CALLS auth:fact:F02"
+            ],
+            "via": "auth:fact:F03"
+          },
+          {
+            "id": "auth:fact:F22",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F22 Reset form submission",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F21 DEPENDS_ON auth:fact:F03",
+              "auth:fact:F22 CALLS auth:fact:F21"
+            ],
+            "via": "auth:fact:F03"
+          },
+          {
+            "id": "auth:fact:F08",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F08 Protected route consumers",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F07 CONSUMES auth:fact:F04",
+              "auth:fact:F08 DEPENDS_ON auth:fact:F07"
+            ],
+            "via": "auth:fact:F04"
+          },
+          {
+            "id": "auth:fact:F15",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F15 Global authentication-error cleanup",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F07 CONSUMES auth:fact:F04",
+              "auth:fact:F15 DEPENDS_ON auth:fact:F07"
+            ],
+            "via": "auth:fact:F04"
+          },
+          {
+            "id": "auth:fact:F09",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F09 Login form and generated request",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 CALLS auth:fact:F03",
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F09 CALLS auth:fact:F10"
+            ],
+            "via": "auth:fact:F03"
+          },
+          {
+            "id": "auth:fact:F11",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F11 Presence-based browser gating",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 CALLS auth:fact:F03",
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F11 DEPENDS_ON auth:fact:F10"
+            ],
+            "via": "auth:fact:F03"
+          },
+          {
+            "id": "auth:fact:F12",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F12 Client token supplier",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 CALLS auth:fact:F03",
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F12 DEPENDS_ON auth:fact:F10"
+            ],
+            "via": "auth:fact:F03"
+          },
+          {
+            "id": "auth:fact:F16",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F16 Explicit browser logout",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 CALLS auth:fact:F03",
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F16 DEPENDS_ON auth:fact:F10"
+            ],
+            "via": "auth:fact:F03"
+          },
+          {
+            "id": "auth:fact:F14",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F14 Current-user request contract",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F07 CONSUMES auth:fact:F04",
+              "auth:fact:F08 DEPENDS_ON auth:fact:F07",
+              "auth:fact:F14 CALLS auth:fact:F08"
+            ],
+            "via": "auth:fact:F04"
+          },
+          {
+            "id": "auth:fact:F13",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F13 Generated bearer header plumbing",
+            "depth": 4,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 CALLS auth:fact:F03",
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F12 DEPENDS_ON auth:fact:F10",
+              "auth:fact:F13 DEPENDS_ON auth:fact:F12"
+            ],
+            "via": "auth:fact:F03"
+          }
+        ],
+        "impacted_total": 17,
+        "reconfirm_after_merge": [],
+        "unmapped_files": [],
+        "semantics": "DECLARED_REACHABILITY_FROM_CHANGED_FILES_NOT_RUNTIME_IMPACT",
+        "execution_authorized": false
+      }
+    },
+    {
+      "bundle": "curated_auth",
+      "file": "backend/app/core/config.py",
+      "touched_total": 3,
+      "impacted_total": 13,
+      "unmapped_files": [],
+      "result": {
+        "schema_version": 1,
+        "kind": "CHANGE_IMPACT",
+        "changed_files": 1,
+        "touched": [
+          {
+            "id": "auth:workflow:token-lifecycle",
+            "layer": "business",
+            "kind": "business_object",
+            "label": "Authentication token lifecycle",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/core/config.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F01",
+            "layer": "business",
+            "kind": "business_object",
+            "label": "F01 Routing and lifetime defaults",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/core/config.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/core/config.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:source:cfg",
+            "layer": "system",
+            "kind": "source_file",
+            "label": "backend/app/core/config.py",
+            "reasons": [
+              {
+                "reason": "DECLARED_IN_CHANGED_FILE",
+                "path": "backend/app/core/config.py",
+                "line_hit": null
+              }
+            ]
+          }
+        ],
+        "touched_total": 3,
+        "impacted": [
+          {
+            "id": "auth:fact:F02",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F02 Login endpoint",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 DEPENDS_ON auth:fact:F01"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F19",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F19 Password-reset JWT creation",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F19 DEPENDS_ON auth:fact:F01"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F10",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F10 Successful browser login",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F10 CALLS auth:fact:F02"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F17",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F17 Recovery request",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F19 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F17 CALLS auth:fact:F19"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F18",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F18 Recovery link and route entry",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F19 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F18 CONSUMES auth:fact:F19"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F20",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F20 Password-reset token decoder",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F19 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F20 CONSUMES auth:fact:F19"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F09",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F09 Login form and generated request",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F09 CALLS auth:fact:F10"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F11",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F11 Presence-based browser gating",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F11 DEPENDS_ON auth:fact:F10"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F12",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F12 Client token supplier",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F12 DEPENDS_ON auth:fact:F10"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F16",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F16 Explicit browser logout",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F16 DEPENDS_ON auth:fact:F10"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F21",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F21 Reset password endpoint and persistence",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F19 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F20 CONSUMES auth:fact:F19",
+              "auth:fact:F21 CALLS auth:fact:F20"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F22",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F22 Reset form submission",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F19 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F18 CONSUMES auth:fact:F19",
+              "auth:fact:F22 DEPENDS_ON auth:fact:F18"
+            ],
+            "via": "auth:fact:F01"
+          },
+          {
+            "id": "auth:fact:F13",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F13 Generated bearer header plumbing",
+            "depth": 4,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F02 DEPENDS_ON auth:fact:F01",
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F12 DEPENDS_ON auth:fact:F10",
+              "auth:fact:F13 DEPENDS_ON auth:fact:F12"
+            ],
+            "via": "auth:fact:F01"
+          }
+        ],
+        "impacted_total": 13,
+        "reconfirm_after_merge": [],
+        "unmapped_files": [],
+        "semantics": "DECLARED_REACHABILITY_FROM_CHANGED_FILES_NOT_RUNTIME_IMPACT",
+        "execution_authorized": false
+      }
+    },
+    {
+      "bundle": "curated_auth",
+      "file": "backend/app/api/deps.py",
+      "touched_total": 7,
+      "impacted_total": 5,
+      "unmapped_files": [],
+      "result": {
+        "schema_version": 1,
+        "kind": "CHANGE_IMPACT",
+        "changed_files": 1,
+        "touched": [
+          {
+            "id": "auth:workflow:token-lifecycle",
+            "layer": "business",
+            "kind": "business_object",
+            "label": "Authentication token lifecycle",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F06",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F06 Bearer dependency",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F07",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F07 Current-user decoding",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F08",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F08 Protected route consumers",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F15",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F15 Global authentication-error cleanup",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F20",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F20 Password-reset token decoder",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:source:deps",
+            "layer": "system",
+            "kind": "source_file",
+            "label": "backend/app/api/deps.py",
+            "reasons": [
+              {
+                "reason": "DECLARED_IN_CHANGED_FILE",
+                "path": "backend/app/api/deps.py",
+                "line_hit": null
+              }
+            ]
+          }
+        ],
+        "touched_total": 7,
+        "impacted": [
+          {
+            "id": "auth:fact:F23",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F23 Authenticated password change",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F23 DEPENDS_ON auth:fact:F07"
+            ],
+            "via": "auth:fact:F07"
+          },
+          {
+            "id": "auth:fact:F14",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F14 Current-user request contract",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F14 CALLS auth:fact:F08"
+            ],
+            "via": "auth:fact:F08"
+          },
+          {
+            "id": "auth:fact:F21",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F21 Reset password endpoint and persistence",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F21 CALLS auth:fact:F20"
+            ],
+            "via": "auth:fact:F20"
+          },
+          {
+            "id": "auth:fact:F11",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F11 Presence-based browser gating",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F14 CALLS auth:fact:F08",
+              "auth:fact:F11 CALLS auth:fact:F14"
+            ],
+            "via": "auth:fact:F08"
+          },
+          {
+            "id": "auth:fact:F22",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F22 Reset form submission",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F21 CALLS auth:fact:F20",
+              "auth:fact:F22 CALLS auth:fact:F21"
+            ],
+            "via": "auth:fact:F20"
+          }
+        ],
+        "impacted_total": 5,
+        "reconfirm_after_merge": [],
+        "unmapped_files": [],
+        "semantics": "DECLARED_REACHABILITY_FROM_CHANGED_FILES_NOT_RUNTIME_IMPACT",
+        "execution_authorized": false
+      }
+    },
+    {
+      "bundle": "curated_auth",
+      "file": "backend/app/utils.py",
+      "touched_total": 6,
+      "impacted_total": 3,
+      "unmapped_files": [],
+      "result": {
+        "schema_version": 1,
+        "kind": "CHANGE_IMPACT",
+        "changed_files": 1,
+        "touched": [
+          {
+            "id": "auth:workflow:token-lifecycle",
+            "layer": "business",
+            "kind": "business_object",
+            "label": "Authentication token lifecycle",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/utils.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F18",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F18 Recovery link and route entry",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/utils.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/utils.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F19",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F19 Password-reset JWT creation",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/utils.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/utils.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F20",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F20 Password-reset token decoder",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/utils.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/utils.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F24",
+            "layer": "business",
+            "kind": "business_object",
+            "label": "F24 Session lifecycle boundaries",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/utils.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/utils.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:source:utils",
+            "layer": "system",
+            "kind": "source_file",
+            "label": "backend/app/utils.py",
+            "reasons": [
+              {
+                "reason": "DECLARED_IN_CHANGED_FILE",
+                "path": "backend/app/utils.py",
+                "line_hit": null
+              }
+            ]
+          }
+        ],
+        "touched_total": 6,
+        "impacted": [
+          {
+            "id": "auth:fact:F17",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F17 Recovery request",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F17 CALLS auth:fact:F18"
+            ],
+            "via": "auth:fact:F18"
+          },
+          {
+            "id": "auth:fact:F22",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F22 Reset form submission",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F22 DEPENDS_ON auth:fact:F18"
+            ],
+            "via": "auth:fact:F18"
+          },
+          {
+            "id": "auth:fact:F21",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F21 Reset password endpoint and persistence",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F21 CALLS auth:fact:F20"
+            ],
+            "via": "auth:fact:F20"
+          }
+        ],
+        "impacted_total": 3,
+        "reconfirm_after_merge": [],
+        "unmapped_files": [],
+        "semantics": "DECLARED_REACHABILITY_FROM_CHANGED_FILES_NOT_RUNTIME_IMPACT",
+        "execution_authorized": false
+      }
+    },
+    {
+      "bundle": "curated_auth",
+      "file": "backend/app/api/routes/login.py",
+      "touched_total": 9,
+      "impacted_total": 10,
+      "unmapped_files": [],
+      "result": {
+        "schema_version": 1,
+        "kind": "CHANGE_IMPACT",
+        "changed_files": 1,
+        "touched": [
+          {
+            "id": "auth:workflow:token-lifecycle",
+            "layer": "business",
+            "kind": "business_object",
+            "label": "Authentication token lifecycle",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F02",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F02 Login endpoint",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F04",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F04 Access JWT creation",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F08",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F08 Protected route consumers",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F17",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F17 Recovery request",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F21",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F21 Reset password endpoint and persistence",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F23",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F23 Authenticated password change",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:fact:F24",
+            "layer": "business",
+            "kind": "business_object",
+            "label": "F24 Session lifecycle boundaries",
+            "reasons": [
+              {
+                "reason": "BINDING_SOURCE_CHANGED",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              },
+              {
+                "reason": "CITED_BY_SKILL",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          },
+          {
+            "id": "auth:source:login",
+            "layer": "system",
+            "kind": "source_file",
+            "label": "backend/app/api/routes/login.py",
+            "reasons": [
+              {
+                "reason": "DECLARED_IN_CHANGED_FILE",
+                "path": "backend/app/api/routes/login.py",
+                "line_hit": null
+              }
+            ]
+          }
+        ],
+        "touched_total": 9,
+        "impacted": [
+          {
+            "id": "auth:fact:F10",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F10 Successful browser login",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F10 CALLS auth:fact:F02"
+            ],
+            "via": "auth:fact:F02"
+          },
+          {
+            "id": "auth:fact:F07",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F07 Current-user decoding",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F07 CONSUMES auth:fact:F04"
+            ],
+            "via": "auth:fact:F04"
+          },
+          {
+            "id": "auth:fact:F14",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F14 Current-user request contract",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F14 CALLS auth:fact:F08"
+            ],
+            "via": "auth:fact:F08"
+          },
+          {
+            "id": "auth:fact:F22",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F22 Reset form submission",
+            "depth": 1,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F22 CALLS auth:fact:F21"
+            ],
+            "via": "auth:fact:F21"
+          },
+          {
+            "id": "auth:fact:F09",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F09 Login form and generated request",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F09 CALLS auth:fact:F10"
+            ],
+            "via": "auth:fact:F02"
+          },
+          {
+            "id": "auth:fact:F11",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F11 Presence-based browser gating",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F11 DEPENDS_ON auth:fact:F10"
+            ],
+            "via": "auth:fact:F02"
+          },
+          {
+            "id": "auth:fact:F12",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F12 Client token supplier",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F12 DEPENDS_ON auth:fact:F10"
+            ],
+            "via": "auth:fact:F02"
+          },
+          {
+            "id": "auth:fact:F16",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F16 Explicit browser logout",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F16 DEPENDS_ON auth:fact:F10"
+            ],
+            "via": "auth:fact:F02"
+          },
+          {
+            "id": "auth:fact:F15",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F15 Global authentication-error cleanup",
+            "depth": 2,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F07 CONSUMES auth:fact:F04",
+              "auth:fact:F15 DEPENDS_ON auth:fact:F07"
+            ],
+            "via": "auth:fact:F04"
+          },
+          {
+            "id": "auth:fact:F13",
+            "layer": "business",
+            "kind": "business_action",
+            "label": "F13 Generated bearer header plumbing",
+            "depth": 3,
+            "standing": "SOURCE",
+            "path": [
+              "auth:fact:F10 CALLS auth:fact:F02",
+              "auth:fact:F12 DEPENDS_ON auth:fact:F10",
+              "auth:fact:F13 DEPENDS_ON auth:fact:F12"
+            ],
+            "via": "auth:fact:F02"
+          }
+        ],
+        "impacted_total": 10,
+        "reconfirm_after_merge": [],
+        "unmapped_files": [],
+        "semantics": "DECLARED_REACHABILITY_FROM_CHANGED_FILES_NOT_RUNTIME_IMPACT",
+        "execution_authorized": false
+      }
+    }
+  ]
+}

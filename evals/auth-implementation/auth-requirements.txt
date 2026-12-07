@@ -1,0 +1,15 @@
+fastapi==0.141.1
+pydantic==2.13.5
+pydantic-settings==2.15.0
+sqlmodel==0.0.47
+pyjwt==2.15.0
+pwdlib[argon2,bcrypt]==0.3.1
+email-validator==2.3.0
+emails==1.1.2
+jinja2==3.1.6
+pytest==9.1.1
+httpx==0.28.1
+python-multipart==0.0.32
+psycopg[binary]==3.3.6
+# OntologyEX benchmark runner dependency, not needed by the auth modules.
+PyYAML==6.0.3

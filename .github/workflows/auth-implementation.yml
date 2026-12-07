@@ -1,0 +1,65 @@
+name: Authentication implementation replay
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/auth-implementation.yml'
+      - 'evals/auth-implementation/**'
+      - 'evals/results/auth-implementation-2026-12-06/**'
+      - 'examples/auth-workflow/**'
+      - 'ontology-extraction/scripts/**'
+      - 'tests/test_auth_implementation*.py'
+      - 'tests/test_auth_workflow_example.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/auth-implementation.yml'
+      - 'evals/auth-implementation/**'
+      - 'evals/results/auth-implementation-2026-12-06/**'
+      - 'examples/auth-workflow/**'
+      - 'ontology-extraction/scripts/**'
+      - 'tests/test_auth_implementation*.py'
+      - 'tests/test_auth_workflow_example.py'
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.14.10'
+      - name: Check out the pinned public application
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: fastapi/full-stack-fastapi-template
+          ref: f4bcfaba7c85be3c6332cc74a20819f586dcdbc6
+          path: build/auth-source
+          persist-credentials: false
+      - name: Install the recorded runtime dependencies
+        run: python -m pip install -r evals/auth-implementation/auth-requirements.txt -c evals/auth-implementation/locked-constraints.txt
+      - name: Verify the immutable experiment record
+        run: python evals/results/auth-implementation-2026-12-06/verify_record.py
+      - name: Verify the source-cited context and native tools
+        run: python examples/auth-workflow/verify_context.py --repo build/auth-source --out build/auth-context-verification
+      - name: Reexecute every accepted patch without model calls
+        shell: python
+        run: |
+          import subprocess
+          import sys
+
+          subprocess.run([
+              sys.executable, 'evals/auth-implementation/benchmark.py', 'replay',
+              '--source', 'build/auth-source',
+              '--work-dir', 'build/auth-replay',
+              '--python', sys.executable,
+          ], check=True)
