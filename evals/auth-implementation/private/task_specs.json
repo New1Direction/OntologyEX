@@ -1,0 +1,57 @@
+{
+  "benchmark_version": 1,
+  "base_commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+  "independence": "Every task begins at the same unchanged pinned base; changes are not cumulative.",
+  "public_specs": "tasks-public.json",
+  "candidate_root_environment_variable": "ONTOLOGY_CANDIDATE_ROOT",
+  "test_runtime": "../public/auth_runtime.py",
+  "public_checks": "../public/test_auth_smoke.py",
+  "tasks": {
+    "signing_key_rollover": {
+      "test_file": "test_key_rotation.py",
+      "pytest_case_count": 15,
+      "new_behavior_cases": [
+        "test_previous_key_access_token_reaches_original_user",
+        "test_previous_key_reset_link_updates_real_password",
+        "test_previous_key_setting_defaults_to_none_and_disables_old_key"
+      ],
+      "baseline_control_examples": [
+        "test_current_login_still_issues_usable_token_with_primary_key",
+        "test_current_recovery_link_is_issued_with_primary_key",
+        "test_third_unconfigured_key_is_rejected_by_both_consumers"
+      ]
+    },
+    "token_purpose_separation": {
+      "test_file": "test_token_purpose.py",
+      "pytest_case_count": 15,
+      "new_behavior_cases": [
+        "test_access_producer_adds_access_purpose_and_round_trips",
+        "test_reset_producer_adds_reset_purpose_and_round_trips",
+        "test_password_reset_purpose_cannot_authenticate_even_with_existing_uuid",
+        "test_access_purpose_cannot_reset_password_even_with_existing_email",
+        "test_legacy_reset_link_without_purpose_is_invalidated"
+      ],
+      "baseline_control_examples": [
+        "test_legacy_access_token_without_purpose_remains_usable",
+        "test_expired_typed_tokens_still_fail_standard_validation",
+        "test_correct_reset_purpose_preserves_reset_and_missing_inactive_states"
+      ]
+    },
+    "strict_claim_contract": {
+      "test_file": "test_claim_contract.py",
+      "pytest_case_count": 15,
+      "new_behavior_cases": [
+        "test_uuid_spellings_are_normalized_for_real_database_lookup",
+        "test_missing_expiration_is_rejected_by_both_consumers",
+        "test_non_numeric_and_non_finite_expirations_are_rejected_safely",
+        "test_missing_subject_is_rejected_by_both_consumers_without_escaping_errors",
+        "test_non_uuid_access_subjects_fail_before_database_lookup"
+      ],
+      "baseline_control_examples": [
+        "test_existing_access_producer_and_login_continue_to_work",
+        "test_integer_and_fractional_numericdate_expirations_remain_compatible",
+        "test_reset_subject_preserves_exact_existing_string_semantics"
+      ]
+    }
+  }
+}

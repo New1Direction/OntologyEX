@@ -1,0 +1,130 @@
+{
+  "source_commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+  "ontologyex_commit": "abcefa78a16648afc9b6c9bb20af75b2ca12f772",
+  "context_root_id": "auth:workflow:token-lifecycle",
+  "random_seed": 2026120702,
+  "schedule": [
+    [
+      "e01",
+      "e02",
+      "e03"
+    ],
+    [
+      "e04",
+      "e05",
+      "e06"
+    ],
+    [
+      "e07",
+      "e08",
+      "e09"
+    ],
+    [
+      "e10",
+      "e11",
+      "e12"
+    ],
+    [
+      "e13",
+      "e14",
+      "e15"
+    ],
+    [
+      "e16",
+      "e17",
+      "e18"
+    ]
+  ],
+  "runs": {
+    "e01": {
+      "task_id": "strict_claim_contract",
+      "arm": "ontology",
+      "replicate": 1
+    },
+    "e02": {
+      "task_id": "strict_claim_contract",
+      "arm": "markdown",
+      "replicate": 1
+    },
+    "e03": {
+      "task_id": "strict_claim_contract",
+      "arm": "source",
+      "replicate": 1
+    },
+    "e04": {
+      "task_id": "token_purpose_separation",
+      "arm": "markdown",
+      "replicate": 1
+    },
+    "e05": {
+      "task_id": "token_purpose_separation",
+      "arm": "ontology",
+      "replicate": 1
+    },
+    "e06": {
+      "task_id": "token_purpose_separation",
+      "arm": "source",
+      "replicate": 1
+    },
+    "e07": {
+      "task_id": "signing_key_rollover",
+      "arm": "source",
+      "replicate": 1
+    },
+    "e08": {
+      "task_id": "signing_key_rollover",
+      "arm": "markdown",
+      "replicate": 1
+    },
+    "e09": {
+      "task_id": "signing_key_rollover",
+      "arm": "ontology",
+      "replicate": 1
+    },
+    "e10": {
+      "task_id": "signing_key_rollover",
+      "arm": "source",
+      "replicate": 2
+    },
+    "e11": {
+      "task_id": "signing_key_rollover",
+      "arm": "markdown",
+      "replicate": 2
+    },
+    "e12": {
+      "task_id": "signing_key_rollover",
+      "arm": "ontology",
+      "replicate": 2
+    },
+    "e13": {
+      "task_id": "token_purpose_separation",
+      "arm": "markdown",
+      "replicate": 2
+    },
+    "e14": {
+      "task_id": "token_purpose_separation",
+      "arm": "ontology",
+      "replicate": 2
+    },
+    "e15": {
+      "task_id": "token_purpose_separation",
+      "arm": "source",
+      "replicate": 2
+    },
+    "e16": {
+      "task_id": "strict_claim_contract",
+      "arm": "ontology",
+      "replicate": 2
+    },
+    "e17": {
+      "task_id": "strict_claim_contract",
+      "arm": "markdown",
+      "replicate": 2
+    },
+    "e18": {
+      "task_id": "strict_claim_contract",
+      "arm": "source",
+      "replicate": 2
+    }
+  }
+}

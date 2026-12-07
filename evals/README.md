@@ -1,5 +1,13 @@
 # Does OntologyEX make an agent right more often?
 
+For a completed comparison of implementation changes to a real authentication workflow, see the
+[authentication implementation evaluation](auth-implementation/README.md). It compares source
+alone, a curated Markdown guide, and the same facts delivered through native OntologyEX context.
+All three conditions passed every task in the [recorded pilot](results/auth-implementation-2026-12-06/README.md).
+The portable harness replays accepted patches against executable tests; the immutable archive
+preserves the original prompts, traces, patches and scores. This is a separate experiment from
+the question-answer evaluation below.
+
 For cross-file change-impact questions with the same offline coding shell in both arms, see the
 [change-impact evaluation](change-impact.md).
 For a deliberately constructed comparison of early-signal rules, including misses and missing
@@ -99,5 +107,10 @@ the scoring and the report without a key.
 
 ## Results
 
-None published yet. Numbers belong here only from a real run, with the run's `report.md` alongside
-it and the model, effort and date it ran with, fixed and broken questions included.
+The [authentication implementation pilot](results/auth-implementation-2026-12-06/README.md) has
+published results and full evidence. It found no accuracy advantage over source alone or the same
+facts in Markdown. Read its protocol, model/runtime qualifications and limitations with the numbers.
+
+No results for `agent_ab.py` are published here yet. Its numbers belong here only from a real run,
+with the run's `report.md` alongside them and the model, effort and date it ran with, fixed and broken
+questions included.
