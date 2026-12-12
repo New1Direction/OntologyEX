@@ -27,6 +27,7 @@ PACKAGE = (
     "scripts/github_discovery.py", "scripts/code_imports.py", "scripts/snapshot_store.py",
     "scripts/graph_view_api.py", "scripts/incident_view.py", "scripts/native_view_bridge.py",
     "scripts/feeds.py", "scripts/observation_history.py", "scripts/rdf_export.py", "scripts/graph_view.py", "scripts/fetch_engine.py",
+    "scripts/ontology_explorer.py", "scripts/ontology_explorer.html", "scripts/ontology_diff.py",
     "scripts/feed_setup.py", "scripts/operate.py", "scripts/dependency_suggest.py", "scripts/decisions.py",
     "scripts/otel_setup.py", "scripts/otel/node-exit.cjs", "scripts/otel/node/package.json",
     "scripts/otel/node/package-lock.json",

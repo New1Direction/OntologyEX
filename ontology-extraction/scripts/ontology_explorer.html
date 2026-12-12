@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Ontology explorer · OntologyEX</title>
+<style>
+:root {
+  color-scheme: dark;
+  --ink:#e8edf5; --dim:#a2aec3; --line:#283342; --sheet:#111822; --deep:#0b1018;
+  --mint:#65e3c8; --blue:#8dc4ff; --amber:#f9c56d; --violet:#c1a7ff;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+* {box-sizing:border-box; scrollbar-color:#344052 transparent; scrollbar-width:thin}
+body {background:var(--deep);color:var(--ink);margin:0;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+button,input,select,a {font:inherit;color:inherit;min-width:0}
+button,select {cursor:pointer}
+a {text-decoration:none}
+button {border:none;background:none;padding:0;text-align:left}
+:focus-visible {outline:2px solid var(--mint);outline-offset:-2px}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(19px,2vw,26px);letter-spacing:-.035em;line-height:1.2}
+h2,.label,.badge {font:600 11px/1.45 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+h2,.label,.sub,summary {color:var(--dim)}
+code,pre {font:12px/1.6 var(--mono);white-space:pre-wrap}
+header,.brand,.bar,.row,.card,.facet,.group,.source {display:flex;align-items:center;gap:10px}
+header {padding:15px 22px;justify-content:space-between;background:var(--sheet);border-bottom:1px solid var(--line)}
+.brand {font-weight:700;font-size:18px;letter-spacing:-.04em}
+.brand svg {color:var(--mint)}
+#skill {border-left:1px solid #3c4654;padding-left:16px;margin-left:6px;color:var(--dim);font:13px var(--mono)}
+.badge {font-size:10px;letter-spacing:.055em;color:var(--mint);padding:3px 6px;border:1px solid #31655d;border-radius:5px;background:#132d2c}
+.amber {color:var(--amber);border-color:#675237;background:#30271b}
+.bar {padding:0 22px;gap:24px;border-bottom:1px solid var(--line);background:#0e151f;flex-wrap:wrap}
+.facet {font-size:13px;padding:14px 0;border-bottom:2px solid transparent;color:var(--dim);gap:7px}
+.facet b,.count {font:12px var(--mono);background:#232e3c;border-radius:5px;padding:1px 5px;color:var(--ink)}
+.facet[aria-pressed=true] {border-color:var(--mint);color:var(--mint)}
+.facet:hover,.row:hover,#reset:hover,summary:hover {color:white}
+#stats {margin-left:auto;font:12px var(--mono);color:var(--dim)}
+.layout {display:grid;grid-template-columns:clamp(228px,20vw,310px) minmax(0,1fr) clamp(305px,26vw,410px);min-height:0;flex:1}
+body {height:100dvh;display:flex;flex-direction:column}
+nav,aside,main {min-width:0;overflow:auto}
+nav,aside {background:var(--sheet)}
+nav {border-right:1px solid var(--line);display:flex;flex-direction:column}
+.search {padding:16px 15px 12px;display:grid;gap:9px;border-bottom:1px solid var(--line)}
+input,select {border:1px solid #344254;border-radius:7px;background:var(--deep);padding:9px 10px;width:100%;font-size:13px}
+input::placeholder {color:var(--dim)}
+#matches {font-size:12px;justify-content:space-between}
+#reset {color:var(--mint)}
+#index {overflow:auto;flex:1;padding:0 9px 14px}
+#index h2 {margin:19px 9px 7px}
+.row {padding:8px 9px;border-radius:6px;font-size:13px;gap:9px}
+.row[aria-current=true] {background:#1b3438;color:#94f5de}
+.row:hover,.source:hover {background:#202d3c}
+.card span:nth-child(2),.row span:nth-child(2) {min-width:0;flex:1}
+.dot {height:9px;width:9px;flex:none;border-radius:3px;background:var(--type)}
+.task {--type:var(--mint)}
+.rule {--type:var(--violet)}
+.conflict,.unknown {--type:var(--amber)}
+.evidence {--type:#b2becc}
+.domain_class,.upper_anchor,.interface,.relation {--type:var(--blue)}
+.application_binding {--type:#ffa9ad}
+.rule .dot {transform:rotate(45deg);border-radius:2px}
+.domain_class .dot,.task .dot {border-radius:50%}
+.row small,.card small {color:var(--mint);margin-left:auto;font:11px var(--mono)}
+main {background:radial-gradient(#202a37 .85px,transparent 1px) 0 0 / 16px 16px;padding:21px clamp(15px,2vw,34px) 36px}
+.group {justify-content:space-between}
+#root {width:fit-content;max-width:100%;margin:25px auto 0;padding:15px 25px;text-align:center;border-radius:11px;
+  background:#12212c;border:1px solid var(--type);box-shadow:0 0 0 5px #111a23,0 10px 38px #060c12}
+#root .label {color:var(--type);margin-bottom:6px;display:block}
+#tree {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;position:relative;padding-top:23px}
+#tree:before,.branch:before,.branch:after,.card:before {content:"";position:absolute}
+#tree:before {height:23px;width:1px;background:#496174;top:0;left:50%}
+.branch {position:relative;min-width:0;padding:23px 0 0 16px}
+.branch:before {height:18px;top:0;border-top:1px solid #496174;width:calc(50% + 11px)}
+.branch:first-child:before {left:50%;border-left:1px solid #496174;border-radius:9px 0 0}
+.branch:last-child:before {right:50%;border-right:1px solid #496174;border-radius:0 9px 0 0}
+.branch:only-child {grid-column:1/-1;max-width:440px;width:100%;justify-self:center}
+.branch:only-child:before {width:1px;border:0;border-radius:0;background:#496174}
+.branch:after {border-left:1px solid #354658;left:0;top:57px;bottom:15px}
+.branch h2 {text-align:center;padding:1px 16px 8px 0;color:#b7c7db}
+.predicate {margin:9px 0 6px;font:11px var(--mono);color:#9fb2c9;letter-spacing:.035em}
+.card {padding:10px 12px;font-size:13px;font-weight:500;border-radius:7px;border:1px solid #2c3949;margin-bottom:6px;
+  background:#151e2a;position:relative;line-height:1.35;min-height:40px}
+.card:before {border-top:1px solid #354658;width:16px;left:-17px;top:50%}
+.card:hover {border-color:var(--type);background:#1e2c3a}
+.card.added {border-color:#347062}
+.empty {color:var(--dim);padding:20px 8px}
+aside {padding:20px;border-left:1px solid var(--line)}
+aside h2 {margin:0 0 11px}
+aside h2:not(:first-child) {margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+aside p {line-height:1.65;margin:8px 0}
+aside .sub,aside summary {font-size:12px}
+aside .badge {display:inline-block;margin-right:4px}
+pre,blockquote {background:#0c121b;padding:12px 14px;border-radius:6px;margin:8px 0;font-size:13px}
+pre {color:#c5d9f5}
+blockquote {margin:0 0 11px;border-left:2px solid #4d827b;white-space:pre-wrap;line-height:1.65}
+.source {color:var(--blue);font:12px/1.6 var(--mono);padding:7px 0;justify-content:space-between}
+summary {cursor:pointer;padding:6px 0}
+details code {display:block;font-size:11px;color:var(--dim)}
+.warning,.row .warning,.card .warning {color:var(--amber)}
+.more {color:var(--mint);font-size:12px;padding:10px}
+#inspectLink {display:none}
+@media(max-width:1050px) {
+  body {height:auto;min-height:100dvh}
+  .layout {grid-template-columns:230px minmax(0,1fr);align-items:start}
+  nav {height:100dvh;position:sticky;top:0;grid-row:1/3}
+  aside {grid-column:2;border:0;border-top:1px solid var(--line)}
+  #inspectLink {display:block;color:var(--mint);font-size:12px}
+  #stats {display:none}
+}
+@media(max-width:730px) {
+  header {padding:12px;gap:7px;flex-wrap:wrap}
+  .brand {font-size:16px;flex-wrap:wrap;gap:6px}
+  #skill {font-size:11px;margin-left:0;padding-left:7px}
+  .bar {gap:0 14px;padding:0 12px}
+  .facet {padding:9px 0;font-size:12px;gap:3px}
+  .layout {display:block}
+  nav {position:static;height:auto;border:0;border-bottom:1px solid var(--line)}
+  .search {grid-template-columns:1.35fr 1fr;padding:10px 12px 6px}
+  #matches {grid-column:1/-1}
+  #index {flex:none;max-height:116px}
+  #index h2 {margin:5px 8px}
+  #tree {gap:12px}
+  main {padding:15px 12px}
+  .branch {padding-left:8px}
+  .branch:before {width:calc(50% + 6px)}
+  .card {padding:9px 7px;gap:6px;font-size:12px;flex-wrap:wrap}
+  .card:before {width:8px;left:-9px}
+  .dot {width:7px;height:7px}
+  .predicate {font-size:10px}
+  #root {margin-top:17px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M14 2 26 9 14 16 2 9Z M2 14 14 21 26 14 M2 19 14 26 26 19"/></svg>
+  OntologyEX <span id="skill"></span></div>
+  <span class="badge amber">Unreviewed candidate</span>
+</header>
+<div class="bar" id="filters" role="group" aria-label="Filter the index"><span id="stats"></span></div>
+<div class="layout">
+  <nav aria-label="Ontology index">
+    <div class="search">
+      <input type="search" id="search" aria-label="Search nodes" placeholder="Search names, rules, files…" maxlength="120">
+      <select id="type" aria-label="Filter by type"><option value="">All types</option></select>
+      <div class="group" id="matches"><span id="hits" class="sub" aria-live="polite"></span><button id="reset">Reset filters</button></div>
+    </div>
+    <div id="index"></div>
+  </nav>
+  <main id="map" tabindex="-1">
+    <div class="group"><h2>Direct connections</h2><a id="inspectLink" href="#details">Inspect evidence ↓</a><span class="count" id="degree"></span></div>
+    <div id="root"></div><div id="tree"></div>
+  </main>
+  <aside id="details" tabindex="-1" aria-label="Node details"></aside>
+</div>
+<noscript>Enable JavaScript to browse this offline file, or open the bundle’s report.html for a static review.</noscript>
+<script id="data" type="application/json">__ONTOLOGY_DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const graph = JSON.parse($("data").textContent);
+const kinds = {task:"Task",rule:"Rule",unknown:"Open question",conflict:"Conflict",
+  domain_class:"Domain class",interface:"Interface",relation:"Relation",
+  application_binding:"Code binding",upper_anchor:"Upper anchor",evidence:"Evidence"};
+const byId = new Map(graph.nodes.map(n=>[n.id,n]));
+const links = new Map(graph.nodes.map(n=>[n.id,[]]));
+for (const e of graph.edges) {
+  links.get(e.source).push({out:true,rel:e.relation,node:byId.get(e.target)});
+  links.get(e.target).push({out:false,rel:e.relation,node:byId.get(e.source)});
+}
+const gaps = new Map();
+for (const e of graph.unresolved) {
+  if (!gaps.has(e.source)) gaps.set(e.source,[]);
+  gaps.get(e.source).push(e);
+}
+function el(tag,text,classes="") {
+  const x=document.createElement(tag);
+  if (text!=null) x.textContent=text;
+  x.className=classes;
+  return x;
+}
+function flags(n) {
+  const result=[];
+  if (n.kind==="unknown" || n.kind==="conflict") result.push(kinds[n.kind]);
+  if (n.status==="inferred") result.push("Inferred rule");
+  if (n.executable===false) result.push("No typed check");
+  if (gaps.has(n.id)) result.push("Missing reference");
+  return result;
+}
+function fragment(n) {return "#"+n.kind+":"+n.local_id}
+function link(n,cls) {
+  const a=el("a",null,cls+" "+n.kind+" "+(n.change||""));
+  a.href=fragment(n);
+  a.append(el("span","","dot"),el("span",n.local_id));
+  if(n.change==="added") a.append(el("small","NEW"));
+  else if(flags(n).length) a.append(el("small","Review","warning"));
+  return a;
+}
+const order=Object.keys(kinds);
+const nodes=[...graph.nodes].sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind)
+  || Number(b.change==="added")-Number(a.change==="added"));
+const terms=new Map(nodes.map(n=>[n.id,[n.local_id,n.path,n.description,n.statement,n.iri].join(" ").toLowerCase()]));
+const facets={"All nodes":()=>true,Rules:n=>n.kind==="rule","Needs review":n=>flags(n).length>0};
+if(graph.comparison) facets.Changed=n=>!!n.change;
+let active="All nodes", current, limit=60;
+$("skill").textContent=graph.skill;
+$("stats").textContent=graph.edges.length+" links  ·  "+graph.unresolved.length+" missing links";
+for(const [key,test] of Object.entries(facets)) {
+  const b=el("button",key,"facet");
+  b.append(el("b",nodes.filter(test).length));
+  b.onclick=()=>{
+    reset(key);
+    const first=nodes.find(test);
+    if(first && !test(current)) location.hash=fragment(first);
+  };
+  $("filters").insertBefore(b,$("stats"));
+}
+for(const key of order) {
+  if(nodes.some(n=>n.kind===key)) $("type").add(new Option(kinds[key],key));
+}
+function reset(key="All nodes") {
+  active=key;
+  $("type").value=$("search").value="";
+  filter();
+}
+function filter() {
+  limit=60;
+  list();
+  $("index").scrollTop=0;
+}
+function list() {
+  const q=$("search").value.trim().toLowerCase(), kind=$("type").value;
+  const rows=nodes.filter(n=>facets[active](n)&&(!kind||n.kind===kind)&&terms.get(n.id).includes(q));
+  const index=$("index");
+  index.replaceChildren();
+  $("hits").textContent=rows.length+" matching "+(rows.length===1?"node":"nodes");
+  [...document.querySelectorAll(".facet")].forEach((b,i)=>b.setAttribute("aria-pressed",Object.keys(facets)[i]===active));
+  let last="";
+  for(const n of rows.slice(0,limit)) {
+    if(last!==n.kind) index.append(el("h2",kinds[last=n.kind]));
+    const row=link(n,"row");
+    if(n===current) row.setAttribute("aria-current","true");
+    index.append(row);
+  }
+  if(!rows.length) index.append(el("p","No matches. Try another term or reset filters.","empty"));
+  if(rows.length>limit) {
+    const more=el("button","Show more ("+(rows.length-limit)+" left)","more");
+    more.onclick=()=>{limit+=60;list()};
+    index.append(more);
+  }
+}
+$("search").oninput=filter;
+$("type").onchange=filter;
+$("reset").onclick=()=>reset();
+function draw(n) {
+  const root=$("root"),tree=$("tree"),edges=links.get(n.id);
+  root.className=n.kind;
+  root.replaceChildren(el("span",kinds[n.kind],"label"),el("h1",n.local_id));
+  $("degree").textContent=edges.length+" links";
+  tree.replaceChildren();
+  for(const out of [false,true]) {
+    const groups=new Map();
+    for(const e of edges.filter(e=>e.out===out)) {
+      if(!groups.has(e.rel)) groups.set(e.rel,[]);
+      groups.get(e.rel).push(e.node);
+    }
+    if(!groups.size) continue;
+    const branch=el("section",null,"branch");
+    branch.append(el("h2",out?"Outgoing ↘":"Incoming ↗"));
+    for(const [rel,related] of [...groups].sort(([a],[b])=>a.localeCompare(b))) {
+      branch.append(el("div",rel+" · "+related.length,"predicate"));
+      related.sort((a,b)=>Number(b.change==="added")-Number(a.change==="added"));
+      const group=el("div");
+      branch.append(group);
+      const more=el("button",null,"more");
+      let offset=0;
+      function show() {
+        more.remove();
+        for(const item of related.slice(offset,offset+16)) group.append(link(item,"card"));
+        offset+=16;
+        if(offset<related.length) {
+          more.textContent="Show more ("+(related.length-offset)+" left)";
+          group.append(more);
+        }
+      }
+      more.onclick=show;
+      show();
+    }
+    tree.append(branch);
+  }
+  if(!edges.length) tree.append(el("p","No direct links recorded.","empty"));
+}
+function inspect(n) {
+  const d=$("details");
+  const add=(tag,text,cls)=>d.appendChild(el(tag,text,cls));
+  d.replaceChildren();
+  add("h2",kinds[n.kind]+" · "+n.local_id);
+  if(n.status==="observed") add("span","Source observation","badge");
+  if(n.change) add("span",n.change,"badge");
+  for(const reason of flags(n)) add("span",reason,"badge amber");
+  if(n.statement||n.description||n.iri) add("p",n.statement||n.description||n.iri);
+  if(n.cardinality) add("p",n.cardinality,"sub");
+  if(n.inputs && Object.keys(n.inputs).length) {
+    add("h2","Input fields");
+    add("pre",Object.entries(n.inputs).map(([k,v])=>k+"  ·  "+v).join("\n"));
+  }
+  if(n.executable || "previous_check" in n) {
+    add("h2","Typed check");
+    if("previous_check" in n) add("pre","Before  "+n.previous_check,"sub");
+    add("pre",n.check);
+  }
+  for(const gap of gaps.get(n.id)||[]) add("p",gap.relation+" → "+gap.missing_target,"warning");
+  const sources=n.kind==="evidence"?[n]:links.get(n.id).filter(e=>e.out&&e.rel==="SUPPORTED_BY").map(e=>e.node);
+  add("h2","Source evidence");
+  if(!sources.length) add("p","No direct citation recorded.","sub");
+  for(const src of sources) {
+    const location=src.path+"  L"+src.start_line+(src.end_line!==src.start_line?"–"+src.end_line:"");
+    add("span",src.evidence_kind,"sub");
+    const ref=add(n===src?"p":"a",location,"source");
+    if(n!==src) {ref.href=fragment(src);ref.append(el("span","↗"))}
+    if("quote" in src) add("blockquote",src.quote);
+    const hash=add("details");
+    hash.append(el("summary","File SHA-256"),el("code",src.sha256));
+  }
+  if(graph.comparison) {
+    const c=graph.comparison;
+    add("h2","Version comparison");
+    if(n.change==="modified") add("p",n.fields.join(", ")==="sha256"?
+      "File hash changed. The cited text and line range are unchanged.":"Changed fields · "+n.fields.join(", "));
+    else if(n.change==="added") add("p","New in this version.");
+    else add("p","This record is unchanged. Its connections may have changed.","sub");
+    add("p",c.added_links+" links added · "+c.removed_links+" removed across the graph","sub");
+    if(c.removed.length) {
+      const removed=add("details");
+      removed.append(el("summary",c.removed.length+" removed nodes"),el("code",c.removed.join("\n")));
+    }
+    if(c.model_fields.length) add("p","Other changed fields · "+c.model_fields.join(", "),"sub");
+  }
+  add("h2","Bundle");
+  add("p","Authored declarations only. Runtime impact is unknown. No action is authorized.","sub");
+  const ids=add("details");
+  ids.append(el("summary","Identifiers"),el("code",n.id),el("code","Current "+graph.bundle_id));
+  if(graph.comparison) ids.append(el("code","Previous "+graph.comparison.from_bundle));
+  d.scrollTop=0;
+}
+const start=nodes.filter(n=>n.kind==="task").sort((a,b)=>links.get(b.id).length-links.get(a.id).length)[0]||nodes[0];
+function select() {
+  const n=byId.get(graph.root_goal_id+":"+location.hash.slice(1))||start;
+  current=n;
+  list();draw(n);inspect(n);
+  document.title=n.local_id+" · "+graph.skill+" · OntologyEX";
+  $("map").scrollTop=0;
+  if(location.hash) {
+    $("map").focus({preventScroll:true});
+    if(window.innerWidth<=1050) $("map").scrollIntoView();
+  }
+}
+$("inspectLink").onclick=e=>{e.preventDefault();$("details").focus();$("details").scrollIntoView()};
+window.addEventListener("hashchange",select);
+select();
+</script>
+</body>
+</html>

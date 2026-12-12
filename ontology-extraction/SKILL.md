@@ -87,6 +87,10 @@ wants to see their business, its systems, and live health together, follow
    review or behavior events for your own work; the reviewer records them.
    `evidence_grade.py triage SKILL` (decision model, with consent) orders spans for the
    reviewer, likely mis-citations first. It is not a review and records nothing.
+   For a local graph, run `python "$SKILL_ROOT/scripts/ontology_explorer.py" SKILL > explorer.html`
+   with a new output path outside the compiled bundle. With an earlier version of the same goal,
+   add `--previous OLD_SKILL` or use `ontology_diff.py OLD_SKILL SKILL --markdown` to trace edits.
+   Keep these views private. Even without `--include-quotes`, authored statements can contain source text.
 8. **Show the business (optional).** Offer the user the local business screen:
    `python "$SKILL_ROOT/scripts/control_room.py" --repo REPO --skill SKILL`, then
    `http://127.0.0.1:8765/business`. Linking code to systems and adding live health

@@ -1,20 +1,12 @@
 <div align="center">
 
-<img src="docs/media/banner.svg" alt="OntologyEX: the business behind your code, mapped, ranked, proven. Read-only, every claim cited, a person decides." width="100%">
+<img src="docs/media/banner.svg" alt="OntologyEX connects checkout, refunds and payouts to the services they depend on." width="100%">
 
-**Map how a business works from its codebase, with source citations for each finding.**
+**Turn code and requirements into a business ontology you can inspect, compare and query.**
 
+**[Explore a refund policy](https://new1direction.github.io/OntologyEX/docs/examples/refund-ontology.html)** ·
 **[Open the live subscription example](https://new1direction.github.io/OntologyEX/docs/examples/nextjs-subscription-payments.html)** ·
 **[Try it on your repository](#-give-it-to-your-agent)**
-
-</div>
-
-In the live example, open **Journeys** and select **Webhook records the subscription**
-under **Choose a plan, pay, become a subscriber**. The evidence inspector links to the
-[Stripe webhook handler at a pinned commit](https://github.com/vercel/nextjs-subscription-payments/blob/bdd0813206e47e6b218d42f15a7976c8a0d3c3eb/app/api/webhooks/route.ts#L67-L77),
-where a completed Checkout session in subscription mode calls the subscription update function.
-
-<div align="center">
 
 [![Validator](https://github.com/New1Direction/OntologyEX/actions/workflows/validator.yml/badge.svg)](https://github.com/New1Direction/OntologyEX/actions/workflows/validator.yml)
 [![Rust + Lean](https://github.com/New1Direction/OntologyEX/actions/workflows/rust-proof-foundation.yml/badge.svg)](https://github.com/New1Direction/OntologyEX/actions/workflows/rust-proof-foundation.yml)
@@ -22,6 +14,7 @@ where a completed Checkout session in subscription mode calls the subscription u
 [![Engine](https://img.shields.io/badge/engine-Rust%20%E2%89%A1%20Python-4cc3d9)](docs/rust-engine.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-13846f)](LICENSE)
 
+**[Ontology guide](ontology/README.md)** ·
 **[The control room](#-the-control-room)** ·
 **[How it stays honest](#-how-it-stays-honest)** ·
 **[Verified four ways](#-verified-four-ways)** ·
@@ -29,7 +22,42 @@ where a completed Checkout session in subscription mode calls the subscription u
 
 </div>
 
----
+**Why did a refund of 2,000 minor units stop passing when the balance was still 2,000?**
+In the [refund example](https://new1direction.github.io/OntologyEX/docs/examples/refund-ontology.html#task:IssueRefund),
+follow `IssueRefund` to the new `request-limit` rule. Version 2 caps each request at 1,000.
+The explorer shows the check, its source line and the code linked to the task.
+Select **Needs review** to see what the requirements still leave open, including who can approve an exception.
+
+Your agent or a domain expert authors the model. OntologyEX checks the references, source spans
+and typed rules. You can also start with a [repository overview](#-give-it-to-your-agent)
+or a [local system map](#-the-control-room) before modeling a workflow.
+
+## Try the ontology locally
+
+The fictional payments example needs Python 3.11+ and PyYAML. It runs offline after setup,
+with two pre-authored models and 13 behavioral cases per version.
+
+```bash
+git clone https://github.com/New1Direction/OntologyEX.git
+cd OntologyEX
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install 'PyYAML==6.0.3'
+python examples/payments-domain/demo.py --out build/refunds
+```
+
+On Windows, use `py -3 -m venv .venv` and activate with `.venv\Scripts\activate` in Command Prompt
+or `.venv\Scripts\Activate.ps1` in PowerShell before the two `python` commands.
+
+Open **`build/refunds/explorer.html`** in a browser. The demo also writes
+`changes.md` with the paths from each edit to the tasks that reference it, and
+`graph.nt` for [SHACL validation and SPARQL queries](docs/rdf-interop.md).
+Use a fresh output directory for each run.
+
+[Model a workflow](ontology-extraction/references/guided-onboarding.md) ·
+[Compare versions](docs/change-planning.md) ·
+[RDF vocabulary](ontology/v1/vocabulary.ttl) ·
+[SHACL shapes](ontology/v1/shapes.ttl)
 
 ## ◢ Give it to your agent
 
@@ -37,11 +65,14 @@ In Claude Code, Codex, Cursor or any coding agent, open your project and say:
 
 > Use https://github.com/New1Direction/OntologyEX to give me an overview of this repository and the business behind it.
 
-That is the whole interface. Your agent clones the kit, reads your repository (it never runs
-it, never installs its dependencies, never sends it anywhere) and writes **one offline page**:
-what the business is, who it serves, how money moves, the main journeys, where it breaks, and
-what nobody wrote down. Each claim is linked to the lines it rests on, so you can check every one.
-The agent's manual is [AGENTS.md](AGENTS.md).
+The [agent instructions](AGENTS.md) cover a read-only scan, a source review and a single
+offline page covering customers, money flows, journeys, risks and open questions.
+Your agent handles the interpretation. Check its data-sharing settings before using private code.
+
+In the live example, open **Journeys** and select **Webhook records the subscription**
+under **Choose a plan, pay, become a subscriber**. The evidence inspector links to the
+[Stripe webhook handler at a pinned commit](https://github.com/vercel/nextjs-subscription-payments/blob/bdd0813206e47e6b218d42f15a7976c8a0d3c3eb/app/api/webhooks/route.ts#L67-L77),
+where a completed Checkout session in subscription mode calls the subscription update function.
 
 [![An agent scans a repository, reads what matters, and builds the page: journeys, money, where it breaks, each with the cited lines](docs/media/ontologyex-demo.gif)](https://new1direction.github.io/OntologyEX/docs/examples/nextjs-subscription-payments.html)
 
@@ -53,21 +84,11 @@ a 7,700-file monorepo, and a company handbook with no code at all.
 
 ## ◢ The control room
 
-With Python 3.11 or newer installed, set up a local checkout and point it at the
-repository you want to explore:
+From the same checkout and Python environment, point the control room at your repository.
 
 ```bash
-git clone https://github.com/New1Direction/OntologyEX.git
-cd OntologyEX
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install 'PyYAML==6.0.3'
 python ontology-extraction/scripts/operate.py up --repo /path/to/your/repo
 ```
-
-On Windows, create the environment with `py -3 -m venv .venv`, then activate it
-with `.venv\Scripts\activate` in Command Prompt or `.venv\Scripts\Activate.ps1`
-in PowerShell. Run the remaining `python` commands in that terminal.
 
 Open the printed **Twin** link for a single view of modeled workflows, reported
 service status, configured threshold signals, and a hypothetical unavailable-service scenario. The scenario
@@ -96,8 +117,7 @@ port is busy, add `--port 8766` to the final command and open the new printed li
 
 The control room runs on your machine and listens on loopback only. It reads the
 repository and, by default, records local history in `REPO/.ontologyex/history.jsonl`
-for the digest; add `--no-history` to turn that off. Nothing is deployed. Nine views
-over a single model of your business, the same model your agents read:
+for the digest; add `--no-history` to turn that off. The views share one model with your agents.
 
 <table>
 <tr>
@@ -116,6 +136,7 @@ over a single model of your business, the same model your agents read:
 
 | View | What it answers |
 |---|---|
+| **`/twin`** | Which workflows depend on a service? Explore a hypothetical failure alongside the reported observations. |
 | **`/command`** | Everything that needs attention, big or small, ranked by importance. Every score is the sum of factors you can read and argue with (how bad, how much of the business reaches it, whether money moves through it), with the next step and the owner to call. Every finding names its evidence (what was observed, where, when, whether it is still current) and what would refute it; a conclusion on expired evidence reads unknown, and the systems verdict is never "healthy" while something is silent. Saved moments can be replayed to check the conclusions against what really happened. [How](docs/replay.md). |
 | **`/digest`** | What moved since last week: new, fixed, worse, better, *fixed then back*, open longest. Who decided what. The code that shipped and the business it touched. One click to Markdown. |
 | **`/business`** | A source-backed repository preview to start; with domain skills, business actions and objects joined to systems: which actions are at risk, which depend on a failing system, and which rules were checked and how far. |
@@ -208,7 +229,7 @@ flowchart LR
     tel[Telemetry]
   end
   S --> M[(One model<br/>CONFIRMED · SOURCE<br/>INFERRED · UNKNOWN)]
-  M --> V[Nine views]
+  M --> V[Control room]
   M --> A[Agents · MCP]
   A -- propose --> Q[Decision queue]
   V -- confirm / reject --> Q
@@ -235,10 +256,10 @@ flowchart LR
 
 | Layer | What it guarantees |
 |---|---|
-| **Golden fixtures** | 18 pinned outputs on a demo, a shop and a clinic with fixed git histories. Any change to an answer fails CI with the JSON paths that moved, and an intended change must be recorded with its reason. |
+| **Golden fixtures** | 19 pinned outputs on a demo, a shop and a clinic with fixed git histories. Any change to an answer fails CI with the JSON paths that moved, and an intended change must be recorded with its reason. |
 | **Rust ≡ Python** | Differential parity on every change: 2,557 entity-context cases, 5,049 discovery cases, 2,840 live-feed cases, 3,000 decision batches, zero mismatches allowed. |
 | **Lean 4 + Bend** | 122 theorems over the health rollup, grade ladder, link decisions, the decision queue, change impact, impact standing, decision batches and their undo, watermarks and stale views. Trusted statements live apart from the proofs and are pinned by hash. Lean prints its tables and CI compares them row by row with Python (1,111 rollup rows, 341 path rows, 300 impact graphs, 300 decision batches…). |
-| **780+ tests** | Python 3.11 and 3.13, headless-browser smoke tests, every page script parsed, the installed kit exercised from an unrelated directory. No API keys, no model calls. |
+| **Regression suite** | Python 3.11 and 3.13, headless-browser smoke tests, every page script parsed, the installed kit exercised from an unrelated directory. No API keys, no model calls. |
 
 Details: [business verification](docs/business-verification.md) · [golden fixture changes](tests/golden/CHANGES.md).
 

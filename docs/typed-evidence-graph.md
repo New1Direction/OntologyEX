@@ -11,6 +11,10 @@ This work borrows the **explicit entity/relationship/version model** idea from
 HelixDB service, no connector, no model agent, no persistence layer and no
 production write access.
 
+For a point-and-click view with rules and open questions, see the
+[offline ontology explorer](../ontology/README.md). To inspect a rule's changed predicate
+or evidence and follow its task references, use the [version review](change-planning.md).
+
 ## Commands
 
 From the OntologyEX checkout, using existing compiled skill directories:
