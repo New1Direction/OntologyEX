@@ -130,7 +130,8 @@ class SpendDemoTests(Folder):
 
     def test_the_missing_payout_is_exactly_the_gap(self):
         import csv
-        rows = list(csv.reader((self.dir / "ops/payouts.csv").open()))[1:]
+        with (self.dir / "ops/payouts.csv").open(encoding="utf-8", newline="") as payouts:
+            rows = list(csv.reader(payouts))[1:]
         self.assertEqual(self.usd["reconciliation"]["gap"], float(rows[3][1]))  # the one the bank never got
 
     def test_paid_against_used(self):
@@ -595,6 +596,20 @@ class PullTests(Folder):
         self.assertEqual(answer["currencies"]["usd"]["totals"]["payments"]["gross"], 75.0)
         self.assertEqual(answer["overlaps"][0]["stream"], "payments")
 
+    def test_rejected_responses_are_closed(self):
+        from io import BytesIO
+        from unittest.mock import patch
+
+        for fetch in (lambda: ops.pull_stripe("rk_test_abc", self.dir, 90, self.base, now=NOW),
+                      lambda: ops._get_json(self.base, {}, "test")):
+            for code in (403, 503):
+                with self.subTest(code=code, fetch=fetch):
+                    body = BytesIO(b"denied")
+                    error = urllib.error.HTTPError(self.base, code, "denied", {}, body)
+                    with patch("urllib.request.urlopen", side_effect=error), self.assertRaises(ops.OperationsError):
+                        fetch()
+                    self.assertTrue(body.closed)
+
     def test_a_secret_key_is_refused_and_denied_reads_say_so(self):
         with self.assertRaises(ops.OperationsError):
             ops.pull_stripe("sk_live_abc", self.dir, 90, self.base, now=NOW)
@@ -634,7 +649,8 @@ class RouteTests(unittest.TestCase):
                 self.assertIn(b"OntologyEX / Operations", resp.read())
             with self.assertRaises(urllib.error.HTTPError) as caught:
                 urllib.request.urlopen(base + "/api/operations?x=1", timeout=10)
-            self.assertEqual(caught.exception.code, 400)
+            with caught.exception as response:
+                self.assertEqual(response.code, 400)
 
 
 if __name__ == "__main__":
