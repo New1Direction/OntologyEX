@@ -25,6 +25,71 @@ only make a public, disposable copy world-readable. Do not place credentials in
 that copy or the image. The image has no network connection and cannot access
 the local API key when run by the harness.
 
+## FastAPI coverage check
+
+If `create_access_token` changes, which route should a reviewer inspect?
+The FastAPI template [defines the function in security.py](https://github.com/fastapi/full-stack-fastapi-template/blob/f4bcfaba7c85be3c6332cc74a20819f586dcdbc6/backend/app/core/security.py#L22-L26).
+The [login handler calls it on line 39](https://github.com/fastapi/full-stack-fastapi-template/blob/f4bcfaba7c85be3c6332cc74a20819f586dcdbc6/backend/app/api/routes/login.py#L23-L42).
+The automatic graph left `security.py` unmapped. Across the
+[five recorded file probes](results/auth-implementation-2026-12-06/coverage-comparison.json),
+four files were unmapped and none returned downstream entities. The curated
+graph returned downstream entities for all five.
+
+To reproduce the first probe, prepare the [pinned FastAPI checkout](../examples/auth-workflow/README.md#verify-from-a-source-checkout)
+and run this from the OntologyEX root with Python 3.11+ and PyYAML.
+It scans source without running the app, calling a model or starting Docker.
+
+```bash
+PYTHONPATH=evals python - <<'PY'
+import json, tempfile
+from pathlib import Path
+from impact_ab import Ontology, build_bundle, check_dataset
+
+repo = Path("build/auth-source").resolve()
+dataset = json.loads(Path("evals/datasets/change-impact.json").read_text())
+errors = check_dataset(dataset, "fastapi-template", repo)
+if errors:
+    raise SystemExit(errors)
+with tempfile.TemporaryDirectory() as tmp:
+    auto = Path(tmp) / "automatic.json"
+    build_bundle(repo, auto)
+    for bundle in (auto, Path("examples/auth-workflow/bundle.json")):
+        tools = Ontology(bundle, Path(tmp) / "audit.jsonl")
+        result = json.loads(tools.call("analyze_change", {"files": "backend/app/core/security.py"}))
+        print(bundle.name, result["touched_total"], result["impacted_total"], result["unmapped_files"])
+PY
+```
+
+The automatic graph returned **0 touched and 0 downstream** for this file.
+The curated graph returned **6 touched and 17 downstream**. The graphs
+represent different levels of detail. These whole-file counts measure
+declared reachability. They cannot establish relevance, runtime effects
+or better agent decisions.
+
+The next acceptance test should narrow the change to `create_access_token`.
+Require a cited path from its definition through the [import](https://github.com/fastapi/full-stack-fastapi-template/blob/f4bcfaba7c85be3c6332cc74a20819f586dcdbc6/backend/app/api/routes/login.py#L10)
+and call to `POST /login/access-token`. The other four routes in that file
+should stay out of the direct caller list.
+
+## Express coverage check
+
+A second check uses the [pinned Express checkout](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6)
+from the same dataset. Substitute its path, the dataset ID `express` and
+`lib/utils.js` in the probe above. Use just the automatic bundle. Two runs
+reported this file as unmapped. The [parser definition](https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/utils.js#L162)
+has a [direct caller](https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/application.js#L368).
+Search the Express checkout to verify the reference and follow the setting
+to its [consumer](https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/request.js#L231).
+
+```bash
+rg -n -F 'compileQueryParser(' lib
+rg -n -F 'query parser fn' lib
+```
+
+These searches start with known names. To measure improvement, give both
+methods the same edit, score the first five cited locations against a reviewed
+answer key and count unrelated suggestions. Reserve unseen edits for evaluation.
+
 ## Prepare and run
 
 Requires Linux, Docker, Python 3.11+, PyYAML, ripgrep and the Anthropic SDK. Build

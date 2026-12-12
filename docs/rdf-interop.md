@@ -1,4 +1,4 @@
-# RDF interchange bridge (experimental)
+# RDF interchange, validation and queries
 
 OntologyEX can export the typed evidence graph from a **verified compiled skill**
 as deterministic RDF 1.1 N-Triples. This enables a separate semantic reasoner
@@ -8,14 +8,37 @@ OntologyEX itself.
 
 ## Usage
 
-First compile an OntologyEX domain skill through the existing reviewed
-source-to-skill workflow. Then:
+Use the [refund demo](../ontology/README.md) to create `build/refunds/graph.nt` or export your
+own [compiled workflow](../ontology-extraction/references/guided-onboarding.md). For multiple
+skills, choose distinct root goals. The exporter keeps them separate even if labels match.
 
-    python ontology-extraction/scripts/rdf_export.py /path/to/skill > graph.nt
+```bash
+python ontology-extraction/scripts/rdf_export.py /path/to/skill > graph.nt
+python ontology-extraction/scripts/rdf_export.py /path/to/skill-one /path/to/skill-two > combined.nt
+```
 
-To join **different** root-goal scopes without inferring cross-project links:
+## Validate a complete export
 
-    python ontology-extraction/scripts/rdf_export.py /path/to/skill-one /path/to/skill-two > combined.nt
+The [v1 vocabulary](../ontology/v1/vocabulary.ttl) defines the node kinds, local edges and
+literal properties. [SHACL Core shapes](../ontology/v1/shapes.ttl) check identity format, edge
+endpoints, required citations, ranges, rule statuses and task coverage. For example, an explicit
+unknown can carry zero citations. A conflict needs at least two distinct evidence records.
+
+Validate the N-Triples data alone, without merging vocabulary triples or enabling inference.
+The validator is optional. It has no role in the standard-library exporter.
+
+```bash
+python -m pip install -r examples/sparql/requirements-validation.txt
+pyshacl -s ontology/v1/shapes.ttl -df nt -i none -m build/refunds/graph.nt
+```
+
+Expect `Conforms: True` for the demo. A violation identifies the focus node and constraint.
+The shapes check the exported fields. They cannot rehash a file, match a quotation to the
+source, enforce the compiler's 80-line limit, or guarantee that an edge stays within its
+scope. Keep the original bundle for verification. The tests include deliberately malformed
+exports to check that broken references, reversed spans and missing contract items fail.
+
+### Other readers
 
 When an independently installed compatible Open Ontologies binary is available,
 you can separately try:
@@ -48,6 +71,9 @@ Example queries in `examples/sparql/`:
 | `depends-on-file.rq` | What cites a given source file, and so needs review when it changes? |
 | `task-context.rq` | Which classes, relations, and code bindings does each task touch? |
 
+For combined graphs, join on the `*_id` columns. These are scoped node IRIs. Two projects
+can both call a task `IssueRefund`. Aggregating by the label would mix their evidence.
+
 `tests/test_rdf_export.py` runs every query against the compiled payments example when
 `sparq` is installed, and skips that test otherwise. Leave sparq's RDFS/OWL reasoning off:
 the export deliberately asserts no `rdfs:domain`, `rdfs:range`, or class hierarchy, so
@@ -57,7 +83,8 @@ reasoning adds nothing that the authors stated.
 
 The exporter uses local, versioned URN identifiers. Every projected node is
 asserted with a type in the ontologyex namespace and the local authored ID is
-published as rdfs:label. The existing declared-reference edges use
+published as rdfs:label. If supplied, the upper anchor's IRI is preserved as an
+`attr:iri` string. The exporter treats it as data and never follows it. The existing declared-reference edges use
 ontologyex-specific predicates. A SUPPORTED_BY edge uses the W3C
 prov:wasDerivedFrom predicate to point to an evidence **record**, which carries
 the source file path, SHA-256, source span and declared evidence kind.
@@ -75,14 +102,12 @@ metadata, **not** global rdfs:domain/rdfs:range axioms. No owl:sameAs, class
 hierarchy, permission, policy or formal inference is created. This avoids
 silently upgrading a source-bound declaration into a universal semantic rule.
 
-No original source quotation, full file content, agent transcript, secret, or
-tool argument is output. Source paths, graph labels and rule statements can
-nonetheless reveal private architecture or policy; keep the file local and
-access-controlled.
+The exporter omits evidence quote fields and source files. Authored statements can reproduce
+source text verbatim. Paths, labels, anchor IRIs and rule statements can also reveal private
+architecture or policy. Keep the file local and access-controlled.
 
 If graph_view.py finds unresolved references, RDF export **fails closed**
-instead of silently emitting an incomplete subset. Inspect the complete
-graph JSON, resolve the missing bindings and rebuild before exporting.
+instead of silently emitting an incomplete subset. Inspect the [offline explorer](../ontology/README.md), resolve the missing bindings and rebuild before exporting.
 
 ## What a successful check means
 
@@ -98,7 +123,7 @@ agent actions.
 
 ## Tests
 
-    python -m unittest tests.test_rdf_export -v
+    python -m unittest tests.test_rdf_export tests.test_ontology_shapes -v
 
 The tests cover deterministic sorting, URN identity, evidence metadata,
 escaping, unknown vocabulary rejection, dangling-edge rejection, duplicate

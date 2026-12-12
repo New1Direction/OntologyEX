@@ -1,0 +1,122 @@
+# SHACL Core for a complete v1 export. Validate the data alone, without
+# vocabulary triples, additional annotations or an inference pass.
+@prefix shape: <urn:ontologyex:v1:shape:> .
+@prefix kind:  <urn:ontologyex:v1:kind:> .
+@prefix edge:  <urn:ontologyex:v1:edge:> .
+@prefix attr:  <urn:ontologyex:v1:attr:> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:    <http://www.w3.org/ns/shacl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+
+# Target the class IRIs explicitly so even an empty graph fails.
+shape:RequiredKinds a sh:NodeShape ;
+    sh:targetNode kind:upper_anchor, kind:domain_class, kind:task, kind:evidence ;
+    sh:property [ sh:path [ sh:inversePath rdf:type ] ; sh:minCount 1 ;
+        sh:message "A complete export needs an instance of this kind."@en ] .
+
+# Target by predicate too. Dropping a subject's type must not bypass validation.
+shape:Identity a sh:NodeShape ;
+    sh:targetSubjectsOf rdf:type, rdfs:label, prov:wasDerivedFrom,
+        edge:ANCHORED_TO, edge:IMPLEMENTS, edge:APPLIES_TO, edge:DOMAIN, edge:RANGE,
+        edge:CONSUMES, edge:PRODUCES, edge:ACTOR_ROLE, edge:DECOMPOSES_TO,
+        edge:BINDS_TO, edge:USED_BY_TASK, edge:CONCERNS_TASK,
+        attr:iri, attr:path, attr:sha256, attr:start_line, attr:end_line, attr:evidence_kind,
+        attr:statement, attr:status, attr:executable ;
+    sh:nodeKind sh:IRI ;
+    sh:pattern "^urn:ontologyex:v1:node:[A-Za-z][A-Za-z0-9_.-]{0,79}%3A[a-z_]+%3A[A-Za-z][A-Za-z0-9_.-]{0,79}$" ;
+    sh:property [ sh:path rdf:type ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in (kind:upper_anchor kind:domain_class kind:interface kind:relation kind:task
+               kind:application_binding kind:evidence kind:rule kind:unknown kind:conflict) ] ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ; sh:pattern "^[A-Za-z][A-Za-z0-9_.-]{0,79}$" ] .
+
+# Every L1–L3 declaration has a single source field in the compiled profile.
+shape:DeclarationSource a sh:PropertyShape ;
+    sh:path prov:wasDerivedFrom ; sh:class kind:evidence ; sh:minCount 1 ; sh:maxCount 1 .
+
+shape:UpperAnchor a sh:NodeShape ;
+    sh:targetClass kind:upper_anchor ; sh:pattern "%3Aupper_anchor%3A" ;
+    sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label) ;
+    sh:property [ sh:path attr:iri ; sh:datatype xsd:string ; sh:maxCount 1 ; sh:minLength 1 ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:class kind:evidence ; sh:maxCount 1 ] .
+
+shape:DomainClass a sh:NodeShape ;
+    sh:targetClass kind:domain_class ; sh:pattern "%3Adomain_class%3A" ;
+    sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label) ;
+    sh:property shape:DeclarationSource ;
+    sh:property [ sh:path edge:ANCHORED_TO ; sh:class kind:upper_anchor ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path edge:IMPLEMENTS ; sh:class kind:interface ] .
+
+shape:Interface a sh:NodeShape ;
+    sh:targetClass kind:interface ; sh:pattern "%3Ainterface%3A" ;
+    sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label) ;
+    sh:property shape:DeclarationSource ;
+    sh:property [ sh:path edge:APPLIES_TO ; sh:class kind:domain_class ] .
+
+shape:Relation a sh:NodeShape ;
+    sh:targetClass kind:relation ; sh:pattern "%3Arelation%3A" ;
+    sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label) ;
+    sh:property shape:DeclarationSource ;
+    sh:property [ sh:path edge:DOMAIN ; sh:class kind:domain_class ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path edge:RANGE ; sh:class kind:domain_class ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+shape:Task a sh:NodeShape ;
+    sh:targetClass kind:task ; sh:pattern "%3Atask%3A" ;
+    sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label) ;
+    sh:property shape:DeclarationSource ;
+    sh:property [ sh:path edge:CONSUMES ; sh:class kind:domain_class ] ;
+    sh:property [ sh:path edge:PRODUCES ; sh:class kind:domain_class ] ;
+    sh:property [ sh:path edge:ACTOR_ROLE ; sh:class kind:domain_class ] ;
+    sh:property [ sh:path edge:DECOMPOSES_TO ; sh:class kind:task ] ;
+    sh:property [ sh:path [ sh:inversePath edge:CONCERNS_TASK ] ; sh:minCount 1 ;
+        sh:message "A task needs at least one rule, open question or conflict."@en ] .
+
+shape:ApplicationBinding a sh:NodeShape ;
+    sh:targetClass kind:application_binding ; sh:pattern "%3Aapplication_binding%3A" ;
+    sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label) ;
+    sh:property shape:DeclarationSource ;
+    sh:property [ sh:path edge:BINDS_TO ; sh:class kind:domain_class ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path edge:USED_BY_TASK ; sh:class kind:task ] .
+
+shape:Evidence a sh:NodeShape ;
+    sh:targetClass kind:evidence ; sh:pattern "%3Aevidence%3A" ;
+    sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label) ;
+    sh:property [ sh:path attr:path ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ; sh:minLength 1 ] ;
+    sh:property [ sh:path attr:sha256 ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ] ;
+    sh:property [ sh:path attr:start_line ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:lessThanOrEquals attr:end_line ] ;
+    sh:property [ sh:path attr:end_line ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path attr:evidence_kind ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ("requirement" "implementation" "test" "documentation") ] .
+
+shape:Statement a sh:PropertyShape ;
+    sh:path attr:statement ; sh:minCount 1 ; sh:maxCount 1 ;
+    sh:datatype xsd:string ; sh:pattern "\\S" .
+
+shape:ConcernsTask a sh:PropertyShape ;
+    sh:path edge:CONCERNS_TASK ; sh:class kind:task ; sh:minCount 1 ; sh:maxCount 1 .
+
+shape:Rule a sh:NodeShape ;
+    sh:targetClass kind:rule ; sh:pattern "%3Arule%3A" ;
+    sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label) ;
+    sh:property shape:Statement, shape:ConcernsTask ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:class kind:evidence ; sh:minCount 1 ] ;
+    sh:property [ sh:path attr:status ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ("observed" "inferred") ] ;
+    sh:property [ sh:path attr:executable ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ] .
+
+shape:Unknown a sh:NodeShape ;
+    sh:targetClass kind:unknown ; sh:pattern "%3Aunknown%3A" ;
+    sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label) ;
+    sh:property shape:Statement, shape:ConcernsTask ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:class kind:evidence ] .
+
+shape:Conflict a sh:NodeShape ;
+    sh:targetClass kind:conflict ; sh:pattern "%3Aconflict%3A" ;
+    sh:closed true ; sh:ignoredProperties (rdf:type rdfs:label) ;
+    sh:property shape:Statement, shape:ConcernsTask ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:class kind:evidence ; sh:minCount 2 ] .

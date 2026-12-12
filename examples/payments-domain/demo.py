@@ -13,6 +13,9 @@ sys.path.insert(0, str(ROOT / "ontology-extraction" / "scripts"))
 sys.path.insert(0, str(Path(__file__).parent / "source"))
 import yaml
 import domain_skill as ds
+import ontology_diff
+import ontology_explorer
+import rdf_export
 from policy_check import DomainError, canonical, digest, evaluate, parse_json, require, safe_file, verify_bundle
 from payments import Payment, apply_refund
 
@@ -209,9 +212,19 @@ def run(out: Path) -> dict:
     impact = ds.compare(out / "v1" / NAME, out / "v2" / NAME)
     require("IssueRefund" in impact["rerun_tasks"], "update impact missed IssueRefund")
     (out / "impact.json").write_bytes(canonical(impact))
+    # Keep these derived views outside the two immutable bundles. The fictional
+    # fixture may show exact source lines. Private exports omit them by default.
+    old, new = out / "v1" / NAME, out / "v2" / NAME
+    (out / "explorer.html").write_bytes(
+        ontology_explorer.render(new, previous=old, include_quotes=True).encode("utf-8"))
+    (out / "changes.md").write_text(ontology_diff.markdown(ontology_diff.compare(old, new)) + "\n",
+                                    encoding="utf-8")
+    (out / "graph.nt").write_bytes(rdf_export.export([new]).encode("utf-8"))
     summary = {"status": "DEMO_PASSED", "modeling": "PRE_AUTHORED_FIXTURE_NOT_AUTOMATED_EXTRACTION",
                "fixture_checks_passed": sum(r["passed"] for r in reports), "fixture_checks_total": sum(r["total"] for r in reports),
                "stale_source_rejected": drift_rejected, "bundles": bundles,
+               "explorer": str(out / "explorer.html"), "changes": str(out / "changes.md"),
+               "rdf": str(out / "graph.nt"),
                "agent_comparison": "NOT_RUN", "human_review": "PENDING", "promotion": "NOT_PERFORMED"}
     (out / "summary.json").write_bytes(canonical(summary))
     return summary

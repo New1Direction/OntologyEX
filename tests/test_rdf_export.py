@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ontology-extraction/scripts"))
@@ -117,6 +118,15 @@ class RDFInteropTests(unittest.TestCase):
         with self.assertRaises(DomainError):
             rdf.serialize(graph)
 
+    def test_malformed_scalars_hashes_and_inverted_spans_refused(self):
+        with self.assertRaises(DomainError):
+            rdf.literal("\ud800")
+        for change in ({"sha256": "x" * 64}, {"start_line": 4}):
+            graph = example()
+            graph["nodes"][1].update(change)
+            with self.assertRaises(DomainError):
+                rdf.serialize(graph)
+
     def test_ntriples_are_local_urns_not_links(self):
         data = rdf.serialize(example())
         self.assertIn("urn:ontologyex:v1:", data)
@@ -146,6 +156,16 @@ def contract_model():
 
 
 class ContractExportTests(unittest.TestCase):
+    def test_repeated_citations_are_one_edge_and_gaps_are_bounded(self):
+        model = contract_model()
+        model["rules"][0]["evidence"] *= 2
+        graph = rdf.with_contract(contract_graph(), model)
+        self.assertEqual(len(graph["edges"]), len({e["id"] for e in graph["edges"]}))
+        model["rules"][0]["evidence"] = ["Absent"]
+        with patch.object(rdf.graph_view, "MAX_EDGES", len(graph["edges"]) - 1):
+            with self.assertRaisesRegex(DomainError, "graph budget"):
+                rdf.with_contract(contract_graph(), model)
+
     def test_rules_and_unknowns_are_exported_with_evidence(self):
         data = rdf.serialize(rdf.with_contract(contract_graph(), contract_model()))
         rule = "<urn:ontologyex:v1:node:goal-1%3Arule%3Aneeds-approval>"
@@ -198,7 +218,7 @@ class CompiledSkillExportTests(unittest.TestCase):
         cls.skill = root / demo.NAME
         ds.prepare(source, ["requirements.md", "payments.py"], workspace, demo.NAME, demo.GOAL)
         demo.populate(workspace)
-        ds.build(workspace, cls.skill, source)
+        cls.scope = ds.build(workspace, cls.skill, source)["root_goal_id"]
         cls.graph = root / "graph.nt"
         cls.graph.write_text(rdf.export([cls.skill]), encoding="utf-8")
 
@@ -211,6 +231,11 @@ class CompiledSkillExportTests(unittest.TestCase):
         self.assertEqual(data.count("<urn:ontologyex:v1:kind:rule> ."), 7)
         self.assertEqual(data.count("<urn:ontologyex:v1:kind:unknown> ."), 1)
 
+    def test_contract_and_declarations_share_one_verified_read(self):
+        with patch.object(rdf.graph_view, "load_bundle", wraps=rdf.graph_view.load_bundle) as load:
+            self.assertEqual(rdf.export([self.skill]), self.graph.read_text(encoding="utf-8"))
+            load.assert_called_once_with(self.skill)
+
     @unittest.skipUnless(importlib.util.find_spec("sparq"), "optional sparq-rdf not installed")
     def test_example_queries_run_under_sparq(self):
         queries = ROOT / "examples/sparql"
@@ -218,8 +243,13 @@ class CompiledSkillExportTests(unittest.TestCase):
         def rows(name):
             return runner.run(self.graph, queries / name)
 
+        def node_id(kind, label):
+            return rdf.iri("node", f"{self.scope}:{kind}:{label}")[1:-1]
+
         self.assertEqual(rows("review-blockers.rq"), [{
             "task": "ApproveException", "item": "exception-authority", "reason": "unknown",
+            "task_id": node_id("task", "ApproveException"),
+            "item_id": node_id("unknown", "exception-authority"),
             "statement": "The supplied requirements do not specify who can approve an exception."}])
         self.assertEqual(rows("rules-without-requirement.rq"), [])
         kinds = rows("rule-evidence-kinds.rq")
@@ -228,8 +258,56 @@ class CompiledSkillExportTests(unittest.TestCase):
         self.assertEqual({row["item"] for row in rows("depends-on-file.rq")},
                          {"payments.Payment", "payments.apply_refund"})
         context = rows("task-context.rq")
-        self.assertIn({"task": "IssueRefund", "role": "produces", "name": "Refund"}, context)
-        self.assertIn({"task": "IssueRefund", "role": "relation", "name": "requests_refund"}, context)
+        for role, kind, name in (("produces", "domain_class", "Refund"),
+                                 ("relation", "relation", "requests_refund")):
+            self.assertIn({"task": "IssueRefund", "role": role, "name": name,
+                           "task_id": node_id("task", "IssueRefund"),
+                           "item_id": node_id(kind, name)}, context)
+
+    @unittest.skipUnless(importlib.util.find_spec("sparq"), "optional sparq-rdf not installed")
+    def test_composition_preserves_same_named_items_in_every_query(self):
+        # Only the second scope's positive-amount rule cites implementation.
+        # Label-based aggregation would pool the two scopes' evidence.
+        root = Path(self.temp.name) / "second"
+        source = ROOT / "examples/payments-domain/source"
+        workspace, skill = root / "workspace", root / demo.NAME
+        ds.prepare(source, ["requirements.md", "payments.py"], workspace, demo.NAME,
+                   "Review a separate partial refund workflow.")
+        demo.populate(workspace)
+        contract_path = workspace / "60-contract.json"
+        contract = ds.parse_json(contract_path.read_bytes())
+        rule = next(r for r in contract["rules"] if r["id"] == "positive-amount")
+        rule["evidence"] = ["E-function-code"]
+        contract_path.write_bytes(ds.canonical(contract))
+        scope = ds.build(workspace, skill, source)["root_goal_id"]
+        combined = root / "combined.nt"
+        combined.write_text(rdf.export([self.skill, skill]), encoding="utf-8")
+
+        def rows(name):
+            return runner.run(combined, ROOT / "examples/sparql" / name)
+
+        def ids(kind, label):
+            return {rdf.iri("node", f"{goal}:{kind}:{label}")[1:-1]
+                    for goal in (self.scope, scope)}
+
+        kinds = [r for r in rows("rule-evidence-kinds.rq") if r["rule"] == "positive-amount"]
+        self.assertCountEqual([r["rule_id"] for r in kinds], ids("rule", "positive-amount"))
+        self.assertCountEqual([r["kind_list"] for r in kinds], ["requirement", "implementation"])
+        missing = rows("rules-without-requirement.rq")
+        self.assertEqual([r["rule_id"] for r in missing],
+                         [rdf.iri("node", f"{scope}:rule:positive-amount")[1:-1]])
+        blockers = rows("review-blockers.rq")
+        self.assertCountEqual([r["task_id"] for r in blockers], ids("task", "ApproveException"))
+        self.assertCountEqual([r["item_id"] for r in blockers], ids("unknown", "exception-authority"))
+        bindings = [r for r in rows("depends-on-file.rq") if r["item"] == "payments.apply_refund"]
+        self.assertCountEqual([r["evidence_id"] for r in bindings], ids("evidence", "E-function-code"))
+        self.assertCountEqual([r["item_id"] for r in bindings],
+                              ids("application_binding", "payments.apply_refund"))
+        # Both endpoints of this relation appear on IssueRefund. Return it once per scope.
+        context = [r for r in rows("task-context.rq")
+                   if r["task"] == "IssueRefund" and r["name"] == "refunds_payment"]
+        self.assertCountEqual([r["task_id"] for r in context], ids("task", "IssueRefund"))
+        self.assertCountEqual([r["item_id"] for r in context], ids("relation", "refunds_payment"))
 
 
 if __name__ == "__main__":

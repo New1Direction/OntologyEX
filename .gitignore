@@ -21,7 +21,9 @@ out/
 # Local domain source snapshots and generated candidates may contain private code.
 build/
 workspaces/
+.ontologyex/
 .ontologyex-*/
+/audit.jsonl
 
 # Rust build output (Cargo.lock is committed: released binaries build from it)
 engine/target/

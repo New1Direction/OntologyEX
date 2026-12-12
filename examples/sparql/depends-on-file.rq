@@ -4,10 +4,10 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX attr: <urn:ontologyex:v1:attr:>
 
-SELECT ?path ?kind ?item ?start ?end WHERE {
+SELECT ?path ?kind ?item ?start ?end ?item_id ?evidence_id WHERE {
   VALUES ?path { "payments.py" }
-  ?e attr:path ?path ; attr:start_line ?start ; attr:end_line ?end .
-  ?n prov:wasDerivedFrom ?e ; a ?k ; rdfs:label ?item .
+  ?evidence_id attr:path ?path ; attr:start_line ?start ; attr:end_line ?end .
+  ?item_id prov:wasDerivedFrom ?evidence_id ; a ?k ; rdfs:label ?item .
   BIND(STRAFTER(STR(?k), "urn:ontologyex:v1:kind:") AS ?kind)
 }
-ORDER BY ?path ?kind ?item
+ORDER BY ?path ?kind ?item ?item_id ?start ?end ?evidence_id

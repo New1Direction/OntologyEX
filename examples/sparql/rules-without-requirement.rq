@@ -5,11 +5,11 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX kind: <urn:ontologyex:v1:kind:>
 PREFIX attr: <urn:ontologyex:v1:attr:>
 
-SELECT ?rule ?statement WHERE {
-  ?r a kind:rule ; rdfs:label ?rule ; attr:statement ?statement .
+SELECT ?rule ?statement ?rule_id WHERE {
+  ?rule_id a kind:rule ; rdfs:label ?rule ; attr:statement ?statement .
   FILTER NOT EXISTS {
-    ?r prov:wasDerivedFrom ?e .
+    ?rule_id prov:wasDerivedFrom ?e .
     ?e attr:evidence_kind "requirement" .
   }
 }
-ORDER BY ?rule
+ORDER BY ?rule ?rule_id

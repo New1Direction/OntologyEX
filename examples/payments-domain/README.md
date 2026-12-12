@@ -14,7 +14,15 @@ The consumer runs the generated model's offline checks before calling the truste
 
 ## Files to inspect
 
-Open `build/payments-demo/v2/payments-domain/report.html` first. Compare the two `model.json` files and inspect `impact.json`. Check `summary.json`, `v1/evaluation.json`, and `v2/evaluation.json` for actual deterministic results. Open the original requirement and implementation files to inspect the proposed source support.
+Start with `build/payments-demo/explorer.html`. Select **request-limit** to inspect the new
+check and its exact requirement. Select **Needs review** to find the open question.
+The [ontology guide](../../ontology/README.md) explains how to generate this view for other bundles.
+
+Read `build/payments-demo/changes.md` for the before and after task paths and use
+`build/payments-demo/graph.nt` for [RDF validation](../../docs/rdf-interop.md).
+The script-free report lives in `build/payments-demo/v2/payments-domain/report.html`.
+
+Compare the two `model.json` files and inspect `impact.json`. Check `summary.json`, `v1/evaluation.json`, and `v2/evaluation.json` for actual deterministic results. Open the original requirement and implementation files to inspect the proposed source support.
 
 The modeled rules are authored in `populate` in `demo.py`; the expected outcomes are explicitly authored in `cases`. The latter are not derived by calling the checker. They are still small public fixtures maintained in the same project, not a separately audited gold standard.
 

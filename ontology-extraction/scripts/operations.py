@@ -1059,6 +1059,7 @@ def pull_stripe(key: str, out: Path, days: int, base: str = "https://api.stripe.
                 with urllib.request.urlopen(request, timeout=60) as response:
                     page = json.loads(response.read())
             except urllib.error.HTTPError as exc:
+                exc.close()
                 if exc.code in (401, 403):
                     raise OperationsError(f"{path}: the key may not read this ({exc.code}); give the restricted key "
                                           f"read access to it, or leave it out") from None
@@ -1095,6 +1096,7 @@ def _get_json(url: str, headers: dict, what: str) -> dict:
         with urllib.request.urlopen(request, timeout=60) as response:
             return json.loads(response.read())
     except urllib.error.HTTPError as exc:
+        exc.close()
         if exc.code in (401, 403):
             raise OperationsError(f"{what}: the token may not read this ({exc.code}); give it read access") from None
         raise OperationsError(f"{what}: HTTP {exc.code}") from None

@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 from policy_check import (
-    DomainError, ID, MAX_TOTAL, parse_json, require, safe_file, verify_bundle,
+    DomainError, ID, MAX_TOTAL, digest, parse_json, require, safe_file, verify_bundle,
 )
 
 SPECS = (
@@ -110,11 +110,12 @@ def from_model(model: dict, bundle_id: str) -> dict:
                 "source": from_id, "relation": relation,
                 "missing_target": key[2], "status": "UNRESOLVED_REFERENCE",
             }
-            return
-        edge_id = f"{from_id}|{relation}|{target}"
-        edges[edge_id] = {
-            "id": edge_id, "source": from_id, "relation": relation, "target": target,
-        }
+        else:
+            edge_id = f"{from_id}|{relation}|{target}"
+            edges[edge_id] = {
+                "id": edge_id, "source": from_id, "relation": relation, "target": target,
+            }
+        require(len(edges) + len(unresolved) <= MAX_EDGES, "graph budget exceeded")
 
     def refs(from_id: str, relation: str, target_kind: str, items: object) -> None:
         require(type(items) is list and len(items) <= 256, "invalid reference list")
@@ -161,22 +162,38 @@ def from_model(model: dict, bundle_id: str) -> dict:
     }
 
 
-def project(skill: Path) -> dict:
+def load_bundle(skill: Path) -> tuple[dict, dict]:
+    """Bind the exact model bytes we project to the checked inventory."""
     manifest = verify_bundle(skill)
-    model = parse_json(safe_file(skill, "model.json", MAX_TOTAL))
+    data = safe_file(skill, "model.json", MAX_TOTAL)
+    require(digest(data) == manifest["files"]["model.json"], "model changed during verification")
+    model = parse_json(data)
+    require(type(model) is dict, "model must be an object")
+    return manifest, model
+
+
+def project(skill: Path) -> dict:
+    manifest, model = load_bundle(skill)
     return from_model(model, manifest["bundle_id"])
 
 
 def compose(skills: list[Path]) -> dict:
     """Combine disjoint goal-scoped projections, never deduplicating by label."""
     require(1 <= len(skills) <= MAX_SCOPES, "expected 1 to 16 skills")
-    graphs = [project(path) for path in skills]
+    return combine([project(path) for path in skills])
+
+
+def combine(graphs: list[dict]) -> dict:
+    """Same scope and size rules for declarations alone or with contract items."""
+    require(1 <= len(graphs) <= MAX_SCOPES, "expected 1 to 16 skills")
     scopes = [graph["root_goal_id"] for graph in graphs]
     require(len(scopes) == len(set(scopes)),
             "multiple versions of one root goal: use diff; select one explicitly")
     nodes = [node for graph in graphs for node in graph["nodes"]]
     edges = [edge for graph in graphs for edge in graph["edges"]]
-    require(len(nodes) <= MAX_NODES and len(edges) <= MAX_EDGES, "combined graph budget exceeded")
+    missing = [item for graph in graphs for item in graph["unresolved"]]
+    require(len(nodes) <= MAX_NODES and len(edges) + len(missing) <= MAX_EDGES,
+            "combined graph budget exceeded")
     return {
         "schema_version": 1,
         "kind": "CROSS_SCOPE_DECLARATION_VIEW",
@@ -188,7 +205,7 @@ def compose(skills: list[Path]) -> dict:
         "nodes": sorted(nodes, key=lambda x: x["id"]),
         "edges": sorted(edges, key=lambda x: x["id"]),
         "unresolved": sorted(
-            [item for graph in graphs for item in graph["unresolved"]],
+            missing,
             key=lambda x: (x["source"], x["relation"], x["missing_target"])
         ),
         "cross_project_dependencies": "NOT_INFERRED",

@@ -1,0 +1,4 @@
+# Optional validation of exported RDF. The exporter itself needs none of these.
+rdflib==7.1.4
+owlrl==7.1.4
+pyshacl==0.30.1

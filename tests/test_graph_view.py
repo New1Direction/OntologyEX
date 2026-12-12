@@ -117,6 +117,16 @@ class ProjectionUnitTests(unittest.TestCase):
         self.assertEqual(len(graph["unresolved"]), 1)
         self.assertEqual(graph["unresolved"][0]["relation"], "SUPPORTED_BY")
 
+    def test_unresolved_links_count_toward_both_budgets(self):
+        model = sample()
+        model["layers"]["30-task.yaml"]["tasks"][0]["actor_roles"] = ["Missing"]
+        graph = gv.from_model(model, BUNDLE)
+        with patch.object(gv, "MAX_EDGES", len(graph["edges"])):
+            with self.assertRaisesRegex(DomainError, "graph budget"):
+                gv.from_model(model, BUNDLE)
+            with self.assertRaisesRegex(DomainError, "combined graph budget"):
+                gv.combine([graph])
+
     def test_duplicate_identity_rejected(self):
         model = sample()
         model["layers"]["20-domain.yaml"]["classes"].append(
@@ -214,6 +224,11 @@ class VerifiedBundleIntegrationTests(unittest.TestCase):
             f.write("\n")
         with self.assertRaises(DomainError):
             gv.project(forged)
+
+    def test_changed_bytes_after_inventory_are_refused_before_parsing(self):
+        with patch.object(gv, "safe_file", return_value=b"changed after inventory"):
+            with self.assertRaisesRegex(DomainError, "model changed during verification"):
+                gv.project(self.skill)
 
 
 if __name__ == "__main__":
