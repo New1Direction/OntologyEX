@@ -142,6 +142,7 @@ class FeedTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.server.shutdown()
+        cls.server.server_close()
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -300,6 +301,7 @@ class FeedTests(unittest.TestCase):
         window = feeds.SpanWindow(config)
         server = ThreadingHTTPServer(("127.0.0.1", 0), feeds.otlp_handler(window, token))
         threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         return window, f"http://127.0.0.1:{server.server_address[1]}/v1/traces"
 

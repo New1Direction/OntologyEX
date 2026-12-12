@@ -321,6 +321,7 @@ class CustomerPullTests(Folder):
 
     def tearDown(self):
         self.server.shutdown()
+        self.server.server_close()
         super().tearDown()
 
     def test_zendesk_pull(self):
@@ -573,6 +574,7 @@ class PullTests(Folder):
 
     def tearDown(self):
         self.server.shutdown()
+        self.server.server_close()
         super().tearDown()
 
     def test_pull_writes_aggregates_only_and_the_report_reads_them(self):

@@ -473,6 +473,7 @@ class Harness:
             status = json.loads((d / "obs.status.json").read_text())
             rows[impl] = (masked, ok, sorted(status["feeds"]), status["kind"])
         server.shutdown()
+        server.server_close()
         py, rs = rows["python"], rows["rust"]
         detail = [f"{part}: python {a} rust {b}" for part, a, b in (
             ("rows", [r for r in py[0] if r not in rs[0]], [r for r in rs[0] if r not in py[0]]),
