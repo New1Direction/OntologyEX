@@ -5,12 +5,12 @@ PREFIX kind: <urn:ontologyex:v1:kind:>
 PREFIX attr: <urn:ontologyex:v1:attr:>
 PREFIX edge: <urn:ontologyex:v1:edge:>
 
-SELECT ?task ?item ?reason ?statement WHERE {
-  ?i edge:CONCERNS_TASK ?t ; rdfs:label ?item ; attr:statement ?statement .
-  ?t rdfs:label ?task .
-  { ?i a kind:unknown . BIND("unknown" AS ?reason) }
-  UNION { ?i a kind:conflict . BIND("conflict" AS ?reason) }
-  UNION { ?i a kind:rule ; attr:status "inferred" . BIND("inferred rule" AS ?reason) }
-  UNION { ?i a kind:rule ; attr:executable false . BIND("no executable check" AS ?reason) }
+SELECT ?task ?item ?reason ?statement ?task_id ?item_id WHERE {
+  ?item_id edge:CONCERNS_TASK ?task_id ; rdfs:label ?item ; attr:statement ?statement .
+  ?task_id rdfs:label ?task .
+  { ?item_id a kind:unknown . BIND("unknown" AS ?reason) }
+  UNION { ?item_id a kind:conflict . BIND("conflict" AS ?reason) }
+  UNION { ?item_id a kind:rule ; attr:status "inferred" . BIND("inferred rule" AS ?reason) }
+  UNION { ?item_id a kind:rule ; attr:executable false . BIND("no executable check" AS ?reason) }
 }
-ORDER BY ?task ?item ?reason
+ORDER BY ?task ?item ?reason ?task_id ?item_id

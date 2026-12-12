@@ -13,9 +13,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import graph_view
-from policy_check import (
-    DomainError, ID, MAX_TOTAL, parse_json, require, safe_file, verify_bundle,
-)
+from policy_check import DomainError, ID, SHA, require, validate_policy
 
 RDF_TYPE = "<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>"
 RDFS_LABEL = "<http://www.w3.org/2000/01/rdf-schema#label>"
@@ -49,6 +47,7 @@ def literal(value: str) -> str:
     escaped = []
     for char in value:
         n = ord(char)
+        require(not 0xd800 <= n <= 0xdfff, "invalid Unicode scalar in RDF literal")
         if char == "\\":
             escaped.append("\\\\")
         elif char == '"':
@@ -102,16 +101,20 @@ def serialize(graph: dict) -> str:
         subject = iri("node", key)
         add(subject, RDF_TYPE, iri("kind", node["kind"]))
         add(subject, RDFS_LABEL, literal(node["local_id"]))
-        if node["kind"] == "evidence":
+        if node["kind"] == "upper_anchor" and node.get("iri"):
+            # Preserve the author's vocabulary reference as data, never as
+            # an owl:sameAs assertion or an instruction to fetch a resource.
+            add(subject, iri("attr", "iri"), literal(node["iri"]))
+        elif node["kind"] == "evidence":
             require(type(node.get("path")) is str and
-                    type(node.get("sha256")) is str and len(node["sha256"]) == 64 and
-                    type(node.get("start_line")) is int and type(node.get("end_line")) is int,
+                    type(node.get("sha256")) is str and SHA.fullmatch(node["sha256"]) and
+                    type(node.get("start_line")) is int and type(node.get("end_line")) is int and
+                    1 <= node["start_line"] <= node["end_line"],
                     "invalid evidence metadata")
             for field in ("path", "sha256", "evidence_kind"):
                 require(type(node.get(field)) is str, "invalid evidence attribute")
                 add(subject, iri("attr", field), literal(node[field]))
             for field in ("start_line", "end_line"):
-                require(node[field] > 0, "invalid line number")
                 add(subject, iri("attr", field),
                     f'{literal(str(node[field]))}^^{XSD_INTEGER}')
         elif node["kind"] in CONTRACT_KINDS:
@@ -143,8 +146,8 @@ def serialize(graph: dict) -> str:
 def with_contract(graph: dict, model: dict) -> dict:
     """Add one verified model's rules, unknowns and conflicts to its projection.
 
-    graph_view stays the declaration projection shared with the native kernel;
-    contract nodes are added only for RDF. Missing targets fail closed.
+    Keep graph_view's declaration-only projection shared with the native kernel.
+    Preserve missing targets for inspection. Serialization refuses them.
     """
     scope = model.get("root_goal_id")
     require(type(scope) is str and ID.fullmatch(scope), "invalid root goal id")
@@ -154,6 +157,7 @@ def with_contract(graph: dict, model: dict) -> dict:
 
     def link(source: str, relation: str, kind: str, local: object) -> None:
         require(type(local) is str and ID.fullmatch(local), f"invalid reference {relation}")
+        require(len(edges) + len(unresolved) < graph_view.MAX_EDGES, "graph budget exceeded")
         target = graph_view.stable_id(scope, kind, local)
         if target not in nodes:
             unresolved.append({"source": source, "relation": relation,
@@ -177,24 +181,36 @@ def with_contract(graph: dict, model: dict) -> dict:
                 entry.update(status=item.get("status"), executable=item.get("check") is not None)
             nodes[uid] = entry
             link(uid, "CONCERNS_TASK", "task", item.get("task"))
-            for ref in item["evidence"]:
+            require(all(type(ref) is str for ref in item["evidence"]), "invalid evidence reference")
+            for ref in sorted(set(item["evidence"])):
                 link(uid, "SUPPORTED_BY", "evidence", ref)
 
     require(len(nodes) <= graph_view.MAX_NODES and len(edges) <= graph_view.MAX_EDGES,
             "graph budget exceeded")
     return {**graph, "nodes": sorted(nodes.values(), key=lambda x: x["id"]),
             "edges": sorted(edges, key=lambda x: x["id"]),
-            "unresolved": unresolved}
+            "unresolved": sorted(unresolved, key=lambda x: (x["source"], x["relation"], x["missing_target"]))}
+
+
+def from_model(model: dict, bundle_id: str) -> dict:
+    """Augment a verified bundle's declarations with its validated contract."""
+    validate_policy(model)
+    return with_contract(graph_view.from_model(model, bundle_id), model)
+
+
+def project(skills: list[Path]) -> dict:
+    """Use one verified model per scope for both declarations and rules."""
+    require(1 <= len(skills) <= graph_view.MAX_SCOPES, "expected 1 to 16 skills")
+    graphs = []
+    for skill in skills:
+        manifest, model = graph_view.load_bundle(skill)
+        graphs.append(from_model(model, manifest["bundle_id"]))
+    return graphs[0] if len(graphs) == 1 else graph_view.combine(graphs)
 
 
 def export(skills: list[Path]) -> str:
     """Verified declarations plus contract items for one or more distinct scopes."""
-    graph = (graph_view.project(skills[0]) if len(skills) == 1
-             else graph_view.compose(skills))
-    for skill in skills:
-        verify_bundle(skill)
-        graph = with_contract(graph, parse_json(safe_file(skill, "model.json", MAX_TOTAL)))
-    return serialize(graph)
+    return serialize(project(skills))
 
 
 def main() -> int:

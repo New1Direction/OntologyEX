@@ -1,0 +1,147 @@
+@prefix kind: <urn:ontologyex:v1:kind:> .
+@prefix edge: <urn:ontologyex:v1:edge:> .
+@prefix attr: <urn:ontologyex:v1:attr:> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:ontologyex:v1:> a owl:Ontology ;
+    rdfs:label "OntologyEX declaration and evidence vocabulary"@en ;
+    owl:versionInfo "1" ;
+    dct:license <https://spdx.org/licenses/MIT.html> ;
+    dct:source <https://github.com/New1Direction/OntologyEX/blob/main/ontology-extraction/scripts/rdf_export.py> ;
+    rdfs:seeAlso prov:wasDerivedFrom ;
+    rdfs:comment """A compiled candidate describes a workflow within one root goal.
+Each node has a scoped IRI and its local identifier as rdfs:label.
+A prov:wasDerivedFrom link points to a cited evidence record.
+Declarations make no assertion about runtime behavior, approval or permission."""@en .
+
+# Nodes represent descriptions in a model. In particular, the node describing
+# Payment is a kind:domain_class, not an individual payment or an OWL class.
+kind:upper_anchor a rdfs:Class ;
+    rdfs:label "Upper anchor"@en ;
+    rdfs:comment "A general concept selected from an upper ontology for this scope."@en .
+
+kind:domain_class a rdfs:Class ;
+    rdfs:label "Domain class"@en ;
+    rdfs:comment "A category of things relevant to the workflow, such as a refund or a support role."@en .
+
+kind:interface a rdfs:Class ;
+    rdfs:label "Domain interface"@en ;
+    rdfs:comment "A trait that several domain classes can share."@en .
+
+kind:relation a rdfs:Class ;
+    rdfs:label "Declared relation"@en ;
+    rdfs:comment "A named relationship between two domain classes. Its endpoints describe the model locally."@en .
+
+kind:task a rdfs:Class ;
+    rdfs:label "Task"@en ;
+    rdfs:comment "An activity described by the workflow, with rules or explicit gaps in what is known."@en .
+
+kind:application_binding a rdfs:Class ;
+    rdfs:label "Application binding"@en ;
+    rdfs:comment "A concrete or planned application element mapped to a domain class."@en .
+
+kind:evidence a rdfs:Class ;
+    rdfs:label "Evidence record"@en ;
+    rdfs:comment "A citation to an inclusive line span in a particular version of a source file."@en .
+
+kind:rule a rdfs:Class ;
+    rdfs:label "Rule"@en ;
+    rdfs:comment "A proposed condition on one task, grounded in at least one evidence record."@en .
+
+kind:unknown a rdfs:Class ;
+    rdfs:label "Open question"@en ;
+    rdfs:comment "An explicit gap about a task. The model may have no evidence to cite for the gap."@en .
+
+kind:conflict a rdfs:Class ;
+    rdfs:label "Conflict"@en ;
+    rdfs:comment "An unresolved disagreement about a task documented by at least two distinct evidence records."@en .
+
+# Directed links. Domain and range are local fields of relation descriptions.
+edge:ANCHORED_TO a rdf:Property ;
+    rdfs:label "Anchored to"@en ;
+    rdfs:comment "Connects a domain class to the upper anchor chosen for it."@en .
+
+edge:IMPLEMENTS a rdf:Property ;
+    rdfs:label "Implements"@en ;
+    rdfs:comment "Connects a domain class to an interface the class declares it implements."@en .
+
+edge:APPLIES_TO a rdf:Property ;
+    rdfs:label "Applies to"@en ;
+    rdfs:comment "Connects an interface to a class named in its applicability list. This claim is authored separately from IMPLEMENTS."@en .
+
+edge:DOMAIN a rdf:Property ;
+    rdfs:label "Declared domain"@en ;
+    rdfs:comment "Identifies the source class of a declared relation."@en .
+
+edge:RANGE a rdf:Property ;
+    rdfs:label "Declared range"@en ;
+    rdfs:comment "Identifies the target class of a declared relation."@en .
+
+edge:CONSUMES a rdf:Property ;
+    rdfs:label "Consumes"@en ;
+    rdfs:comment "Names a domain class used as an input to a task."@en .
+
+edge:PRODUCES a rdf:Property ;
+    rdfs:label "Produces"@en ;
+    rdfs:comment "Names a domain class declared as an output of a task."@en .
+
+edge:ACTOR_ROLE a rdf:Property ;
+    rdfs:label "Actor role"@en ;
+    rdfs:comment "Names a domain class representing a role involved in a task."@en .
+
+edge:DECOMPOSES_TO a rdf:Property ;
+    rdfs:label "Decomposes to"@en ;
+    rdfs:comment "Connects a task to one of its declared subtasks."@en .
+
+edge:BINDS_TO a rdf:Property ;
+    rdfs:label "Binds to"@en ;
+    rdfs:comment "Connects an application binding to the domain class it represents."@en .
+
+edge:USED_BY_TASK a rdf:Property ;
+    rdfs:label "Used by task"@en ;
+    rdfs:comment "Connects an application binding to a task that the model says uses it."@en .
+
+edge:CONCERNS_TASK a rdf:Property ;
+    rdfs:label "Concerns task"@en ;
+    rdfs:comment "Identifies the task addressed by a rule, open question or conflict."@en .
+
+# Literal attributes
+attr:iri a rdf:Property ;
+    rdfs:label "Authored anchor IRI"@en ;
+    rdfs:comment "Text naming the selected concept in the source ontology. It does not assert identity or cause a lookup."@en .
+
+attr:path a rdf:Property ;
+    rdfs:label "Source path"@en ;
+    rdfs:comment "File path relative to the selected source root."@en .
+
+attr:sha256 a rdf:Property ;
+    rdfs:label "File SHA-256"@en ;
+    rdfs:comment "Lowercase hexadecimal SHA-256 digest of the entire source file, including bytes outside the citation."@en .
+
+attr:start_line a rdf:Property ;
+    rdfs:label "First line"@en ;
+    rdfs:comment "One-based number of the first line in the cited span."@en .
+
+attr:end_line a rdf:Property ;
+    rdfs:label "Last line"@en ;
+    rdfs:comment "One-based number of the last line included in the cited span."@en .
+
+attr:evidence_kind a rdf:Property ;
+    rdfs:label "Evidence kind"@en ;
+    rdfs:comment "The author's classification of a citation as requirement, implementation, test or documentation."@en .
+
+attr:statement a rdf:Property ;
+    rdfs:label "Statement"@en ;
+    rdfs:comment "The author's wording of a rule, open question or conflict."@en .
+
+attr:status a rdf:Property ;
+    rdfs:label "Rule basis"@en ;
+    rdfs:comment "Whether the author describes a rule as observed directly in the sources or inferred from them."@en .
+
+attr:executable a rdf:Property ;
+    rdfs:label "Has typed check"@en ;
+    rdfs:comment "True when the rule has a typed check in the bundle. Inferred rules still require review. This flag grants no permission."@en .
