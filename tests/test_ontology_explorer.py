@@ -101,47 +101,73 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(run.stdout, b"")
         self.assertIn(b"bundle changed", run.stderr)
 
-    def test_browser_navigation_filters_and_offline_boundary(self):
+    def _browser_page(self):
         chrome = shutil.which("chromium") or shutil.which("google-chrome")
         if not (chrome and importlib.util.find_spec("playwright")):
             if os.environ.get("ONTOLOGYEX_REQUIRE_BROWSER") == "1":
                 self.fail("Playwright and Chrome are required")
             self.skipTest("requires Playwright and Chrome")
         from playwright.sync_api import sync_playwright
+        playwright = self.enterContext(sync_playwright())
+        browser = playwright.chromium.launch(executable_path=chrome, args=["--no-sandbox"])
+        self.addCleanup(browser.close)
+        page = browser.new_page()
+        page.set_default_timeout(5000)
+        return page
+
+    def test_landing_page_matches_both_refund_evaluations(self):
+        labels = {"CHECKS_PASS": "Pass", "CHECKS_FAIL": "Fail", "NEEDS_REVIEW": "Review"}
+        results = []
+        for version in ("v1", "v2"):
+            evaluation = json.loads((self.out / version / "evaluation.json").read_bytes())
+            results.append({case["id"]: case["status"] for case in evaluation["cases"]})
+
+        page = self._browser_page()
+        page.goto((ROOT / "index.html").as_uri())
+        active = page.locator("[data-case]:visible")
+        for width in (320, 930, 1280):
+            page.set_viewport_size({"width": width, "height": 900})
+            for label, case_id in (("1,000", "at-new-cap"), ("Exception", "unknown-exception"),
+                                   ("2,000", "exact-remainder")):
+                with self.subTest(width=width, label=label):
+                    page.locator("label", has_text=label).click()
+                    self.assertEqual(active.get_attribute("data-case"), case_id)
+                    self.assertEqual(active.locator(".version strong").all_inner_texts(),
+                                     [labels[row[case_id]] for row in results])
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
+        active.locator("a.source").click()
+        page.locator("h1", has_text="request-limit").wait_for()
+        self.assertEqual(page.locator("blockquote").inner_text(), demo.LIMIT)
+
+    def test_browser_navigation_filters_and_offline_boundary(self):
+        page = self._browser_page()
         requests, errors = [], []
-        with sync_playwright() as p:
-            browser = p.chromium.launch(executable_path=chrome, args=["--no-sandbox"])
-            try:
-                page = browser.new_page()
-                page.set_default_timeout(5000)
-                page.on("request", lambda req: requests.append(req.url))
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                url = (self.out / "explorer.html").as_uri()
-                page.goto(url)
-                self.assertEqual(page.locator("h1").inner_text(), "IssueRefund")
-                for width in (390, 768, 1440):
-                    page.set_viewport_size({"width": width, "height": 900})
-                    self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
-                page.locator('#tree a[href="#rule:request-limit"]').click()
-                page.locator("h1", has_text="request-limit").wait_for()
-                self.assertIn("amount_minor <= 1000", page.locator("#details").inner_text())
-                self.assertEqual(page.locator("blockquote").inner_text(), demo.LIMIT)
-                page.locator("#details .source").click()
-                page.locator("h1", has_text="E-request-limit").wait_for()
-                page.go_back()
-                page.locator("h1", has_text="request-limit").wait_for()
-                page.get_by_role("button", name="Needs review").click()
-                page.locator("h1", has_text="exception-authority").wait_for()
-                self.assertEqual(page.locator("#index a").count(), 1)
-                page.locator("#reset").click()
-                page.locator("#search").fill("payments.py")
-                self.assertEqual(page.locator("#index a").count(), 2)
-                page.locator("#type").select_option("task")
-                self.assertIn("No matches", page.locator("#index").inner_text())
-                self.assertEqual(requests, [url])
-                self.assertEqual(errors, [])
-            finally:
-                browser.close()
+        page.on("request", lambda req: requests.append(req.url))
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        url = (self.out / "explorer.html").as_uri()
+        page.goto(url)
+        self.assertEqual(page.locator("h1").inner_text(), "IssueRefund")
+        for width in (390, 768, 1440):
+            page.set_viewport_size({"width": width, "height": 900})
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        page.locator('#tree a[href="#rule:request-limit"]').click()
+        page.locator("h1", has_text="request-limit").wait_for()
+        self.assertIn("amount_minor <= 1000", page.locator("#details").inner_text())
+        self.assertEqual(page.locator("blockquote").inner_text(), demo.LIMIT)
+        page.locator("#details .source").click()
+        page.locator("h1", has_text="E-request-limit").wait_for()
+        page.go_back()
+        page.locator("h1", has_text="request-limit").wait_for()
+        page.get_by_role("button", name="Needs review").click()
+        page.locator("h1", has_text="exception-authority").wait_for()
+        self.assertEqual(page.locator("#index a").count(), 1)
+        page.locator("#reset").click()
+        page.locator("#search").fill("payments.py")
+        self.assertEqual(page.locator("#index a").count(), 2)
+        page.locator("#type").select_option("task")
+        self.assertIn("No matches", page.locator("#index").inner_text())
+        self.assertEqual(requests, [url])
+        self.assertEqual(errors, [])
 
 
 if __name__ == "__main__":

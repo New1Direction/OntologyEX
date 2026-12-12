@@ -3,6 +3,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -56,6 +57,26 @@ class ReleaseSurfaceTests(unittest.TestCase):
                 self.assertTrue(target.is_file(), href)
             elif parsed.fragment:
                 self.assertIn(parsed.fragment, self.page.ids)
+
+    def test_getting_started_links_resolve_in_this_checkout(self):
+        # Catch broken paths before Pages deploys. Only check our own inline links.
+        pages = 'https://new1direction.github.io/OntologyEX/'
+        links = [(ROOT, href) for href in self.page.links]
+        for name in ('README.md', 'CONTRIBUTING.md', 'docs/README.md', 'ontology/README.md'):
+            doc = ROOT / name
+            links.extend((doc.parent, href) for href in
+                         re.findall(r'\]\(([^)\s]+)\)', doc.read_text(encoding='utf-8')))
+        for parent, href in links:
+            for prefix in (pages, REPO + '/blob/main/', REPO + '/tree/main/'):
+                if href.startswith(prefix):
+                    parent, href = ROOT, href[len(prefix):] or 'index.html'
+                    break
+            url = urlsplit(href)
+            if not url.scheme and not url.netloc and url.path:
+                target = (parent / url.path).resolve()
+                with self.subTest(parent=parent, href=href):
+                    self.assertTrue(target.is_relative_to(ROOT))
+                    self.assertTrue(target.exists(), target)
 
     def test_static_page_has_no_active_scripts(self):
         self.assertEqual(self.page.scripts, [])

@@ -63,6 +63,6 @@ authenticate the author or establish that the interpretation is correct.
 
 ## Rebuild the published example
 
-Run the demo in a fresh directory as above and copy `build/refunds/explorer.html` to
-`docs/examples/refund-ontology.html`. The validator checks the published copy against the
-fixture and compares two independent builds. Only the fictional fixture includes quotes here.
+Follow the [rebuild instructions](../CONTRIBUTING.md#update-the-example) to refresh the interactive
+explorer and static report together. The validator compares both pages with the fixture and
+checks that two independent builds agree. Only the fictional fixture includes quotes here.
