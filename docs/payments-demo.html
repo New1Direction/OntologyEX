@@ -7,8 +7,66 @@
 <h1>payments-domain</h1><p>Prepare an agent to implement partial refunds without inventing business rules.</p><p class="notice"><strong>UNREVIEWED CANDIDATE.</strong> The compiler verified structure and source bytes, not the truth or completeness of these rules. Nothing here authorizes execution.</p>
 <div class="stats"><span>4 concepts</span><span>2 actions</span><span>8 rules</span><span>17 evidence spans</span><span>1 unresolved items</span></div>
 <small>Root goal: goal-d9daa75139d7de2f · Live sources checked: True</small></header>
-<h2>What the business means</h2><table><thead><tr><th>Concept</th><th>Definition</th><th>Evidence</th></tr></thead><tbody><tr><td>Payment</td><td>Payment is a money ledger record with captured_minor, refunded_minor, and a payment_status.</td><td><a href='#e-E-Payment'>E-Payment</a></td></tr><tr><td>Refund</td><td>Refund is a return of some captured money against one Payment.</td><td><a href='#e-E-Refund'>E-Refund</a></td></tr><tr><td>MonetaryAmount</td><td>MonetaryAmount is an integer number of minor currency units in this single-currency fixture.</td><td><a href='#e-E-MonetaryAmount'>E-MonetaryAmount</a></td></tr><tr><td>SupportAgent</td><td>SupportAgent is the person requesting a refund; a supplied authorization flag represents a separately verified permission.</td><td><a href='#e-E-SupportAgent'>E-SupportAgent</a></td></tr></tbody></table>
-<h2>Actions, conditions, and unknowns</h2><article><h3>IssueRefund</h3><p>Bindings: payments.Payment, payments.apply_refund</p><ul><li><b>positive-amount</b> <span class='tag'>observed</span><p>The requested amount must be a strictly positive integer in minor currency units.</p><a href='#e-E-positive-amount'>E-positive-amount</a></li><li><b>captured-nonnegative</b> <span class='tag'>observed</span><p>The captured amount must be nonnegative.</p><a href='#e-E-captured-nonnegative'>E-captured-nonnegative</a></li><li><b>refunded-nonnegative</b> <span class='tag'>observed</span><p>The already-refunded total must be nonnegative.</p><a href='#e-E-refunded-nonnegative'>E-refunded-nonnegative</a></li><li><b>ledger-consistent</b> <span class='tag'>observed</span><p>The already-refunded total must not exceed the captured amount.</p><a href='#e-E-ledger-consistent'>E-ledger-consistent</a></li><li><b>captured-only</b> <span class='tag'>observed</span><p>Only a Payment with status captured can be refunded.</p><a href='#e-E-captured-only'>E-captured-only</a></li><li><b>authorization-required</b> <span class='tag'>observed</span><p>The requester_authorized flag must be true; the fixture does not verify identity or permission itself.</p><a href='#e-E-authorization-required'>E-authorization-required</a></li><li><b>remaining-balance</b> <span class='tag'>observed</span><p>The requested amount must not exceed captured_minor minus refunded_minor.</p><a href='#e-E-remaining-balance'>E-remaining-balance</a></li><li><b>request-limit</b> <span class='tag'>observed</span><p>Each individual refund request must be at most 1000 minor units.</p><a href='#e-E-request-limit'>E-request-limit</a></li></ul><details><summary>Supplied input schema</summary><pre>{
+<h2>Authored scope and boundaries</h2><pre># Scope
+
+Fictional, single-currency partial refunds and unresolved exception approval.
+Consumer: local domain skill and in-memory fixture only.
+Questions: what can be refunded, how much remains, who may approve an exception, which code changes the ledger?
+Out of scope: real APIs, concurrency, currency conversion, identity verification, production authorization.
+</pre>
+ <h2>What the business means</h2><table><thead><tr><th>Concept</th><th>Definition</th><th>Evidence</th></tr></thead><tbody><tr><td>Payment</td><td>Payment is a money ledger record with captured_minor, refunded_minor, and a payment_status.</td><td><a href='#e-E-Payment'>E-Payment</a></td></tr><tr><td>Refund</td><td>Refund is a return of some captured money against one Payment.</td><td><a href='#e-E-Refund'>E-Refund</a></td></tr><tr><td>MonetaryAmount</td><td>MonetaryAmount is an integer number of minor currency units in this single-currency fixture.</td><td><a href='#e-E-MonetaryAmount'>E-MonetaryAmount</a></td></tr><tr><td>SupportAgent</td><td>SupportAgent is the person requesting a refund; a supplied authorization flag represents a separately verified permission.</td><td><a href='#e-E-SupportAgent'>E-SupportAgent</a></td></tr></tbody></table>
+<h2>Actions, conditions, and unknowns</h2><article><h3>IssueRefund</h3><p>Bindings: payments.Payment, payments.apply_refund</p><ul><li><b>positive-amount</b> <span class='tag'>observed</span><p>The requested amount must be a strictly positive integer in minor currency units.</p><pre class='predicate'>{
+  &quot;left&quot;: &quot;amount_minor&quot;,
+  &quot;op&quot;: &quot;gt&quot;,
+  &quot;right&quot;: {
+    &quot;value&quot;: 0
+  }
+}</pre><a href='#e-E-positive-amount'>E-positive-amount</a></li><li><b>captured-nonnegative</b> <span class='tag'>observed</span><p>The captured amount must be nonnegative.</p><pre class='predicate'>{
+  &quot;left&quot;: &quot;captured_minor&quot;,
+  &quot;op&quot;: &quot;gte&quot;,
+  &quot;right&quot;: {
+    &quot;value&quot;: 0
+  }
+}</pre><a href='#e-E-captured-nonnegative'>E-captured-nonnegative</a></li><li><b>refunded-nonnegative</b> <span class='tag'>observed</span><p>The already-refunded total must be nonnegative.</p><pre class='predicate'>{
+  &quot;left&quot;: &quot;refunded_minor&quot;,
+  &quot;op&quot;: &quot;gte&quot;,
+  &quot;right&quot;: {
+    &quot;value&quot;: 0
+  }
+}</pre><a href='#e-E-refunded-nonnegative'>E-refunded-nonnegative</a></li><li><b>ledger-consistent</b> <span class='tag'>observed</span><p>The already-refunded total must not exceed the captured amount.</p><pre class='predicate'>{
+  &quot;left&quot;: &quot;refunded_minor&quot;,
+  &quot;op&quot;: &quot;lte&quot;,
+  &quot;right&quot;: {
+    &quot;field&quot;: &quot;captured_minor&quot;
+  }
+}</pre><a href='#e-E-ledger-consistent'>E-ledger-consistent</a></li><li><b>captured-only</b> <span class='tag'>observed</span><p>Only a Payment with status captured can be refunded.</p><pre class='predicate'>{
+  &quot;left&quot;: &quot;payment_status&quot;,
+  &quot;op&quot;: &quot;eq&quot;,
+  &quot;right&quot;: {
+    &quot;value&quot;: &quot;captured&quot;
+  }
+}</pre><a href='#e-E-captured-only'>E-captured-only</a></li><li><b>authorization-required</b> <span class='tag'>observed</span><p>The requester_authorized flag must be true; the fixture does not verify identity or permission itself.</p><pre class='predicate'>{
+  &quot;left&quot;: &quot;requester_authorized&quot;,
+  &quot;op&quot;: &quot;eq&quot;,
+  &quot;right&quot;: {
+    &quot;value&quot;: true
+  }
+}</pre><a href='#e-E-authorization-required'>E-authorization-required</a></li><li><b>remaining-balance</b> <span class='tag'>observed</span><p>The requested amount must not exceed captured_minor minus refunded_minor.</p><pre class='predicate'>{
+  &quot;left&quot;: &quot;amount_minor&quot;,
+  &quot;op&quot;: &quot;lte&quot;,
+  &quot;right&quot;: {
+    &quot;subtract&quot;: [
+      &quot;captured_minor&quot;,
+      &quot;refunded_minor&quot;
+    ]
+  }
+}</pre><a href='#e-E-remaining-balance'>E-remaining-balance</a></li><li><b>request-limit</b> <span class='tag'>observed</span><p>Each individual refund request must be at most 1000 minor units.</p><pre class='predicate'>{
+  &quot;left&quot;: &quot;amount_minor&quot;,
+  &quot;op&quot;: &quot;lte&quot;,
+  &quot;right&quot;: {
+    &quot;value&quot;: 1000
+  }
+}</pre><a href='#e-E-request-limit'>E-request-limit</a></li></ul><details><summary>Supplied input schema</summary><pre>{
   &quot;amount_minor&quot;: &quot;integer&quot;,
   &quot;captured_minor&quot;: &quot;integer&quot;,
   &quot;payment_status&quot;: &quot;string&quot;,

@@ -89,9 +89,10 @@ jobs:
           for name in ('explorer.html', 'graph.nt', 'changes.md'):
               if (Path('build/ci-domain-skill') / name).read_bytes() != (Path('build/ci-domain-skill-repeat') / name).read_bytes():
                   raise SystemExit(f'{name} differs across independent builds')
-      - name: Validate the exported graph and check the published example
+      - name: Validate the exported graph and check the published examples
         run: |
           pyshacl -s ontology/v1/shapes.ttl -df nt -i none -m build/ci-domain-skill/graph.nt
           cmp build/ci-domain-skill/explorer.html docs/examples/refund-ontology.html
+          cmp build/ci-domain-skill/v2/payments-domain/report.html docs/payments-demo.html
       - name: Run guided real-source onboarding case
         run: python examples/cachetools-domain/case.py --out build/ci-cachetools-case
