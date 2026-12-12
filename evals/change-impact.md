@@ -71,6 +71,25 @@ Require a cited path from its definition through the [import](https://github.com
 and call to `POST /login/access-token`. The other four routes in that file
 should stay out of the direct caller list.
 
+## Express coverage check
+
+A second check uses the [pinned Express checkout](https://github.com/expressjs/express/tree/43fca52d28a422c8be48fd489cbd4f2d6152bab6)
+from the same dataset. Substitute its path, the dataset ID `express` and
+`lib/utils.js` in the probe above. Use just the automatic bundle. Two runs
+reported this file as unmapped. The [parser definition](https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/utils.js#L162)
+has a [direct caller](https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/application.js#L368).
+Search the Express checkout to verify the reference and follow the setting
+to its [consumer](https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/request.js#L231).
+
+```bash
+rg -n -F 'compileQueryParser(' lib
+rg -n -F 'query parser fn' lib
+```
+
+These searches start with known names. To measure improvement, give both
+methods the same edit, score the first five cited locations against a reviewed
+answer key and count unrelated suggestions. Reserve unseen edits for evaluation.
+
 ## Prepare and run
 
 Requires Linux, Docker, Python 3.11+, PyYAML, ripgrep and the Anthropic SDK. Build
