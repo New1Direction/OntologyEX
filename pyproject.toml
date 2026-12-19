@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ontologyex"
+version = "0.3.0"
+description = "Map how a business works from its codebase — money flows, blast radius, compliance, and MCP guardrails with line-level source citations."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "New1Direction" }]
+keywords = [
+  "codebase-graph",
+  "mcp",
+  "claude-code",
+  "cursor",
+  "codex",
+  "static-analysis",
+  "change-impact",
+  "ontology",
+  "digital-twin",
+  "formal-verification",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Rust",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Documentation",
+]
+dependencies = [
+  "PyYAML>=6.0.1,<7",
+]
+
+[project.urls]
+Homepage = "https://new1direction.github.io/OntologyEX/"
+Repository = "https://github.com/New1Direction/OntologyEX"
+Documentation = "https://github.com/New1Direction/OntologyEX/blob/main/docs/README.md"
+Issues = "https://github.com/New1Direction/OntologyEX/issues"
+
+[project.scripts]
+ontologyex = "ontologyex.cli:main"
+
+[tool.setuptools]
+packages = ["ontologyex", "ontologyex._kit", "ontologyex._kit.scripts"]
+
+[tool.setuptools.package-dir]
+"ontologyex" = "ontologyex"
+"ontologyex._kit" = "ontology-extraction"
+"ontologyex._kit.scripts" = "ontology-extraction/scripts"
+
+[tool.setuptools.package-data]
+"ontologyex._kit" = [
+  "SKILL.md",
+  "METHOD.md",
+  "LICENSE",
+  "references/*.md",
+  "scripts/*.html",
+  "scripts/*.js",
+  "scripts/otel/*.cjs",
+  "scripts/otel/node/*.json",
+]

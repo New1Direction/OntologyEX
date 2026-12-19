@@ -1,0 +1,390 @@
+-- Zero-axiom dual-kernel proofs (`antt-core --kernel both`) for OntologyEX trust policies.
+from Prim.Native.Nat use ℕ, ◌≤◌
+from ontologyex_rattle.Impl use
+    cas_apply, fuse, ladder, may_show_healthy, path_standing, rollup, standing_of,
+    watermark_standing, weaker
+from ontologyex_rattle.Spec use
+    ActionHealth, Grade, Origin, Reason, Reported, Sample, Shown, Standing, Status, Sys, ah_at_risk,
+    ah_degraded, ah_possibly_impacted, ah_reported_ok, ah_stale, ah_unknown, ah_unlinked, g0, g1,
+    g2, g3, g4, grade_rank, or_agent_proposal, or_declared_in_file, or_gap, or_person_decision,
+    or_ranked_suggestion, or_seen_in_traces, rep_error, rep_ok, rep_warning, rs_check_failed,
+    rs_no_g4_producer, rs_not_reviewed, rs_one_kind, rs_rejected, sd_confirmed, sd_inferred,
+    sd_source, sd_unknown, sh_error, sh_ok, sh_stale, sh_unknown, sh_warning, st_error, st_ok,
+    st_stale, st_unknown, st_warning, standing_rank
+from std.Bool use Bool, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌≢◌
+from std.Option use Option, none, some
+from std.Path use refl, ◌≡◌
+
+-- ============================================================================
+-- 1. Freshness & Conflict Gate
+-- ============================================================================
+
+pub stale_cannot_show_healthy :
+    (conflict reported : Bool) → may_show_healthy false conflict reported ≡ false
+unfolding may_show_healthy
+stale_cannot_show_healthy false false = refl
+stale_cannot_show_healthy false true = refl
+stale_cannot_show_healthy true false = refl
+stale_cannot_show_healthy true true = refl
+
+pub conflicting_cannot_show_healthy :
+    (fresh reported : Bool) → may_show_healthy fresh true reported ≡ false
+unfolding may_show_healthy
+conflicting_cannot_show_healthy false false = refl
+conflicting_cannot_show_healthy false true = refl
+conflicting_cannot_show_healthy true false = refl
+conflicting_cannot_show_healthy true true = refl
+
+pub unreported_cannot_show_healthy :
+    (fresh conflict : Bool) → may_show_healthy fresh conflict false ≡ false
+unfolding may_show_healthy
+unreported_cannot_show_healthy false false = refl
+unreported_cannot_show_healthy false true = refl
+unreported_cannot_show_healthy true false = refl
+unreported_cannot_show_healthy true true = refl
+
+pub clean_fresh_report_shows_healthy : may_show_healthy true false true ≡ true
+unfolding may_show_healthy
+clean_fresh_report_shows_healthy = refl
+
+-- ============================================================================
+-- 2. Action Health Rollup
+-- ============================================================================
+
+pub rollup_nil_is_unlinked : rollup [] ≡ ah_unlinked
+unfolding rollup
+rollup_nil_is_unlinked = refl
+
+pub head_error_forces_at_risk : (imp : Bool) (rest : List Sys)
+    → rollup (record { status = st_error; impacted = imp } ∷ rest) ≡ ah_at_risk
+unfolding rollup
+head_error_forces_at_risk false _ = refl
+head_error_forces_at_risk true _ = refl
+
+pub tail_error_forces_at_risk :
+    (s : Sys) (imp : Bool) → rollup [ s, record { status = st_error; impacted = imp } ] ≡ ah_at_risk
+unfolding rollup
+tail_error_forces_at_risk s imp = go s.status s.impacted imp
+  where
+    go : (st : Status) (i1 i2 : Bool)
+        → rollup
+            [ record { status = st; impacted = i1 }, record { status = st_error; impacted = i2 } ]
+          ≡ ah_at_risk
+    go st_ok false false = refl
+    go st_ok false true = refl
+    go st_ok true false = refl
+    go st_ok true true = refl
+    go st_warning false false = refl
+    go st_warning false true = refl
+    go st_warning true false = refl
+    go st_warning true true = refl
+    go st_error false false = refl
+    go st_error false true = refl
+    go st_error true false = refl
+    go st_error true true = refl
+    go st_stale false false = refl
+    go st_stale false true = refl
+    go st_stale true false = refl
+    go st_stale true true = refl
+    go st_unknown false false = refl
+    go st_unknown false true = refl
+    go st_unknown true false = refl
+    go st_unknown true true = refl
+
+pub single_impacted_ok_is_possibly_impacted :
+    rollup [ record { status = st_ok; impacted = true } ] ≡ ah_possibly_impacted
+unfolding rollup
+single_impacted_ok_is_possibly_impacted = refl
+
+pub single_warning_is_degraded :
+    rollup [ record { status = st_warning; impacted = false } ] ≡ ah_degraded
+unfolding rollup
+single_warning_is_degraded = refl
+
+pub single_stale_is_stale : rollup [ record { status = st_stale; impacted = false } ] ≡ ah_stale
+unfolding rollup
+single_stale_is_stale = refl
+
+pub single_unknown_is_unknown :
+    rollup [ record { status = st_unknown; impacted = false } ] ≡ ah_unknown
+unfolding rollup
+single_unknown_is_unknown = refl
+
+pub single_clean_ok_is_reported_ok :
+    rollup [ record { status = st_ok; impacted = false } ] ≡ ah_reported_ok
+unfolding rollup
+single_clean_ok_is_reported_ok = refl
+
+-- ============================================================================
+-- 3. Evidence Grade Ladder
+-- ============================================================================
+
+pub ladder_never_g4 : (a b c d e f : Bool) → grade_rank (ladder a b c d e f).grade ≤ 3
+unfolding ladder
+ladder_never_g4 true _ _ _ _ _ = omega
+ladder_never_g4 false false _ _ _ _ = omega
+ladder_never_g4 false true false _ _ _ = omega
+ladder_never_g4 false true true false _ _ = omega
+ladder_never_g4 false true true true true _ = omega
+ladder_never_g4 false true true true false false = omega
+ladder_never_g4 false true true true false true = omega
+
+pub rejection_forces_g0 : (b c d e f : Bool)
+    → ((ladder true b c d e f).grade ≡ g0) × ((ladder true b c d e f).reason ≡ rs_rejected)
+unfolding ladder
+rejection_forces_g0 _ _ _ _ _ = (refl, refl)
+
+pub unreviewed_forces_g0 : (c d e f : Bool)
+    → ((ladder false false c d e f).grade ≡ g0)
+      × ((ladder false false c d e f).reason ≡ rs_not_reviewed)
+unfolding ladder
+unreviewed_forces_g0 _ _ _ _ = (refl, refl)
+
+pub inferred_at_most_g1 : (a b d e f : Bool) → grade_rank (ladder a b false d e f).grade ≤ 1
+unfolding ladder
+inferred_at_most_g1 true _ _ _ _ = omega
+inferred_at_most_g1 false false _ _ _ = omega
+inferred_at_most_g1 false true _ _ _ = omega
+
+pub one_kind_is_g1 : (e f : Bool)
+    → ((ladder false true true false e f).grade ≡ g1)
+      × ((ladder false true true false e f).reason ≡ rs_one_kind)
+unfolding ladder
+one_kind_is_g1 _ _ = (refl, refl)
+
+pub failed_check_is_g2 : (f : Bool)
+    → ((ladder false true true true true f).grade ≡ g2)
+      × ((ladder false true true true true f).reason ≡ rs_check_failed)
+unfolding ladder
+failed_check_is_g2 _ = (refl, refl)
+
+pub full_rungs_reach_g3 :
+    ((ladder false true true true false true).grade ≡ g3)
+    × ((ladder false true true true false true).reason ≡ rs_no_g4_producer)
+unfolding ladder
+full_rungs_reach_g3 = (refl, refl)
+
+pub passing_check_monotone : (a b c d e : Bool)
+    → grade_rank (ladder a b c d e false).grade ≤ grade_rank (ladder a b c d e true).grade
+unfolding ladder
+passing_check_monotone true _ _ _ _ = omega
+passing_check_monotone false false _ _ _ = omega
+passing_check_monotone false true false _ _ = omega
+passing_check_monotone false true true false _ = omega
+passing_check_monotone false true true true true = omega
+passing_check_monotone false true true true false = omega
+
+pub failed_check_antitone : (a b c d f : Bool)
+    → grade_rank (ladder a b c d true f).grade ≤ grade_rank (ladder a b c d false f).grade
+unfolding ladder
+failed_check_antitone true _ _ _ _ = omega
+failed_check_antitone false false _ _ _ = omega
+failed_check_antitone false true false _ _ = omega
+failed_check_antitone false true true false _ = omega
+failed_check_antitone false true true true false = omega
+failed_check_antitone false true true true true = omega
+
+-- ============================================================================
+-- 4. Origin & Weakest-Link Path Standing
+-- ============================================================================
+
+pub person_decision_is_confirmed : standing_of or_person_decision ≡ sd_confirmed
+unfolding standing_of
+person_decision_is_confirmed = refl
+
+pub declared_file_is_source : standing_of or_declared_in_file ≡ sd_source
+unfolding standing_of
+declared_file_is_source = refl
+
+pub agent_proposal_is_inferred : standing_of or_agent_proposal ≡ sd_inferred
+unfolding standing_of
+agent_proposal_is_inferred = refl
+
+pub gap_is_unknown : standing_of or_gap ≡ sd_unknown
+unfolding standing_of
+gap_is_unknown = refl
+
+pub only_person_is_confirmed : (o : Origin) → standing_of o ≡ sd_confirmed → o ≡ or_person_decision
+unfolding standing_of
+only_person_is_confirmed or_person_decision _ = refl
+only_person_is_confirmed or_declared_in_file h = cc h
+only_person_is_confirmed or_ranked_suggestion h = cc h
+only_person_is_confirmed or_agent_proposal h = cc h
+only_person_is_confirmed or_seen_in_traces h = cc h
+only_person_is_confirmed or_gap h = cc h
+
+pub weaker_ge_left : (a b : Standing) → standing_rank a ≤ standing_rank (weaker a b)
+unfolding weaker
+weaker_ge_left sd_confirmed sd_confirmed = omega
+weaker_ge_left sd_confirmed sd_source = omega
+weaker_ge_left sd_confirmed sd_inferred = omega
+weaker_ge_left sd_confirmed sd_unknown = omega
+weaker_ge_left sd_source sd_confirmed = omega
+weaker_ge_left sd_source sd_source = omega
+weaker_ge_left sd_source sd_inferred = omega
+weaker_ge_left sd_source sd_unknown = omega
+weaker_ge_left sd_inferred sd_confirmed = omega
+weaker_ge_left sd_inferred sd_source = omega
+weaker_ge_left sd_inferred sd_inferred = omega
+weaker_ge_left sd_inferred sd_unknown = omega
+weaker_ge_left sd_unknown sd_confirmed = omega
+weaker_ge_left sd_unknown sd_source = omega
+weaker_ge_left sd_unknown sd_inferred = omega
+weaker_ge_left sd_unknown sd_unknown = omega
+
+pub weaker_ge_right : (a b : Standing) → standing_rank b ≤ standing_rank (weaker a b)
+unfolding weaker
+weaker_ge_right sd_confirmed sd_confirmed = omega
+weaker_ge_right sd_confirmed sd_source = omega
+weaker_ge_right sd_confirmed sd_inferred = omega
+weaker_ge_right sd_confirmed sd_unknown = omega
+weaker_ge_right sd_source sd_confirmed = omega
+weaker_ge_right sd_source sd_source = omega
+weaker_ge_right sd_source sd_inferred = omega
+weaker_ge_right sd_source sd_unknown = omega
+weaker_ge_right sd_inferred sd_confirmed = omega
+weaker_ge_right sd_inferred sd_source = omega
+weaker_ge_right sd_inferred sd_inferred = omega
+weaker_ge_right sd_inferred sd_unknown = omega
+weaker_ge_right sd_unknown sd_confirmed = omega
+weaker_ge_right sd_unknown sd_source = omega
+weaker_ge_right sd_unknown sd_inferred = omega
+weaker_ge_right sd_unknown sd_unknown = omega
+
+pub weaker_confirmed_both : weaker sd_confirmed sd_confirmed ≡ sd_confirmed
+unfolding weaker
+weaker_confirmed_both = refl
+
+pub empty_path_confirmed : path_standing [] ≡ sd_confirmed
+unfolding path_standing
+empty_path_confirmed = refl
+
+pub path_at_least_head : (h : Standing) (rest : List Standing)
+    → standing_rank h ≤ standing_rank (path_standing (h ∷ rest))
+unfolding path_standing
+path_at_least_head h rest = weaker_ge_left h (path_standing rest)
+
+pub path_at_least_tail : (h : Standing) (rest : List Standing)
+    → standing_rank (path_standing rest) ≤ standing_rank (path_standing (h ∷ rest))
+unfolding path_standing
+path_at_least_tail h rest = weaker_ge_right h (path_standing rest)
+
+pub inferred_head_taints_path :
+    (rest : List Standing) → 2 ≤ standing_rank (path_standing (sd_inferred ∷ rest))
+inferred_head_taints_path rest = path_at_least_head sd_inferred rest
+
+-- ============================================================================
+-- 5. SHA-256 Decision Watermarks
+-- ============================================================================
+
+pub legacy_unwatermarked_is_confirmed : (now : ℕ) → watermark_standing none now ≡ sd_confirmed
+unfolding watermark_standing
+legacy_unwatermarked_is_confirmed _ = refl
+
+pub matching_watermark_is_confirmed : (now : ℕ) → watermark_standing (some now) now ≡ sd_confirmed
+unfolding watermark_standing
+matching_watermark_is_confirmed now = grind
+
+pub drifted_watermark_downgrades_to_inferred :
+    (rec now : ℕ) → rec ≢ now → watermark_standing (some rec) now ≡ sd_inferred
+unfolding watermark_standing
+drifted_watermark_downgrades_to_inferred rec now h = grind h
+
+pub confirmed_watermark_matches_hash :
+    (rec now : ℕ) → watermark_standing (some rec) now ≡ sd_confirmed → rec ≡ now
+unfolding watermark_standing
+confirmed_watermark_matches_hash rec now h = grind h
+
+-- ============================================================================
+-- 6. Multi-Source Observation Fusion
+-- ============================================================================
+
+pub fuse_empty_is_unknown : fuse [] ≡ sh_unknown
+unfolding fuse
+fuse_empty_is_unknown = refl
+
+pub fresh_error_dominates_head :
+    (rest : List Sample) → fuse (record { reported = rep_error; fresh = true } ∷ rest) ≡ sh_error
+unfolding fuse
+fresh_error_dominates_head _ = refl
+
+pub single_fresh_warning_shows_warning :
+    fuse [ record { reported = rep_warning; fresh = true } ] ≡ sh_warning
+unfolding fuse
+single_fresh_warning_shows_warning = refl
+
+pub single_fresh_ok_shows_ok : fuse [ record { reported = rep_ok; fresh = true } ] ≡ sh_ok
+unfolding fuse
+single_fresh_ok_shows_ok = refl
+
+pub single_expired_error_shows_stale :
+    fuse [ record { reported = rep_error; fresh = false } ] ≡ sh_stale
+unfolding fuse
+single_expired_error_shows_stale = refl
+
+-- ============================================================================
+-- 7. Compare-and-Set Decision Kernel
+-- ============================================================================
+
+pub matching_cas_commits : (cur next : Option ℕ) → cas_apply cur cur next ≡ some next
+unfolding cas_apply
+matching_cas_commits none _ = refl
+matching_cas_commits (some _) _ = grind
+
+pub stale_some_cas_refused :
+    (cur exp : ℕ) (next : Option ℕ) → cur ≢ exp → cas_apply (some cur) (some exp) next ≡ none
+unfolding cas_apply
+stale_some_cas_refused cur exp next h = grind h
+
+pub stale_uninitialized_cas_refused :
+    (exp : ℕ) (next : Option ℕ) → cas_apply none (some exp) next ≡ none
+unfolding cas_apply
+stale_uninitialized_cas_refused _ _ = refl
+
+pub stale_occupied_vs_none_refused :
+    (cur : ℕ) (next : Option ℕ) → cas_apply (some cur) none next ≡ none
+unfolding cas_apply
+stale_occupied_vs_none_refused _ _ = refl
+
+-- Concrete liveness witness evaluated by `rattle-gate` Gate 5 (`antt nf`)
+abbrev health_eq : ActionHealth → ActionHealth → Bool
+health_eq ah_at_risk ah_at_risk = true
+health_eq ah_possibly_impacted ah_possibly_impacted = true
+health_eq ah_degraded ah_degraded = true
+health_eq ah_stale ah_stale = true
+health_eq ah_unknown ah_unknown = true
+health_eq ah_unlinked ah_unlinked = true
+health_eq ah_reported_ok ah_reported_ok = true
+health_eq _ _ = false
+
+abbrev standing_eq : Standing → Standing → Bool
+standing_eq sd_confirmed sd_confirmed = true
+standing_eq sd_source sd_source = true
+standing_eq sd_inferred sd_inferred = true
+standing_eq sd_unknown sd_unknown = true
+standing_eq _ _ = false
+
+abbrev grade_eq : Grade → Grade → Bool
+grade_eq g0 g0 = true
+grade_eq g1 g1 = true
+grade_eq g2 g2 = true
+grade_eq g3 g3 = true
+grade_eq g4 g4 = true
+grade_eq _ _ = false
+
+unfoldable pub liveness_check : Bool
+unfolding may_show_healthy rollup ladder standing_of weaker path_standing watermark_standing fuse
+    cas_apply
+liveness_check =
+    may_show_healthy true false true
+    && health_eq
+        (rollup [
+          record { status = st_ok; impacted = false },
+          record { status = st_error; impacted = false },
+        ])
+        ah_at_risk
+    && grade_eq (ladder false true true true false true).grade g3
+    && standing_eq (path_standing [ sd_confirmed, sd_source, sd_inferred ]) sd_inferred
+    && standing_eq (watermark_standing (some 41) 42) sd_inferred

@@ -552,7 +552,7 @@ pub fn change_impact(bundle: &Value) -> Result<Value, String> {
         for node in arr(get(bundle, "state"), "nodes") {
             let declared = node.get("evidence_id").and_then(|e| paths.get(&pystr(e))).and_then(|p| p.as_str());
             if declared == Some(path) {
-                touch(&pystr(get(node, "id")), "DECLARED_IN_CHANGED_FILE", path, hit(ranges, get(node, "source_line"), &Value::Null));
+                touch(&pystr(get(node, "id")), "DECLARED_IN_CHANGED_FILE", path, hit(ranges, get(node, "source_line"), get(node, "source_end_line")));
             }
         }
         for entity in ents.values() {
@@ -641,15 +641,68 @@ fn check_bundle(bundle: &Value) -> Result<(), String> {
     Ok(())
 }
 
-pub fn context(bundle: &Value, entity_id: &str) -> Result<Value, String> {
-    check_bundle(bundle)?;
-    if get(get(bundle, "state"), "execution_authorized") != &json!(false) {
-        return Err(error("the state must not authorize execution"));
+pub struct PreparedContext {
+    ents: BTreeMap<String, Value>,
+    hist: Vec<Event>,
+    rels: Vec<Rel>,
+}
+
+impl PreparedContext {
+    pub fn build(bundle: &Value) -> Result<Self, String> {
+        check_bundle(bundle)?;
+        if get(get(bundle, "state"), "execution_authorized") != &json!(false) {
+            return Err(error("the state must not authorize execution"));
+        }
+        let ents = entities(bundle);
+        let hist = history(bundle);
+        let rels = relationships(bundle, &hist);
+        Ok(Self { ents, hist, rels })
     }
-    if entity_id.is_empty() || entity_id.chars().count() > 1024 { return Err(error("invalid entity ID")); }
-    let entities = entities(bundle);
-    let history = history(bundle);
-    let rels = relationships(bundle, &history);
+
+    pub fn context(&self, bundle: &Value, entity_id: &str) -> Result<Value, String> {
+        if entity_id.is_empty() || entity_id.chars().count() > 1024 {
+            return Err(error("invalid entity ID"));
+        }
+        context_with(bundle, &self.ents, &self.hist, &self.rels, entity_id)
+    }
+
+    pub fn contexts(&self, bundle: &Value, entity_ids: &[String]) -> Result<Value, String> {
+        if entity_ids.is_empty() || entity_ids.len() > 256 {
+            return Err(error("contexts requires 1 to 256 entity IDs"));
+        }
+        for entity_id in entity_ids {
+            if entity_id.is_empty() || entity_id.chars().count() > 1024 {
+                return Err(error("invalid entity ID"));
+            }
+        }
+        let mut items = Vec::with_capacity(entity_ids.len());
+        for entity_id in entity_ids {
+            items.push(context_with(bundle, &self.ents, &self.hist, &self.rels, entity_id)?);
+        }
+        Ok(json!({
+            "schema_version": 1,
+            "kind": "ENTITY_CONTEXT_BATCH",
+            "contexts": items,
+            "execution_authorized": false
+        }))
+    }
+}
+
+pub fn context(bundle: &Value, entity_id: &str) -> Result<Value, String> {
+    PreparedContext::build(bundle)?.context(bundle, entity_id)
+}
+
+pub fn contexts(bundle: &Value, entity_ids: &[String]) -> Result<Value, String> {
+    PreparedContext::build(bundle)?.contexts(bundle, entity_ids)
+}
+
+fn context_with(
+    bundle: &Value,
+    entities: &BTreeMap<String, Value>,
+    history: &[Event],
+    rels: &[Rel],
+    entity_id: &str,
+) -> Result<Value, String> {
     let entity = entities.get(entity_id).ok_or_else(|| error("entity not found"))?;
     let mut mine: Vec<&Rel> = rels.iter().filter(|r| r.src() == entity_id || r.tgt() == entity_id).collect();
     mine.sort_by(|a, b| (rank(a.standing), &a.relation, a.src(), a.tgt())

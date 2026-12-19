@@ -1,0 +1,149 @@
+-- Exhaustive normal-form conformance tables evaluated directly inside AnTT (`antt nf`)
+-- and checked row-by-row against Python (`tests/conformance.py`), Rust, and Lean 4.
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌
+from native.Bool use eqb
+from ontologyex_rattle.Impl use fuse, ladder, path_standing, rollup, watermark_standing
+from ontologyex_rattle.Spec use
+    ActionHealth, Grade, Reason, Reported, Sample, Shown, Standing, Status, Sys, ah_at_risk,
+    ah_degraded, ah_possibly_impacted, ah_reported_ok, ah_stale, ah_unknown, ah_unlinked, g0, g1,
+    g2, g3, g4, rep_error, rep_ok, rep_warning, rs_check_failed, rs_inferred, rs_no_g4_producer,
+    rs_not_exercised, rs_not_reviewed, rs_one_kind, rs_rejected, sd_confirmed, sd_inferred,
+    sd_source, sd_unknown, sh_error, sh_ok, sh_stale, sh_unknown, sh_warning, st_error, st_ok,
+    st_stale, st_unknown, st_warning
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], map, ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+
+-- Range 0 .. n-1 in ascending order
+abbrev range_acc : ℕ → List ℕ → List ℕ
+range_acc zero acc = acc
+range_acc (suc k) acc = range_acc k (k ∷ acc)
+
+abbrev range : ℕ → List ℕ
+range n = range_acc n []
+
+-- Cartesian product of length `len` over `0 .. base-1`, last position varying fastest
+abbrev extend_one : ℕ → List ℕ → List (List ℕ)
+extend_one base prefix = map (λ i. prefix ++ [ i ]) (range base)
+
+abbrev concat_lists : List (List (List ℕ)) → List (List ℕ)
+concat_lists [] = []
+concat_lists (xs ∷ rest) = xs ++ concat_lists rest
+
+abbrev seqs : ℕ → ℕ → List (List ℕ)
+seqs _ zero = [ [] ]
+seqs base (suc n) = concat_lists (map (extend_one base) (seqs base n))
+
+-- 1. Rollup encoding (`0..6` matching ActionHealth order in `tests/conformance.py`)
+abbrev sys_of_code : ℕ → Sys
+sys_of_code k =
+    cond (eqb k 0) (record { status = st_ok; impacted = false })
+      (cond (eqb k 1) (record { status = st_ok; impacted = true })
+        (cond (eqb k 2) (record { status = st_warning; impacted = false })
+          (cond (eqb k 3) (record { status = st_warning; impacted = true })
+            (cond (eqb k 4) (record { status = st_error; impacted = false })
+              (cond (eqb k 5) (record { status = st_error; impacted = true })
+                (cond (eqb k 6) (record { status = st_stale; impacted = false })
+                  (cond (eqb k 7) (record { status = st_stale; impacted = true })
+                    (cond (eqb k 8) (record { status = st_unknown; impacted = false })
+                      (record { status = st_unknown; impacted = true })))))))))
+
+abbrev health_code : ActionHealth → ℕ
+health_code ah_at_risk = 0
+health_code ah_possibly_impacted = 1
+health_code ah_degraded = 2
+health_code ah_stale = 3
+health_code ah_unknown = 4
+health_code ah_unlinked = 5
+health_code ah_reported_ok = 6
+
+unfoldable pub rollup_codes : List ℕ
+unfolding rollup
+rollup_codes =
+    let all_seqs = seqs 10 0 ++ seqs 10 1 ++ seqs 10 2 ++ seqs 10 3 in
+    map (λ seq. health_code (rollup (map sys_of_code seq))) all_seqs
+
+-- 2. Grade ladder encoding (`10 * grade_code + reason_code` for all 64 6-bit inputs)
+abbrev bit_bool : ℕ → Bool
+bit_bool zero = false
+bit_bool _ = true
+
+abbrev grade_code : Grade → ℕ
+grade_code g0 = 0
+grade_code g1 = 1
+grade_code g2 = 2
+grade_code g3 = 3
+grade_code g4 = 4
+
+abbrev reason_code : Reason → ℕ
+reason_code rs_rejected = 0
+reason_code rs_not_reviewed = 1
+reason_code rs_inferred = 2
+reason_code rs_one_kind = 3
+reason_code rs_check_failed = 4
+reason_code rs_not_exercised = 5
+reason_code rs_no_g4_producer = 6
+
+abbrev eval_grade_flags : List ℕ → ℕ
+eval_grade_flags (a ∷ (b ∷ (c ∷ (d ∷ (e ∷ (f ∷ _)))))) =
+    let res =
+      ladder (bit_bool a) (bit_bool b) (bit_bool c) (bit_bool d) (bit_bool e) (bit_bool f) in
+    10 * grade_code res.grade + reason_code res.reason
+eval_grade_flags _ = 99
+
+unfoldable pub grade_codes : List ℕ
+unfolding ladder
+grade_codes = map eval_grade_flags (seqs 2 6)
+
+-- 3. Multi-source fusion encoding (`0..4` for `ok, warning, error, stale, unknown`, 259 rows)
+abbrev sample_of_code : ℕ → Sample
+sample_of_code k =
+    cond (eqb k 0) (record { reported = rep_ok; fresh = false })
+      (cond (eqb k 1) (record { reported = rep_ok; fresh = true })
+        (cond (eqb k 2) (record { reported = rep_warning; fresh = false })
+          (cond (eqb k 3) (record { reported = rep_warning; fresh = true })
+            (cond (eqb k 4) (record { reported = rep_error; fresh = false })
+              (record { reported = rep_error; fresh = true })))))
+
+abbrev shown_code : Shown → ℕ
+shown_code sh_ok = 0
+shown_code sh_warning = 1
+shown_code sh_error = 2
+shown_code sh_stale = 3
+shown_code sh_unknown = 4
+
+unfoldable pub fusion_codes : List ℕ
+unfolding fuse
+fusion_codes =
+    let all_seqs = seqs 6 0 ++ seqs 6 1 ++ seqs 6 2 ++ seqs 6 3 in
+    map (λ seq. shown_code (fuse (map sample_of_code seq))) all_seqs
+
+-- 4. Path standing encoding (`0..3` for `CONFIRMED, SOURCE, INFERRED, UNKNOWN`, 341 rows)
+abbrev standing_of_code : ℕ → Standing
+standing_of_code k =
+    cond (eqb k 0) sd_confirmed (cond (eqb k 1) sd_source (cond (eqb k 2) sd_inferred sd_unknown))
+
+abbrev standing_code : Standing → ℕ
+standing_code sd_confirmed = 0
+standing_code sd_source = 1
+standing_code sd_inferred = 2
+standing_code sd_unknown = 3
+
+unfoldable pub path_codes : List ℕ
+unfolding path_standing
+path_codes =
+    let all_seqs = seqs 4 0 ++ seqs 4 1 ++ seqs 4 2 ++ seqs 4 3 ++ seqs 4 4 in
+    map (λ seq. standing_code (path_standing (map standing_of_code seq))) all_seqs
+
+-- 5. Decision watermark encoding (6 rows: r in 0..2, n in 0..1)
+abbrev recorded_opt : ℕ → Option ℕ
+recorded_opt k = cond (eqb k 0) none (cond (eqb k 1) (some 0) (some 1))
+
+abbrev eval_watermark_pair : List ℕ → ℕ
+eval_watermark_pair (r ∷ (n ∷ _)) = standing_code (watermark_standing (recorded_opt r) n)
+eval_watermark_pair _ = 99
+
+unfoldable pub watermark_codes : List ℕ
+unfolding watermark_standing
+watermark_codes =
+    map eval_watermark_pair [ [ 0, 0 ], [ 0, 1 ], [ 1, 0 ], [ 1, 1 ], [ 2, 0 ], [ 2, 1 ] ]

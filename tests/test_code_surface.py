@@ -210,6 +210,123 @@ class Attach(unittest.TestCase):
             self.assertGreater(kinds.count("api_route"), 20)
             self.assertEqual(kinds.count("declared_db_table"), 13)
 
+    def test_fastapi_handler_scoped_symbol_impact_excludes_sibling_routes(self):
+        import entity_context as ec
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp).resolve() / "fastapi-app"
+            (repo / "backend/app/core").mkdir(parents=True)
+            (repo / "backend/app/api/routes").mkdir(parents=True)
+            (repo / "frontend/src/client").mkdir(parents=True)
+            (repo / "frontend/src/components/Items").mkdir(parents=True)
+            (repo / "backend/pyproject.toml").write_text('[project]\nname = "app"\n')
+            (repo / "backend/app/__init__.py").write_text("")
+            (repo / "backend/app/core/__init__.py").write_text("")
+            (repo / "backend/app/api/__init__.py").write_text("")
+            (repo / "backend/app/api/routes/__init__.py").write_text("")
+            (repo / "backend/app/core/security.py").write_text(
+                "def create_access_token(subject: str) -> str:\n"
+                "    return str(subject)\n\n"
+                "def get_password_hash(password: str) -> str:\n"
+                "    return password\n"
+            )
+            (repo / "backend/app/api/routes/login.py").write_text(
+                "from fastapi import APIRouter\n"
+                "from app.core import security\n\n"
+                "router = APIRouter()\n\n"
+                "@router.post('/login/access-token')\n"
+                "def login_access_token(user_id: str):\n"
+                "    return {'access_token': security.create_access_token(user_id)}\n\n"
+                "@router.post('/login/test-token')\n"
+                "def test_token():\n"
+                "    return {'ok': True}\n\n"
+                "@router.post('/password-recovery/{email}')\n"
+                "def recover_password(email: str):\n"
+                "    return {'email': email}\n\n"
+                "@router.post('/reset-password/')\n"
+                "def reset_password(new_password: str):\n"
+                "    return {'hash': security.get_password_hash(new_password)}\n\n"
+                "@router.post('/password-html-content/{email}')\n"
+                "def recover_html(email: str):\n"
+                "    return {'html': email}\n"
+            )
+            (repo / "frontend/tsconfig.json").write_text(
+                '{"compilerOptions": {"baseUrl": ".", "paths": {"@/*": ["./src/*"]}}}\n'
+            )
+            (repo / "frontend/src/client/sdk.gen.ts").write_text(
+                "export class ItemsService { static updateItem() { return '/api/v1/items/'; } }\n"
+            )
+            (repo / "frontend/src/client/index.ts").write_text("export * from './sdk.gen';\n")
+            (repo / "frontend/src/components/Items/EditItem.tsx").write_text(
+                "import { ItemsService } from '@/client';\n"
+                "export function EditItem() { return ItemsService.updateItem(); }\n"
+            )
+
+            run = subprocess.run(
+                [sys.executable, str(SCRIPTS / "control_room.py"), "--repo", str(repo), "--bundle-only",
+                 "--discovery-engine", "python", "--view-engine", "python"],
+                capture_output=True, text=True, check=True,
+            )
+            bundle = json.loads(run.stdout)
+
+            report = ec.change_impact(bundle, {"files": [{"path": "backend/app/core/security.py", "ranges": [[1, 2]]}]})
+            self.assertEqual(report["unmapped_files"], [])
+            self.assertGreaterEqual(report["touched_total"], 1)
+
+            # Narrow check on `create_access_token`: ONLY `/login/access-token` calls it directly;
+            # the other four routes in login.py stay out of its direct caller list.
+            sym_id = "discovery:source_module:backend/app/core/security.py:create_access_token"
+            ctx = ec.context(bundle, sym_id)
+            direct_callers = {r["label"] for r in ctx["relied_on_by"] if r["depth"] == 1}
+            self.assertEqual(direct_callers, {"POST /login/access-token"})
+            for excluded in (
+                "POST /login/test-token",
+                "POST /password-recovery/{email}",
+                "POST /reset-password/",
+                "POST /password-html-content/{email}",
+            ):
+                self.assertNotIn(excluded, direct_callers)
+
+            # Frontend tsconfig `@/*` alias connects sdk.gen.ts -> client/index.ts -> EditItem.tsx
+            fe = ec.change_impact(bundle, {"files": [{"path": "frontend/src/client/sdk.gen.ts"}]})
+            self.assertEqual(fe["unmapped_files"], [])
+            fe_impacted = {r["label"] for r in fe["impacted"]}
+            self.assertIn("frontend/src/components/Items/EditItem.tsx", fe_impacted)
+
+    def test_express_commonjs_require_impact_reaches_callers_and_tests(self):
+        import entity_context as ec
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp).resolve() / "express-app"
+            (repo / "lib").mkdir(parents=True)
+            (repo / "test").mkdir(parents=True)
+            (repo / "package.json").write_text('{"name": "express", "main": "index.js"}\n')
+            (repo / "index.js").write_text("module.exports = require('./lib/express');\n")
+            (repo / "lib/express.js").write_text("var proto = require('./application');\nexports.application = proto;\n")
+            (repo / "lib/utils.js").write_text(
+                "exports.compileQueryParser = function compileQueryParser(val) {\n"
+                "  return val;\n"
+                "};\n"
+            )
+            (repo / "lib/application.js").write_text(
+                "var compileQueryParser = require('./utils').compileQueryParser;\n"
+                "exports.set = function set(setting, val) {\n"
+                "  return compileQueryParser(val);\n"
+                "};\n"
+            )
+            (repo / "test/req.query.js").write_text("var express = require('../');\n")
+
+            run = subprocess.run(
+                [sys.executable, str(SCRIPTS / "control_room.py"), "--repo", str(repo), "--bundle-only",
+                 "--discovery-engine", "python", "--view-engine", "python"],
+                capture_output=True, text=True, check=True,
+            )
+            bundle = json.loads(run.stdout)
+            report = ec.change_impact(bundle, {"files": [{"path": "lib/utils.js"}]})
+            self.assertEqual(report["unmapped_files"], [])
+            impacted_labels = {r["label"] for r in report["impacted"]}
+            self.assertIn("lib/application.js", impacted_labels)
+            self.assertIn("lib/express.js", impacted_labels)
+            self.assertIn("test/req.query.js", impacted_labels)
+
 
 if __name__ == "__main__":
     unittest.main()

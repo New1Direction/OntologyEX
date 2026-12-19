@@ -1,0 +1,58 @@
+spec_file = src/Spec.antt
+impl_file = src/Impl.antt
+proof_file = src/Proof.antt
+
+theorem = ontologyex_rattle.Proof.stale_cannot_show_healthy
+theorem = ontologyex_rattle.Proof.conflicting_cannot_show_healthy
+theorem = ontologyex_rattle.Proof.unreported_cannot_show_healthy
+theorem = ontologyex_rattle.Proof.clean_fresh_report_shows_healthy
+theorem = ontologyex_rattle.Proof.rollup_nil_is_unlinked
+theorem = ontologyex_rattle.Proof.head_error_forces_at_risk
+theorem = ontologyex_rattle.Proof.tail_error_forces_at_risk
+theorem = ontologyex_rattle.Proof.single_impacted_ok_is_possibly_impacted
+theorem = ontologyex_rattle.Proof.single_warning_is_degraded
+theorem = ontologyex_rattle.Proof.single_stale_is_stale
+theorem = ontologyex_rattle.Proof.single_unknown_is_unknown
+theorem = ontologyex_rattle.Proof.single_clean_ok_is_reported_ok
+theorem = ontologyex_rattle.Proof.ladder_never_g4
+theorem = ontologyex_rattle.Proof.rejection_forces_g0
+theorem = ontologyex_rattle.Proof.unreviewed_forces_g0
+theorem = ontologyex_rattle.Proof.inferred_at_most_g1
+theorem = ontologyex_rattle.Proof.one_kind_is_g1
+theorem = ontologyex_rattle.Proof.failed_check_is_g2
+theorem = ontologyex_rattle.Proof.full_rungs_reach_g3
+theorem = ontologyex_rattle.Proof.passing_check_monotone
+theorem = ontologyex_rattle.Proof.failed_check_antitone
+theorem = ontologyex_rattle.Proof.person_decision_is_confirmed
+theorem = ontologyex_rattle.Proof.declared_file_is_source
+theorem = ontologyex_rattle.Proof.agent_proposal_is_inferred
+theorem = ontologyex_rattle.Proof.gap_is_unknown
+theorem = ontologyex_rattle.Proof.only_person_is_confirmed
+theorem = ontologyex_rattle.Proof.weaker_ge_left
+theorem = ontologyex_rattle.Proof.weaker_ge_right
+theorem = ontologyex_rattle.Proof.weaker_confirmed_both
+theorem = ontologyex_rattle.Proof.empty_path_confirmed
+theorem = ontologyex_rattle.Proof.path_at_least_head
+theorem = ontologyex_rattle.Proof.path_at_least_tail
+theorem = ontologyex_rattle.Proof.inferred_head_taints_path
+theorem = ontologyex_rattle.Proof.legacy_unwatermarked_is_confirmed
+theorem = ontologyex_rattle.Proof.matching_watermark_is_confirmed
+theorem = ontologyex_rattle.Proof.drifted_watermark_downgrades_to_inferred
+theorem = ontologyex_rattle.Proof.confirmed_watermark_matches_hash
+theorem = ontologyex_rattle.Proof.fuse_empty_is_unknown
+theorem = ontologyex_rattle.Proof.fresh_error_dominates_head
+theorem = ontologyex_rattle.Proof.single_fresh_warning_shows_warning
+theorem = ontologyex_rattle.Proof.single_fresh_ok_shows_ok
+theorem = ontologyex_rattle.Proof.single_expired_error_shows_stale
+theorem = ontologyex_rattle.Proof.matching_cas_commits
+theorem = ontologyex_rattle.Proof.stale_some_cas_refused
+theorem = ontologyex_rattle.Proof.stale_uninitialized_cas_refused
+theorem = ontologyex_rattle.Proof.stale_occupied_vs_none_refused
+
+liveness = src/Proof.antt | liveness_check | true
+
+mutant_reject = allow_stale_healthy | src/Impl.antt |fresh && not conflict && reported|not conflict && reported
+mutant_reject = agent_proposal_confirmed | src/Impl.antt |standing_of or_agent_proposal = sd_inferred|standing_of or_agent_proposal = sd_confirmed
+mutant_reject = ignore_drifted_watermark | src/Impl.antt |cond (eqb recorded now) sd_confirmed sd_inferred|sd_confirmed
+mutant_reject = allow_stale_cas_write | src/Impl.antt |cond (opt_eq_nat current expect) (some next) none|some next
+mutant_reject = emit_g4_on_ladder | src/Impl.antt |grade = g3; reason = rs_no_g4_producer|grade = (from ontologyex_rattle.Spec use g4 in g4); reason = rs_no_g4_producer

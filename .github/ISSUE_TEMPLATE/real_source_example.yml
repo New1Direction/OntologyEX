@@ -1,0 +1,25 @@
+name: Real-source Business X-Ray or domain skill example
+description: Propose or contribute a source-cited overview / domain skill for a public open-source project.
+labels: ["example", "good first issue"]
+body:
+  - type: input
+    id: target_repo
+    attributes:
+      label: Public repository URL & license
+      placeholder: e.g. https://github.com/calcom/cal.com (AGPLv3 / MIT)
+    validations:
+      required: true
+  - type: input
+    id: pinned_commit
+    attributes:
+      label: Pinned commit SHA
+      placeholder: 40-character commit SHA
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Scoped workflow or customer journey to map
+      placeholder: e.g. Booking confirmation -> payment webhook -> calendar sync -> cancellation refund rule
+    validations:
+      required: true

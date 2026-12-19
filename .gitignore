@@ -31,8 +31,10 @@ engine/target/
 # Prebuilt engine binaries installed by fetch_engine.py
 ontology-extraction/bin/
 
-# Lean build output
+# Lean, Bend, and Rattle build/checkout artifacts
 proofs/lean/.lake/
+.bend
+.rattle
 
 # Agent eval runs (answers, scores, reports)
 evals/runs/

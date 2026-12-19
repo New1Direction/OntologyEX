@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.New1Direction/ontologyex",
+  "description": "Source-cited codebase & business graph over MCP: 16 read-only evidence, blast-radius, compliance, and drift tools plus 3 human-reviewed proposal tools.",
+  "repository": {
+    "url": "https://github.com/New1Direction/OntologyEX",
+    "source": "github"
+  },
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "ontologyex",
+      "version": "0.3.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

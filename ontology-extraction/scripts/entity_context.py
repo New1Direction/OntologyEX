@@ -484,7 +484,8 @@ def change_impact(bundle: dict, changes: dict) -> dict:
         path, ranges = change["path"], change.get("ranges")
         for node in bundle["state"]["nodes"]:
             if paths.get(node.get("evidence_id")) == path:
-                touch(node["id"], "DECLARED_IN_CHANGED_FILE", path, _hit(ranges, node.get("source_line")))
+                touch(node["id"], "DECLARED_IN_CHANGED_FILE", path,
+                      _hit(ranges, node.get("source_line"), node.get("source_end_line")))
         for entity in entities.values():
             for quote in entity.get("quotes", []):
                 if _names(quote.get("path"), path):
