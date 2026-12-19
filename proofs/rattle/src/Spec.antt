@@ -106,3 +106,28 @@ ValidGradeBound g = grade_rank g ≤ 3
 
 abbrev pub IsConfirmed : Standing → Type 0
 IsConfirmed s = s ≡ sd_confirmed
+
+pub data GuardDecision : Type 0 where
+  gd_none : GuardDecision
+  gd_ask : GuardDecision
+  gd_deny : GuardDecision
+
+abbrev pub guard_rank : GuardDecision → ℕ
+guard_rank gd_none = 0
+guard_rank gd_ask = 1
+guard_rank gd_deny = 2
+
+pub data IntentEnd : Type 0 where
+  ie_no_end : IntentEnd
+  ie_done : IntentEnd
+  ie_failed_certain : IntentEnd
+  ie_failed_uncertain : IntentEnd
+  ie_not_run : IntentEnd
+  ie_reconciled : IntentEnd
+
+pub data IntentOutcome : Type 0 where
+  io_unknown : IntentOutcome
+  io_done : IntentOutcome
+  io_failed : IntentOutcome
+  io_not_run : IntentOutcome
+  io_reconciled : IntentOutcome

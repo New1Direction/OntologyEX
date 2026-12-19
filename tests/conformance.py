@@ -103,6 +103,105 @@ def decision_rows() -> list:
     return rows
 
 
+def guardrail_case_request(flags: tuple[int, ...] | list[int]) -> dict:
+    """Construct a concrete guardrail request exercising one 6-bit flag combination:
+    (guarded, failed_rule, arg_problem, has_blocker, source_drifted, unknown_prior)."""
+    import guardrail
+
+    g, f, a, b, d, u = (bool(x) for x in flags)
+    tool = "mcp__payments__issue_refund"
+    args = {"x": 10}
+    models = {
+        "s1": {
+            "name": "s1",
+            "inputs": {"T1": {"x": "integer"}},
+            "rules": [{
+                "id": "r1",
+                "task": "T1",
+                "statement": "x check.",
+                "status": "observed",
+                "evidence": ["ev1"],
+                "check": {"left": "x", "op": "eq", "right": {"value": 99 if f else 10}},
+            }],
+            "unknowns": [{
+                "id": "u1",
+                "task": "T1",
+                "statement": "Open question.",
+                "evidence": ["ev1"],
+            }] if b else [],
+            "conflicts": [],
+        }
+    }
+    guards = []
+    if g:
+        guards.append({"tool": tool, "skill": "s1", "task": "T1", "fields": {"x": "x"}})
+        if a:
+            guards.append({"tool": tool, "skill": "s1", "task": "T1", "fields": {}})
+    journal = [{
+        "event": "intent",
+        "id": "prior",
+        "at": "2026-12-18T00:00:00Z",
+        "tool": tool,
+        "fingerprint": guardrail.fingerprint(tool, args),
+    }] if u else []
+    return {
+        "execution_authorized": False,
+        "tool": tool,
+        "arguments": args,
+        "guards": guards,
+        "models": models,
+        "drift": True,
+        "drifted_tasks": ["s1:T1"] if d else [],
+        "intent_journal": journal,
+        "since": "2026-12-17T00:00:00Z",
+        "call_id": "now",
+    }
+
+
+def guardrail_rows() -> list:
+    import guardrail
+
+    rows = []
+    for flags in itertools.product((0, 1), repeat=6):
+        req = guardrail_case_request(flags)
+        ans = guardrail.decide_pure(
+            req["tool"], req["arguments"], req["guards"], req["models"],
+            drift_enabled=req["drift"], drifted_tasks=req["drifted_tasks"],
+            intent_rows=req["intent_journal"], since=req["since"], call_id=req["call_id"],
+        )
+        rows.append([list(flags), ans["decision"]])
+    return rows
+
+
+def intent_journal_for_pair(ending: int, later_done: int) -> list[dict]:
+    rows = [{"event": "intent", "id": "c1", "at": "2026-12-18T01:00:00Z", "fingerprint": "fp1"}]
+    if ending == 1:
+        rows.append({"event": "done", "id": "c1", "at": "2026-12-18T01:00:01Z"})
+    elif ending == 2:
+        rows.append({"event": "failed", "id": "c1", "at": "2026-12-18T01:00:01Z", "uncertain": False})
+    elif ending == 3:
+        rows.append({"event": "failed", "id": "c1", "at": "2026-12-18T01:00:01Z", "uncertain": True})
+    elif ending == 4:
+        rows.append({"event": "not_run", "id": "c1", "at": "2026-12-18T01:00:01Z"})
+    elif ending == 5:
+        rows.append({"event": "reconciled", "id": "c1", "at": "2026-12-18T01:00:01Z"})
+    if later_done:
+        rows.append({"event": "intent", "id": "c2", "at": "2026-12-18T02:00:00Z", "fingerprint": "fp1"})
+        rows.append({"event": "done", "id": "c2", "at": "2026-12-18T02:00:01Z"})
+    return rows
+
+
+def intent_outcome_rows() -> list:
+    import guardrail
+
+    rows = []
+    for ending in range(6):
+        for later in (0, 1):
+            resolved = guardrail.outcomes_from_rows(intent_journal_for_pair(ending, later))
+            rows.append([[ending, later], resolved[0]["outcome"]])
+    return rows
+
+
 def expected() -> dict:
     rollups = []
     for length in range(4):
@@ -124,7 +223,8 @@ def expected() -> dict:
     marks = [[[r, n], entity_context.watermark_standing(None if r == 0 else {"f": str(r - 1)}, {"f": str(n)})]
              for r in range(3) for n in range(2)]
     return {"kind": "BUSINESS_CONFORMANCE_TABLE", "rollup": rollups, "grade": grades,
-            "fusion": fusion, "path_standing": path, "watermark": marks, "impact": impact_rows(), "decisions": decision_rows(),
+            "fusion": fusion, "path_standing": path, "watermark": marks, "impact": impact_rows(),
+            "decisions": decision_rows(), "guardrail": guardrail_rows(), "intent_outcomes": intent_outcome_rows(),
             "execution_authorized": False}
 
 
@@ -132,8 +232,9 @@ def check(path: Path) -> int:
     actual = json.loads(path.read_text(encoding="utf-8"))
     reference = expected()
     failures = 0
-    # rollup and grade are required; fusion, path_standing and watermark are compared when present.
-    for section in ("rollup", "grade", *[s for s in ("fusion", "path_standing", "watermark", "impact", "decisions") if s in actual]):
+    # rollup and grade are required; fusion, path_standing, watermark, guardrail, etc. are compared when present.
+    optional = ("fusion", "path_standing", "watermark", "impact", "decisions", "guardrail", "intent_outcomes")
+    for section in ("rollup", "grade", *[s for s in optional if s in actual]):
         want, got = reference[section], actual.get(section)
         if type(got) is not list or len(got) != len(want):
             print(f"{section}: expected {len(want)} rows, got {len(got) if type(got) is list else got!r}")
@@ -152,6 +253,8 @@ def check(path: Path) -> int:
     path += f", {len(reference['watermark'])} watermark rows" if "watermark" in actual else ""
     path += f", {len(reference['impact'])} impact graphs" if "impact" in actual else ""
     path += f", {len(reference['decisions'])} decision batches" if "decisions" in actual else ""
+    path += f", {len(reference['guardrail'])} guardrail rows" if "guardrail" in actual else ""
+    path += f", {len(reference['intent_outcomes'])} intent rows" if "intent_outcomes" in actual else ""
     print(f"conformance: {len(reference['rollup'])} rollup rows, {len(reference['grade'])} grade rows"
           f"{fusion}{path}, {failures} mismatch(es)")
     return 1 if failures else 0

@@ -135,29 +135,35 @@ def argument(arguments: object, path: str):
     return True, value
 
 
-def decide(repo: Path, tool: str, arguments: object, config: dict | None = None) -> dict:
-    """The decision for one call: deny, ask or none (no decision), and why."""
-    config = load(repo) if config is None else config
-    guards = matching(config["guards"], tool)
+def decide_pure(
+    tool: str,
+    arguments: object,
+    guards_cfg: list[dict],
+    models: dict[str, dict],
+    drift_enabled: bool = True,
+    drifted_tasks: set[str] | list[str] | tuple[str, ...] = (),
+    intent_rows: list[dict] | None = None,
+    since: str | None = None,
+    call_id: str | None = None,
+) -> dict:
+    """Pure deterministic guardrail kernel (mirrored by `engine/src/guardrail.rs`)."""
+    guards = matching(guards_cfg, tool)
     if not guards:
         return {"decision": "none", "tool": tool, "guarded": False}
-    models = {}
-    for path in config["skills"]:
-        _, model = evidence_grade.load_skill(path)
-        models[model["name"]] = (path, model)
-    reasons, failed, review, checked = [], [], [], []
+    drifted_set = set(drifted_tasks)
+    failed, review, checked = [], [], []
     for guard in guards:
         label = f"{guard['skill']}:{guard['task']}"
         if guard["skill"] not in models:
             review.append(f"{label}: the skill {guard['skill']} is not among the guard's skills")
             continue
-        path, model = models[guard["skill"]]
+        model = models[guard["skill"]]
         schema = model["inputs"].get(guard["task"])
         if schema is None:
             review.append(f"{label}: the skill has no task {guard['task']}")
             continue
         values, problems = {}, []
-        for field, kind in schema.items():
+        for field, kind in sorted(schema.items()):
             source = guard["fields"].get(field)
             if source is None:
                 problems.append(f"{field} is not mapped to an argument")
@@ -180,17 +186,52 @@ def decide(repo: Path, tool: str, arguments: object, config: dict | None = None)
                         "fields": sorted(values)})
         failed += [f"{label} rule {r}: {statements[r]}" for r in result["failed"]]
         review += [f"{label} needs a person for {b}: {blockers[b]}" for b in result["blockers"]]
-        if config["drift"]:
-            review += drifted(repo, path, guard)
+        if drift_enabled and label in drifted_set:
+            review.append(f"{label}: the code its rules were read from changed since the skill was built "
+                          "(source drift), so the rules may be out of date")
     if failed:
-        return {"decision": "deny", "tool": tool, "guarded": True, "checked": checked,
-                "reason": "Blocked by the business rules: " + " | ".join(failed[:6])
-                + ". If the rule is wrong, change the skill; a person can still do this by hand."}
-    if review:
-        return {"decision": "ask", "tool": tool, "guarded": True, "checked": checked,
-                "reason": "A person should decide: " + " | ".join(review[:6])}
-    return {"decision": "none", "tool": tool, "guarded": True, "checked": checked,
-            "note": "the modeled checks passed; that is not an approval, so the normal permission flow applies"}
+        answer: dict = {"decision": "deny", "tool": tool, "guarded": True, "checked": checked,
+                        "reason": "Blocked by the business rules: " + " | ".join(failed[:6])
+                        + ". If the rule is wrong, change the skill; a person can still do this by hand."}
+    elif review:
+        answer = {"decision": "ask", "tool": tool, "guarded": True, "checked": checked,
+                  "reason": "A person should decide: " + " | ".join(review[:6])}
+    else:
+        answer = {"decision": "none", "tool": tool, "guarded": True, "checked": checked,
+                  "note": "the modeled checks passed; that is not an approval, so the normal permission flow applies"}
+    if intent_rows is not None and since is not None and answer["guarded"] and answer["decision"] != "deny":
+        mark = fingerprint(tool, arguments)
+        earlier = [r for r in outcomes_from_rows(intent_rows)
+                   if r.get("fingerprint") == mark and r["outcome"] == "UNKNOWN"
+                   and str(r.get("at", "")) >= since and r["id"] != call_id]
+        if earlier:
+            answer = {**answer, "decision": "ask", "unknown_outcome": [r["id"] for r in earlier],
+                      "reason": (f"An identical call at {earlier[-1].get('at', '')} has no known outcome "
+                                 f"({earlier[-1].get('detail') or 'no result was recorded'}): it may already "
+                                 "have taken effect. Check the live state before running it again; "
+                                 "guardrail.py reconcile records that someone did.")
+                      + (" " + answer["reason"] if answer.get("reason") else "")}
+    return answer
+
+
+def decide(repo: Path, tool: str, arguments: object, config: dict | None = None) -> dict:
+    """The decision for one call: deny, ask or none (no decision), and why."""
+    config = load(repo) if config is None else config
+    guards = matching(config["guards"], tool)
+    if not guards:
+        return {"decision": "none", "tool": tool, "guarded": False}
+    skill_paths, models = {}, {}
+    for path in config["skills"]:
+        _, model = evidence_grade.load_skill(path)
+        skill_paths[model["name"]] = path
+        models[model["name"]] = model
+    drifted_tasks: set[str] = set()
+    if config["drift"]:
+        for guard in guards:
+            if guard["skill"] in skill_paths and drifted(repo, skill_paths[guard["skill"]], guard):
+                drifted_tasks.add(f"{guard['skill']}:{guard['task']}")
+    return decide_pure(tool, arguments, config["guards"], models,
+                       drift_enabled=config["drift"], drifted_tasks=drifted_tasks)
 
 
 def _kind(value) -> str | None:
@@ -271,18 +312,10 @@ def journal(repo: Path, row: dict) -> None:
         handle.write(json.dumps(row, sort_keys=True) + "\n")
 
 
-def outcomes(repo: Path, now: datetime) -> list[dict]:
-    """Every journaled intent with how it ended: DONE, FAILED, NOT_RUN, RECONCILED or UNKNOWN."""
-    try:
-        lines = (repo / INTENTS).read_text("utf-8", "replace").splitlines()[-20000:]
-    except OSError:
-        return []
+def outcomes_from_rows(rows: list[object]) -> list[dict]:
+    """Pure intent-outcome state machine over parsed journal entries."""
     intents: dict[str, dict] = {}
-    for line in lines:
-        try:
-            row = json.loads(line)
-        except ValueError:
-            continue
+    for row in rows:
         if type(row) is not dict or type(row.get("id")) is not str:
             continue
         if row.get("event") == "intent":
@@ -294,13 +327,29 @@ def outcomes(repo: Path, now: datetime) -> list[dict]:
             else:
                 intent["outcome"] = {"done": "DONE", "not_run": "NOT_RUN", "reconciled": "RECONCILED"}[row["event"]]
             intent["ended_at"], intent["detail"] = row.get("at"), row.get("detail")
-    ordered = sorted(intents.values(), key=lambda r: r.get("at", ""))
+    ordered = sorted(intents.values(), key=lambda r: str(r.get("at", "")))
     # A later identical call that completed settles an earlier unknown one: the person checked and it went through.
     for i, intent in enumerate(ordered):
         if intent["outcome"] == "UNKNOWN" and any(
-                later["fingerprint"] == intent["fingerprint"] and later["outcome"] == "DONE" for later in ordered[i + 1:]):
+                later.get("fingerprint") == intent.get("fingerprint") and later["outcome"] == "DONE"
+                for later in ordered[i + 1:]):
             intent["outcome"], intent["detail"] = "RECONCILED", "a later identical call completed"
     return ordered
+
+
+def outcomes(repo: Path, now: datetime) -> list[dict]:
+    """Every journaled intent with how it ended: DONE, FAILED, NOT_RUN, RECONCILED or UNKNOWN."""
+    try:
+        lines = (repo / INTENTS).read_text("utf-8", "replace").splitlines()[-20000:]
+    except OSError:
+        return []
+    rows = []
+    for line in lines:
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    return outcomes_from_rows(rows)
 
 
 def unknown_before(repo: Path, tool: str, arguments: object, now: datetime, call_id: str | None) -> list[dict]:

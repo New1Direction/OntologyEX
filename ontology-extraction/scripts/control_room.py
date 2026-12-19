@@ -24,6 +24,7 @@ import stat
 
 import business_view
 import code_surface
+import cold_flows
 import decide
 import discover_repo
 import evidence_grade
@@ -1283,6 +1284,20 @@ def serve(repo: Path | None, observations: Path | None, thresholds: Path | None,
         found = operations.with_live(operations_cache["report"], operations_dir, now)
         return operations.with_comparison(found, entities, (data.get("suppliers") or {}).get("suppliers"))
 
+    flows_cache: dict = {}
+    flows_lock = Lock()
+
+    def flows_report() -> dict:
+        if repo is None or remote is not None or frozen_topology is not None:
+            return cold_flows.empty_report("NO_LOCAL_REPOSITORY" if remote is not None else "NOT_SCANNED")
+        rev = background_scans.revision(repo)
+        with flows_lock:
+            if flows_cache.get("revision") != rev or "report" not in flows_cache:
+                surface = scanner.result("code")[0] if scanner is not None else None
+                flows_cache["report"] = cold_flows.analyze(repo, surface=surface)
+                flows_cache["revision"] = rev
+            return flows_cache["report"]
+
     def bundle() -> dict:
         """The model, with who owns each part of it."""
         data = model()
@@ -1292,6 +1307,7 @@ def serve(repo: Path | None, observations: Path | None, thresholds: Path | None,
         data["guardrails"] = guardrail.summary(repo, clock())  # agent calls the rules stopped
         data["drift"] = drift.assemble(scanner.result("drift")[0] if scanner is not None else None,
                                        drift.rules_drift(rules_file, repo_files) if frozen_topology is None else [])
+        data["flows"] = flows_report()
         return data
 
     if print_bundle:  # the same assembly the server answers from, for tests, parity and agents offline
@@ -1485,6 +1501,33 @@ def serve(repo: Path | None, observations: Path | None, thresholds: Path | None,
                     if set(params) != {"q"} or len(asked) != 1:
                         raise graph_view_api.ViewError("answerable takes q")
                     payload, code = json.dumps(answerable.check(bundle(), asked[0]), sort_keys=True).encode(), 200
+                except (graph_view_api.ViewError, ValueError):
+                    payload, code = b'{"status":"INVALID_QUERY"}', 400
+                except (RoomError, DomainError, discover_repo.DiscoveryError,
+                        github_discovery.GitHubDiscoveryError, OSError, TypeError, KeyError):
+                    payload, code = b'{"status":"SOURCE_UNAVAILABLE"}', 503
+            elif route.path == "/api/flows":  # cold-start Route -> Helper -> DB Table, Supplier & Auth flows
+                mime = "application/json; charset=utf-8"
+                try:
+                    params = parse_qs(route.query, strict_parsing=True, max_num_fields=3) if route.query else {}
+                    finding_q = params.get("finding", [None])
+                    route_q = params.get("route", [None])
+                    shape = params.get("format", ["json"])
+                    if (
+                        not set(params) <= {"finding", "route", "format"}
+                        or len(finding_q) != 1
+                        or len(route_q) != 1
+                        or len(shape) != 1
+                        or shape[0] not in ("json", "markdown")
+                        or (finding_q[0] is not None and finding_q[0] not in cold_flows.FINDING_KINDS)
+                        or (route_q[0] is not None and len(route_q[0]) > 200)
+                    ):
+                        raise graph_view_api.ViewError("flows takes optional finding, route, and format")
+                    answer = cold_flows.filter_report(flows_report(), finding=finding_q[0], route_query=route_q[0])
+                    if shape[0] == "markdown":
+                        payload, mime, code = cold_flows.markdown(answer).encode(), "text/markdown; charset=utf-8", 200
+                    else:
+                        payload, code = json.dumps(answer, sort_keys=True).encode(), 200
                 except (graph_view_api.ViewError, ValueError):
                     payload, code = b'{"status":"INVALID_QUERY"}', 400
                 except (RoomError, DomainError, discover_repo.DiscoveryError,

@@ -154,7 +154,7 @@ footer span+span a{margin-left:22px}
       <h1 id="title">Map the business<br>behind your <em>code.</em></h1>
       <p class="lead">Trace customer journeys, money flows, compliance controls, and change blast radius to exact source lines—and hold AI coding agents to the same rules over MCP.</p>
       <div class="pills" aria-label="Highlights">
-        <span class="pill"><b>19</b> MCP tools + guardrails</span>
+        <span class="pill"><b>20</b> MCP tools + guardrails</span>
         <span class="pill"><b>Rust ≡ Python</b> engine</span>
         <span class="pill"><b>Lean 4 · Bend · Rattle/AnTT</b> proofs</span>
       </div>
@@ -215,8 +215,8 @@ footer span+span a{margin-left:22px}
     <div class="links">
       <a href="docs/examples/nextjs-subscription-payments.html"><span>Where does a checkout become a subscription?<small>Vercel Next.js Subscriptions · Stripe webhooks, Supabase queries, pricing state</small></span></a>
       <a href="docs/examples/saleor.html"><span>How does a multi-app commerce platform route payments?<small>Saleor (5,900+ files) · Checkout, payment webhooks, fulfillment journeys</small></span></a>
-      <a href="https://github.com/New1Direction/OntologyEX/tree/main/examples/auth-workflow"><span>How does login flow from browser form to JWT verification?<small>FastAPI full-stack template · Pinned commit, source-cited facts &amp; replayable patches</small></span></a>
-      <a href="business/index.html"><span>Browse more repository Business X-Ray blueprints<small>Offline single-file HTML maps generated without running target code</small></span></a>
+      <a href="docs/examples/fastapi-full-stack.html"><span>How does login flow from browser form to JWT verification?<small>FastAPI full-stack template · Pinned commit Business X-Ray, Argon2/Bcrypt &amp; superuser gates</small></span></a>
+      <a href="business/index.html"><span>Browse all four repository Business X-Ray blueprints<small>Offline single-file HTML maps generated without running target code</small></span></a>
     </div>
   </section>
 
@@ -230,7 +230,7 @@ footer span+span a{margin-left:22px}
       <div class="tile"><b>Business &amp; Twin (<code>/business</code>, <code>/twin</code>)</b><span>See which services and external suppliers each business action depends on, and simulate counterfactual outages.</span></div>
       <div class="tile"><b>Command &amp; Digest (<code>/command</code>, <code>/digest</code>)</b><span>Rank what needs attention with explicit evidence and contradictions, plus weekly drift digests.</span></div>
       <div class="tile"><b>Compliance &amp; Owners (<code>/compliance</code>, <code>/owners</code>)</b><span>Map SOC 2, PCI DSS, HIPAA, and GDPR controls to lines of code alongside CODEOWNERS &amp; Git history gaps.</span></div>
-      <div class="tile"><b>MCP Server &amp; Guardrails</b><span>16 read tools (<code>check_answerable</code>, <code>analyze_change</code>) + 3 human-queued proposal tools + Claude Code <code>PreToolUse</code> hooks.</span></div>
+      <div class="tile"><b>MCP Server &amp; Guardrails</b><span>17 read tools (<code>trace_code_flows</code>, <code>check_answerable</code>, <code>analyze_change</code>) + 3 human-queued proposal tools + verified <code>PreToolUse</code> hooks.</span></div>
     </div>
   </section>
 
@@ -244,6 +244,7 @@ footer span+span a{margin-left:22px}
     <div class="setup">
       <h3 id="one-liner">Open the control room or install the agent skill</h3>
       <pre><code>uv tool install git+https://github.com/New1Direction/OntologyEX.git
+ontologyex flows --repo /path/to/your/repo --markdown
 ontologyex up --repo /path/to/your/repo
 ontologyex install --project /path/to/your/repo --hosts all</code></pre>
       <p>Or install directly from a source checkout with <code>python ontology-extraction/scripts/install.py --project /path/to/your-project</code>. <a class="out" href="https://github.com/New1Direction/OntologyEX/blob/main/ontology-extraction/references/guided-onboarding.md">Onboarding guide</a></p>
@@ -264,8 +265,9 @@ python examples/payments-domain/demo.py --out build/refunds</code></pre>
       <p><strong>Checks are not permissions.</strong> Every answer carries <code>execution_authorized: false</code>. Your application still owns identity, authorization, and production execution.</p>
     </div>
     <div class="links">
-      <a href="https://github.com/New1Direction/OntologyEX/blob/main/docs/business-verification.md"><span>Lean 4 · Bend · Rattle + AnTT dual-kernel proofs<small>122 Lean 4 theorems, Bend laws, and 3,976 AnTT dual-kernel items checked row-by-row against Python &amp; Rust.</small></span></a>
-      <a href="https://github.com/New1Direction/OntologyEX/actions/workflows/validator.yml"><span>Continuous integration &amp; Rust ≡ Python parity<small>19 golden fixtures, 3,000 seeded decision batches, headless browser checks, and SHACL validation.</small></span></a>
+      <a href="https://github.com/New1Direction/OntologyEX/blob/main/docs/business-verification.md"><span>Lean 4 · Bend · Rattle + AnTT dual-kernel proofs<small>122 Lean 4 theorems, Bend laws, and 62 zero-axiom AnTT dual-kernel theorems (1,857 conformance rows vs Python &amp; Rust).</small></span></a>
+      <a href="https://github.com/New1Direction/OntologyEX/actions/workflows/validator.yml"><span>Continuous integration &amp; Rust ≡ Python parity<small>19 golden fixtures, 3,000 decision batches, 2,000 guardrail models &amp; journals, browser checks, and SHACL validation.</small></span></a>
+      <a href="https://github.com/New1Direction/OntologyEX/tree/main/evals/results/three-regime-2026-12-18"><span>Three-regime mechanical system benchmark · 38/38<small>Zero-API-key byte-reproducible suite across policy drift, answerability traps, and PreToolUse retry holds (vs 10/38 baselines).</small></span></a>
       <a href="https://github.com/New1Direction/OntologyEX/tree/main/evals/results/auth-implementation-2026-12-06"><span>Authentication implementation pilot<small>Source alone, Markdown and OntologyEX each passed 6 of 6 runs. The pilot found no accuracy advantage.</small></span></a>
       <a href="https://github.com/New1Direction/OntologyEX/blob/main/docs/native-pilot.md"><span>Native agent pilot · NOT_RUN<small>The separate cachetools onboarding experiment still needs a fresh agent session.</small></span></a>
     </div>

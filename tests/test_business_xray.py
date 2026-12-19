@@ -22,9 +22,9 @@ def load(name):
 
 class BusinessBlueprintTests(unittest.TestCase):
     def test_all_public_business_models_compile(self):
-        sources = [load("repoing.json"), load("ohiyo.json"), load("ontologyex.json")]
+        sources = [load("repoing.json"), load("ohiyo.json"), load("ontologyex.json"), load("fastapi.json")]
         result = business.compile_blueprints(sources)
-        self.assertEqual(result["totals"]["projects"], 3)
+        self.assertEqual(result["totals"]["projects"], 4)
         self.assertGreater(result["totals"]["journeys"], 5)
         self.assertGreater(result["totals"]["steps"], 20)
         self.assertEqual(result["trust"], "AUTHOR_DECLARED_SOURCE_LINKS_NOT_INDEPENDENTLY_VERIFIED")
@@ -157,7 +157,7 @@ class BusinessBlueprintTests(unittest.TestCase):
         parsed = json.loads(raw)
         self.assertTrue(all(p["id"] in (
             "New1Direction/repo.ing", "New1Direction/ohiyo",
-            "New1Direction/OntologyEX") for p in parsed["projects"]))
+            "New1Direction/OntologyEX", "fastapi/full-stack-fastapi-template") for p in parsed["projects"]))
         self.assertFalse(parsed["execution_authorized"])
         self.assertNotIn("New1Direction/FYNCH", page)
         self.assertNotIn("New1Direction/ImOrb", page)

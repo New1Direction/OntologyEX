@@ -84,3 +84,47 @@ pub fn cas_slot(
         Some(next_ver)
     }
 }
+
+#[total]
+pub fn guard_decision_code(
+    guarded: bool,
+    failed_rule: bool,
+    arg_problem: bool,
+    has_blocker: bool,
+    source_drifted: bool,
+    unknown_prior: bool,
+) -> u8
+    ensures {
+        result ≤ 2
+    }
+{
+    if !guarded {
+        0
+    } else if failed_rule {
+        2
+    } else if arg_problem || has_blocker || source_drifted || unknown_prior {
+        1
+    } else {
+        0
+    }
+}
+
+#[total]
+pub fn settle_intent_code(ending: u8, later_identical_done: bool) -> u8
+    requires { ending ≤ 5 }
+    ensures { result ≤ 4 }
+{
+    if ending == 1 {
+        1
+    } else if ending == 2 {
+        2
+    } else if ending == 4 {
+        3
+    } else if ending == 5 {
+        4
+    } else if later_identical_done {
+        4
+    } else {
+        0
+    }
+}

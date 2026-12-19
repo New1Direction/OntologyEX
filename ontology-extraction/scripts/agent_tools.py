@@ -53,6 +53,7 @@ from urllib.parse import urlencode, urlsplit
 import urllib.request
 
 import dependency_suggest
+import cold_flows
 import command_center
 import digest
 import entity_context
@@ -204,6 +205,16 @@ TOOLS = {
                        "changed since. They read as INFERRED until a person re-confirms or undoes them; name the "
                        "changed files when you report them.",
         "input": _schema({})},
+    "trace_code_flows": {
+        "kind": READ_ONLY, "title": "Cold-start code flows",
+        "description": "End-to-end static syntax flows from API route handlers through up to three intra-repository "
+                       "helper hops to database table reads/mutations, external supplier SDK calls (Stripe, Supabase, "
+                       "SendGrid, Twilio, AWS, OpenAI, ...), and authentication or webhook-signature guards. Also "
+                       "surfaces candidate findings (MONEY_PATH_CANDIDATE, WEBHOOK_STATE_MUTATION, "
+                       "UNGUARDED_MUTATION_CANDIDATE) with path and line citations. Static candidates only, not "
+                       "verified runtime execution or authorization.",
+        "input": _schema({}, {"finding": _text("finding", "MONEY_PATH_CANDIDATE, WEBHOOK_STATE_MUTATION or UNGUARDED_MUTATION_CANDIDATE", 40),
+                              "route": _text("route", "optional substring filter on route method or path", 200)})},
     "propose_link": {
         "kind": ADDITIVE, "title": "Propose a link",
         "description": "Propose that a domain-skill binding runs on a system component, with your reason. This "
@@ -605,6 +616,15 @@ class Tools:
     def list_stale_decisions(self, args: dict) -> dict:
         bundle, hidden = self._model()
         return self._out(entity_context.stale_decisions(bundle), hidden)
+
+    def trace_code_flows(self, args: dict) -> dict:
+        finding = args.get("finding")
+        if finding is not None and finding not in cold_flows.FINDING_KINDS:
+            raise ToolError("INVALID_ARGUMENTS", "finding is " + ", ".join(cold_flows.FINDING_KINDS))
+        bundle, hidden = self._model()
+        raw = bundle.get("flows") or cold_flows.empty_report("NOT_SCANNED")
+        filtered = cold_flows.filter_report(raw, finding=finding, route_query=args.get("route"))
+        return self._out(filtered, hidden)
 
     def propose_link(self, args: dict) -> dict:
         if self.proposals is None:

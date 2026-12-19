@@ -1,5 +1,5 @@
 name: 'OntologyEX Change Impact'
-description: 'Compute source-cited business, route, and compliance blast radius for a pull request without executing repository code.'
+description: 'Compute source-cited business, route, money-flow, and compliance blast radius for a pull request without executing repository code.'
 author: 'New1Direction'
 branding:
   icon: 'git-Pull-request'
@@ -18,10 +18,22 @@ inputs:
     description: 'Head git ref for the diff (for example HEAD).'
     required: false
     default: 'HEAD'
+  include-flows:
+    description: 'Append cold-start Route -> Helper -> DB/Supplier/Auth flow candidates to the Markdown report.'
+    required: false
+    default: 'true'
   write-summary:
     description: 'Append the Markdown blast-radius report to GITHUB_STEP_SUMMARY.'
     required: false
     default: 'true'
+  post-pr-comment:
+    description: 'Create or update a sticky PR comment (requires pull-requests: write permission).'
+    required: false
+    default: 'false'
+  github-token:
+    description: 'GitHub token used when post-pr-comment is true.'
+    required: false
+    default: ${{ github.token }}
 
 outputs:
   markdown-file:
@@ -33,6 +45,9 @@ outputs:
   impacted-total:
     description: 'Number of downstream entities relying on the touched entities.'
     value: ${{ steps.impact.outputs.impacted_total }}
+  flows-findings-total:
+    description: 'Number of cold-start flow candidate findings (money paths, webhook mutations, unguarded mutations).'
+    value: ${{ steps.impact.outputs.flows_findings_total }}
 
 runs:
   using: 'composite'
@@ -44,19 +59,23 @@ runs:
     - name: Install PyYAML
       shell: bash
       run: python -m pip install --quiet 'PyYAML==6.0.3'
-    - name: Compute declared blast radius
+    - name: Compute declared blast radius & cold-start flows
       id: impact
       shell: bash
       env:
         INPUT_REPO: ${{ inputs.repository-path }}
         INPUT_BASE: ${{ inputs.base-ref }}
         INPUT_HEAD: ${{ inputs.head-ref }}
+        INPUT_FLOWS: ${{ inputs.include-flows }}
         INPUT_SUMMARY: ${{ inputs.write-summary }}
+        INPUT_COMMENT: ${{ inputs.post-pr-comment }}
+        INPUT_TOKEN: ${{ inputs.github-token }}
         ACTION_DIR: ${{ github.action_path }}
       run: |
         set -euo pipefail
         BUNDLE_PATH="$RUNNER_TEMP/ontologyex-bundle.json"
         JSON_OUT="$RUNNER_TEMP/ontologyex-impact.json"
+        FLOWS_JSON="$RUNNER_TEMP/ontologyex-flows.json"
         MD_OUT="$RUNNER_TEMP/ontologyex-impact.md"
 
         python "$ACTION_DIR/ontology-extraction/scripts/control_room.py" \
@@ -70,17 +89,72 @@ runs:
         python "$ACTION_DIR/ontology-extraction/scripts/change_impact.py" \
           --repo "$INPUT_REPO" --bundle "$BUNDLE_PATH" "${BASE_ARGS[@]}" > "$JSON_OUT"
 
+        echo "<!-- ontologyex-impact-comment -->" > "$MD_OUT"
         python "$ACTION_DIR/ontology-extraction/scripts/change_impact.py" \
-          --repo "$INPUT_REPO" --bundle "$BUNDLE_PATH" "${BASE_ARGS[@]}" --markdown > "$MD_OUT"
+          --repo "$INPUT_REPO" --bundle "$BUNDLE_PATH" "${BASE_ARGS[@]}" --markdown >> "$MD_OUT"
+
+        if [[ "$INPUT_FLOWS" == "true" ]]; then
+          python "$ACTION_DIR/ontology-extraction/scripts/cold_flows.py" \
+            --repo "$INPUT_REPO" > "$FLOWS_JSON"
+          echo "" >> "$MD_OUT"
+          python "$ACTION_DIR/ontology-extraction/scripts/cold_flows.py" \
+            --repo "$INPUT_REPO" --markdown >> "$MD_OUT"
+        else
+          echo '{"findings":[]}' > "$FLOWS_JSON"
+        fi
 
         if [[ "$INPUT_SUMMARY" == "true" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
           cat "$MD_OUT" >> "$GITHUB_STEP_SUMMARY"
         fi
 
-        python - "$JSON_OUT" "$MD_OUT" >> "$GITHUB_OUTPUT" <<'PY'
+        if [[ "$INPUT_COMMENT" == "true" && -n "${GITHUB_EVENT_PATH:-}" && -f "${GITHUB_EVENT_PATH:-}" ]]; then
+          python - "$MD_OUT" "$GITHUB_EVENT_PATH" <<'PY'
+        import json, os, sys, urllib.request
+
+        body = open(sys.argv[1], encoding="utf-8").read()
+        event = json.loads(open(sys.argv[2], encoding="utf-8").read())
+        pr = event.get("pull_request") or {}
+        pr_number = pr.get("number")
+        repo = os.environ.get("GITHUB_REPOSITORY", "")
+        api = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+        token = os.environ.get("INPUT_TOKEN", "")
+        marker = "<!-- ontologyex-impact-comment -->"
+
+        if pr_number and repo and token:
+            headers = {
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.github+json",
+                "Content-Type": "application/json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "OntologyEX-Action",
+            }
+            list_url = f"{api}/repos/{repo}/issues/{pr_number}/comments?per_page=100"
+            req = urllib.request.Request(list_url, headers=headers, method="GET")
+            existing_id = None
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                for comment in json.loads(resp.read().decode("utf-8")):
+                    if marker in str(comment.get("body") or ""):
+                        existing_id = comment.get("id")
+                        break
+            payload = json.dumps({"body": body}).encode("utf-8")
+            if existing_id is not None:
+                target_url = f"{api}/repos/{repo}/issues/comments/{existing_id}"
+                method = "PATCH"
+            else:
+                target_url = f"{api}/repos/{repo}/issues/{pr_number}/comments"
+                method = "POST"
+            write_req = urllib.request.Request(target_url, data=payload, headers=headers, method=method)
+            with urllib.request.urlopen(write_req, timeout=30):
+                pass
+        PY
+        fi
+
+        python - "$JSON_OUT" "$FLOWS_JSON" "$MD_OUT" >> "$GITHUB_OUTPUT" <<'PY'
         import json, sys
         data = json.loads(open(sys.argv[1], encoding="utf-8").read())
-        print(f"markdown_file={sys.argv[2]}")
+        flows = json.loads(open(sys.argv[2], encoding="utf-8").read())
+        print(f"markdown_file={sys.argv[3]}")
         print(f"touched_total={data.get('touched_total', 0)}")
         print(f"impacted_total={data.get('impacted_total', 0)}")
+        print(f"flows_findings_total={len(flows.get('findings', []))}")
         PY

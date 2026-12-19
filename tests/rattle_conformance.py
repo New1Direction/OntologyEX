@@ -40,6 +40,8 @@ REASON_NAMES = (
 )
 SHOWN_NAMES = ("ok", "warning", "error", "stale", "unknown")
 STANDING_NAMES = ("CONFIRMED", "SOURCE", "INFERRED", "UNKNOWN")
+GUARD_NAMES = ("none", "ask", "deny")
+OUTCOME_NAMES = ("UNKNOWN", "DONE", "FAILED", "NOT_RUN", "RECONCILED")
 
 
 def find_tool(name: str) -> Path | None:
@@ -118,6 +120,8 @@ def build_table(antt_bin: Path | None = None) -> dict:
         fusion_codes = eval_nat_list(antt, work, "fusion_codes")
         path_codes = eval_nat_list(antt, work, "path_codes")
         watermark_codes = eval_nat_list(antt, work, "watermark_codes")
+        guardrail_codes = eval_nat_list(antt, work, "guardrail_codes")
+        intent_codes = eval_nat_list(antt, work, "intent_codes")
 
     rollup_seqs = [
         list(seq)
@@ -159,6 +163,16 @@ def build_table(antt_bin: Path | None = None) -> dict:
         raise RuntimeError(f"watermark length mismatch: {len(watermark_codes)} != {len(wm_pairs)}")
     watermark_rows = [[pair, STANDING_NAMES[code]] for pair, code in zip(wm_pairs, watermark_codes)]
 
+    guard_seqs = [list(flags) for flags in itertools.product((0, 1), repeat=6)]
+    if len(guardrail_codes) != len(guard_seqs):
+        raise RuntimeError(f"guardrail length mismatch: {len(guardrail_codes)} != {len(guard_seqs)}")
+    guardrail_rows = [[flags, GUARD_NAMES[code]] for flags, code in zip(guard_seqs, guardrail_codes)]
+
+    intent_pairs = [[e, l] for e in range(6) for l in (0, 1)]
+    if len(intent_codes) != len(intent_pairs):
+        raise RuntimeError(f"intent length mismatch: {len(intent_codes)} != {len(intent_pairs)}")
+    intent_rows = [[pair, OUTCOME_NAMES[code]] for pair, code in zip(intent_pairs, intent_codes)]
+
     return {
         "kind": "BUSINESS_CONFORMANCE_TABLE",
         "execution_authorized": False,
@@ -167,7 +181,61 @@ def build_table(antt_bin: Path | None = None) -> dict:
         "fusion": fusion_rows,
         "path_standing": path_rows,
         "watermark": watermark_rows,
+        "guardrail": guardrail_rows,
+        "intent_outcomes": intent_rows,
     }
+
+
+def _check_rust_guardrail_table(table: dict) -> int:
+    """When `ontologyex-view` is compiled, also verify all 76 AnTT guardrail/intent rows against Rust."""
+    sys.path.insert(0, str(ROOT / "ontology-extraction" / "scripts"))
+    import native_view_bridge  # noqa: PLC0415
+
+    binary = native_view_bridge.engine_binary("ontologyex-view")
+    if not binary.is_file():
+        return 0
+    failures = 0
+    for flags, expected_decision in table["guardrail"]:
+        req = conformance.guardrail_case_request(flags)
+        proc = subprocess.run(
+            [str(binary), "guardrail"],
+            input=json.dumps(req).encode("utf-8"),
+            capture_output=True,
+            timeout=15,
+        )
+        if proc.returncode != 0:
+            print(f"rust guardrail failed on {flags}")
+            failures += 1
+            continue
+        got = json.loads(proc.stdout)["decision"]
+        if got != expected_decision:
+            print(f"rust guardrail {flags}: expected {expected_decision}, got {got}")
+            failures += 1
+    for (ending, later), expected_outcome in table["intent_outcomes"]:
+        req = {
+            "execution_authorized": False,
+            "tool": "mcp__unmodeled__ping",
+            "arguments": {},
+            "guards": [],
+            "models": {},
+            "intent_journal": conformance.intent_journal_for_pair(ending, later),
+            "since": "2026-12-17T00:00:00Z",
+        }
+        proc = subprocess.run(
+            [str(binary), "guardrail"],
+            input=json.dumps(req).encode("utf-8"),
+            capture_output=True,
+            timeout=15,
+        )
+        if proc.returncode != 0:
+            print(f"rust intent outcomes failed on {(ending, later)}")
+            failures += 1
+            continue
+        got = json.loads(proc.stdout)["outcomes"][0]["outcome"]
+        if got != expected_outcome:
+            print(f"rust intent {(ending, later)}: expected {expected_outcome}, got {got}")
+            failures += 1
+    return 1 if failures else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -181,7 +249,9 @@ def main(argv: list[str] | None = None) -> int:
             json.dump(table, fh)
             tmp_path = Path(fh.name)
         try:
-            return conformance.check(tmp_path)
+            rc_py = conformance.check(tmp_path)
+            rc_rust = _check_rust_guardrail_table(table)
+            return 1 if (rc_py or rc_rust) else 0
         finally:
             tmp_path.unlink(missing_ok=True)
     raise SystemExit("usage: rattle_conformance.py [check | table]")

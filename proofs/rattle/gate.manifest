@@ -48,6 +48,22 @@ theorem = ontologyex_rattle.Proof.matching_cas_commits
 theorem = ontologyex_rattle.Proof.stale_some_cas_refused
 theorem = ontologyex_rattle.Proof.stale_uninitialized_cas_refused
 theorem = ontologyex_rattle.Proof.stale_occupied_vs_none_refused
+theorem = ontologyex_rattle.Proof.unguarded_call_is_none
+theorem = ontologyex_rattle.Proof.failed_rule_forces_deny
+theorem = ontologyex_rattle.Proof.bad_argument_holds_call
+theorem = ontologyex_rattle.Proof.open_blocker_holds_call
+theorem = ontologyex_rattle.Proof.drifted_source_holds_call
+theorem = ontologyex_rattle.Proof.unknown_prior_holds_call
+theorem = ontologyex_rattle.Proof.clean_guarded_call_is_none
+theorem = ontologyex_rattle.Proof.guarded_none_requires_clean_state
+theorem = ontologyex_rattle.Proof.unended_intent_is_unknown
+theorem = ontologyex_rattle.Proof.uncertain_failure_is_unknown
+theorem = ontologyex_rattle.Proof.later_done_reconciles_unended
+theorem = ontologyex_rattle.Proof.later_done_reconciles_uncertain
+theorem = ontologyex_rattle.Proof.certain_failure_is_failed
+theorem = ontologyex_rattle.Proof.completed_intent_is_done
+theorem = ontologyex_rattle.Proof.denied_permission_is_not_run
+theorem = ontologyex_rattle.Proof.operator_reconcile_settles
 
 liveness = src/Proof.antt | liveness_check | true
 
@@ -56,3 +72,6 @@ mutant_reject = agent_proposal_confirmed | src/Impl.antt |standing_of or_agent_p
 mutant_reject = ignore_drifted_watermark | src/Impl.antt |cond (eqb recorded now) sd_confirmed sd_inferred|sd_confirmed
 mutant_reject = allow_stale_cas_write | src/Impl.antt |cond (opt_eq_nat current expect) (some next) none|some next
 mutant_reject = emit_g4_on_ladder | src/Impl.antt |grade = g3; reason = rs_no_g4_producer|grade = (from ontologyex_rattle.Spec use g4 in g4); reason = rs_no_g4_producer
+mutant_reject = ignore_unknown_prior_hold | src/Impl.antt |arg_problem || has_blocker || source_drifted || unknown_prior|arg_problem || has_blocker || source_drifted
+mutant_reject = ignore_source_drift_hold | src/Impl.antt |arg_problem || has_blocker || source_drifted || unknown_prior|arg_problem || has_blocker || unknown_prior
+mutant_reject = treat_timeout_as_certain_failure | src/Impl.antt |settle_intent ie_failed_uncertain later = cond later io_reconciled io_unknown|settle_intent ie_failed_uncertain _ = io_failed

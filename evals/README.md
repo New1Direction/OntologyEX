@@ -14,6 +14,10 @@ For a deliberately constructed comparison of early-signal rules, including misse
 data, see the [synthetic early-warning replay](early-warning.md).
 For supplied historical cases with availability times and existing-alert evidence, see the
 [historical signal replay](../docs/historical-signal-replay.md).
+For a zero-API-key, byte-reproducible 38-case mechanical benchmark across temporal policy drift,
+unanswerable/missing-source traps, and `PreToolUse` runtime guardrails + unknown-outcome retries,
+see [`three_regime_eval.py`](three_regime_eval.py) and its archived results in
+[`results/three-regime-2026-12-18/`](results/three-regime-2026-12-18/README.md).
 
 `agent_ab.py` asks the same model the same questions about a repository twice:
 
@@ -107,9 +111,17 @@ the scoring and the report without a key.
 
 ## Results
 
-The [authentication implementation pilot](results/auth-implementation-2026-12-06/README.md) has
-published results and full evidence. It found no accuracy advantage over source alone or the same
-facts in Markdown. Read its protocol, model/runtime qualifications and limitations with the numbers.
+- **[Three-regime mechanical system benchmark](results/three-regime-2026-12-18/README.md)** (38
+  deterministic cases, zero LLM calls, verified offline via `verify_results.py` and byte-reproduced
+  via `python evals/three_regime_eval.py --check evals/results/three-regime-2026-12-18`): compares
+  conventional static/lexical/schema baselines (**10/38**, passing benign controls only) against
+  OntologyEX's SHA-256 watermarks & span-drift locator (`12/12`), `check_answerable` pre-flight
+  (`10/10`), and `PreToolUse` guardrail + unknown-outcome retry hold (`16/16` across Python, Cargo
+  Rust, and AnTT conformance) for **38/38** mechanical accuracy.
+- **[Authentication implementation pilot](results/auth-implementation-2026-12-06/README.md)**: has
+  published results and full evidence for greenfield code changes on an unchanged repository. It
+  found no accuracy advantage (`6/6` across all three conditions) over source alone or the same
+  facts in Markdown. Read its protocol, model/runtime qualifications and limitations with the numbers.
 
 No results for `agent_ab.py` are published here yet. Its numbers belong here only from a real run,
 with the run's `report.md` alongside them and the model, effort and date it ran with, fixed and broken

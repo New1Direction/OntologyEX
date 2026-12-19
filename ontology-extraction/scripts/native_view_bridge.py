@@ -25,7 +25,7 @@ MAX_BINARY_BYTES = 256 * 1024 * 1024  # debug builds carry their symbols; releas
 MAX_CONCURRENT = 2
 TIMEOUT_SECONDS = 5.0
 COMMANDS = frozenset({"summary", "page", "neighborhood", "node", "incident", "suggest-links",
-                      "context", "contexts", "explain", "search", "change-impact", "decide"})
+                      "context", "contexts", "explain", "search", "change-impact", "decide", "guardrail"})
 CONTEXT_COMMANDS = frozenset({"context", "contexts", "explain", "search", "change-impact"})  # read a bundle: {"state", "business", ...}
 KINDS = {
     "summary": "LOCAL_CONTROL_ROOM_SUMMARY",
@@ -40,6 +40,7 @@ KINDS = {
     "search": "ENTITY_SEARCH",
     "change-impact": "CHANGE_IMPACT",
     "decide": "DECISION_COMMIT",
+    "guardrail": "GUARDRAIL_DECISION",
 }
 
 _ORIG_SUBPROCESS_RUN = subprocess.run
@@ -394,7 +395,8 @@ class NativeView:
         else:
             expected_args = {"summary": 0, "page": 3, "neighborhood": 2,
                              "node": 1, "incident": 1, "suggest-links": 0,
-                             "context": 1, "explain": 2, "search": 1, "change-impact": 0, "decide": 0}
+                             "context": 1, "explain": 2, "search": 1, "change-impact": 0,
+                             "decide": 0, "guardrail": 0}
             args_ok = len(args) == expected_args[command] and not any(
                 len(arg) > 1024 or (not arg and (command != "page" or i != 1))
                 for i, arg in enumerate(args)
@@ -433,7 +435,7 @@ class NativeView:
         if not self._slots.acquire(blocking=False):
             raise NativeViewError("native graph query concurrency limit reached")
         try:
-            use_oneshot = (command == "decide"
+            use_oneshot = (command in ("decide", "guardrail")
                            or subprocess.run is not _ORIG_SUBPROCESS_RUN
                            or self._serve_supported is False)
             worker = None if use_oneshot else self._checkout_worker()
@@ -513,6 +515,9 @@ class NativeView:
                 ok = type(result.get("results")) is list and len(result["results"]) <= 25
             if not ok or "nodes" in result or "edges" in result:
                 raise NativeViewError("native entity answer budget violated")
+        elif command == "guardrail":
+            if result.get("decision") not in ("deny", "ask", "none"):
+                raise NativeViewError("native guardrail response violates non-allow decision contract")
         elif "nodes" in result or "edges" in result or "source_evidence" in result:
             raise NativeViewError("native summary contains full graph")
         return result
