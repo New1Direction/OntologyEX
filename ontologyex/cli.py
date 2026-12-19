@@ -32,6 +32,7 @@ COMMANDS: dict[str, tuple[str, list[str], str]] = {
     "mcp": ("agent_tools.py", ["serve"], "Start the read-only / proposal MCP server over stdio"),
     "tools": ("agent_tools.py", [], "Run agent_tools.py subcommands (serve, call, schemas)"),
     "impact": ("change_impact.py", [], "Compute source-backed business & system blast radius for a diff"),
+    "flows": ("cold_flows.py", [], "Trace cold-start Route -> Helper -> DB Table, Supplier & Auth flows"),
     "overview": ("overview.py", [], "Scan a repository or build an offline Business X-Ray HTML report"),
     "install": ("install.py", [], "Install the OntologyEX skill into a project (Claude, Cursor, Codex, Gemini, Windsurf)"),
     "guardrails": ("guardrail.py", [], "Initialize or install PreToolUse policy guardrails"),
@@ -81,8 +82,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     script_name, prefix, _desc = COMMANDS[cmd]
-    # Friendly defaults so `ontologyex up` and `ontologyex install` work in `.` without boilerplate.
-    if cmd == "up" and "--repo" not in rest and "-h" not in rest and "--help" not in rest:
+    # Friendly defaults so `ontologyex up`, `ontologyex flows`, and `ontologyex install` work in `.` without boilerplate.
+    if cmd in ("up", "flows") and "--repo" not in rest and "-h" not in rest and "--help" not in rest:
         rest = ["--repo", os.getcwd(), *rest]
     elif cmd == "install" and "--project" not in rest and "-h" not in rest and "--help" not in rest:
         rest = ["--project", os.getcwd(), *rest]

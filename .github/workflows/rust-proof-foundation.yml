@@ -63,7 +63,11 @@ on:
       - 'tests/lean_statements.py'
       - 'tests/test_lean_statements.py'
       - 'tests/rust_decide_parity.py'
+      - 'tests/rust_guardrail_parity.py'
       - 'tests/test_decision_batches.py'
+      - 'tests/test_guardrail.py'
+      - 'ontology-extraction/scripts/guardrail.py'
+      - 'ontology-extraction/scripts/policy_check.py'
       - 'docs/benchmarks/**'
       - '.github/workflows/rust-proof-foundation.yml'
   push:
@@ -116,6 +120,8 @@ jobs:
         run: python tests/rust_context_parity.py
       - name: Verify the Rust decision kernel against Python (seeded batches, stale, duplicate, malformed)
         run: python tests/rust_decide_parity.py engine/target/debug/ontologyex-view --seeds 3000
+      - name: Verify the Rust PreToolUse guardrail & intent-outcome kernel against Python (2000 seeded models & journals)
+        run: python tests/rust_guardrail_parity.py engine/target/debug/ontologyex-view --seeds 2000
       - name: Golden fixtures, Python and Rust against the same expected answers (demo, shop, clinic)
         run: python tests/golden.py check --engine-dir engine/target/debug --require-rust
       - name: Benchmark smoke, a correctness gate (debug builds, quick runs; the times are not quoted anywhere)

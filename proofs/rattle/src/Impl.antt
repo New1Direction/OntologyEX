@@ -2,13 +2,16 @@
 from Prim.Native.Nat use ℕ
 from native.Bool use eqb, ltb
 from ontologyex_rattle.Spec use
-    ActionHealth, Grade, LadderResult, Origin, Reason, Reported, Sample, Shown, Standing, Status,
-    Sys, ah_at_risk, ah_degraded, ah_possibly_impacted, ah_reported_ok, ah_stale, ah_unknown,
-    ah_unlinked, g0, g1, g2, g3, or_agent_proposal, or_declared_in_file, or_gap, or_person_decision,
-    or_ranked_suggestion, or_seen_in_traces, rep_error, rep_ok, rep_warning, rs_check_failed,
-    rs_inferred, rs_no_g4_producer, rs_not_exercised, rs_not_reviewed, rs_one_kind, rs_rejected,
-    sd_confirmed, sd_inferred, sd_source, sd_unknown, sh_error, sh_ok, sh_stale, sh_unknown,
-    sh_warning, st_error, st_ok, st_stale, st_unknown, st_warning, standing_rank
+    ActionHealth, Grade, GuardDecision, IntentEnd, IntentOutcome, LadderResult, Origin, Reason,
+    Reported, Sample, Shown, Standing, Status, Sys, ah_at_risk, ah_degraded, ah_possibly_impacted,
+    ah_reported_ok, ah_stale, ah_unknown, ah_unlinked, g0, g1, g2, g3, gd_ask, gd_deny, gd_none,
+    ie_done, ie_failed_certain, ie_failed_uncertain, ie_no_end, ie_not_run, ie_reconciled, io_done,
+    io_failed, io_not_run, io_reconciled, io_unknown, or_agent_proposal, or_declared_in_file,
+    or_gap, or_person_decision, or_ranked_suggestion, or_seen_in_traces, rep_error, rep_ok,
+    rep_warning, rs_check_failed, rs_inferred, rs_no_g4_producer, rs_not_exercised, rs_not_reviewed,
+    rs_one_kind, rs_rejected, sd_confirmed, sd_inferred, sd_source, sd_unknown, sh_error, sh_ok,
+    sh_stale, sh_unknown, sh_warning, st_error, st_ok, st_stale, st_unknown, st_warning,
+    standing_rank
 from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
 from std.List use List, [], ◌∷◌
 from std.Option use Option, none, some
@@ -131,3 +134,20 @@ opt_eq_nat _ _ = false
 
 unfoldable pub cas_apply : Option ℕ → Option ℕ → Option ℕ → Option (Option ℕ)
 cas_apply current expect next = cond (opt_eq_nat current expect) (some next) none
+
+-- 8. Runtime PreToolUse guardrail decision lattice (`guardrail.decide_pure` / `engine/src/guardrail.rs`)
+-- Passing checks never yields an "allow" constructor; failed rules dominate all other signals.
+unfoldable pub guard_decide : Bool → Bool → Bool → Bool → Bool → Bool → GuardDecision
+guard_decide guarded failed_rule arg_problem has_blocker source_drifted unknown_prior =
+    cond (not guarded) gd_none
+      (cond failed_rule gd_deny
+        (cond (arg_problem || has_blocker || source_drifted || unknown_prior) gd_ask gd_none))
+
+-- 9. Unknown-outcome intent journal reconciliation (`guardrail.outcomes_from_rows`)
+unfoldable pub settle_intent : IntentEnd → Bool → IntentOutcome
+settle_intent ie_done _ = io_done
+settle_intent ie_failed_certain _ = io_failed
+settle_intent ie_not_run _ = io_not_run
+settle_intent ie_reconciled _ = io_reconciled
+settle_intent ie_no_end later = cond later io_reconciled io_unknown
+settle_intent ie_failed_uncertain later = cond later io_reconciled io_unknown

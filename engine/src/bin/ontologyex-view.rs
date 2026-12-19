@@ -3,7 +3,7 @@
 //! persistent bounded stdio worker (`ontologyex-view serve`) that caches the most
 //! recent content-addressed graph bundle in memory across queries.
 //! No listener, connector, file access, execution, credentials or tenant auth.
-use ontologyex_core::{business, context, decide, incident, view};
+use ontologyex_core::{business, context, decide, guardrail, incident, view};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::env;
@@ -48,6 +48,8 @@ fn dispatch(full: &Value, cmd: &str, cmd_args: &[String]) -> Result<Value, Strin
         ("change-impact", 0) => context::change_impact(full),
         // One batch of decisions, compare-and-set, all or nothing (decisions.commit in Python).
         ("decide", 0) => decide::run(full),
+        // Runtime PreToolUse business-rule guardrail & intent-outcome reconciliation kernel.
+        ("guardrail", 0) => guardrail::run(full),
         _ => Err("unsupported view command or argument count".into()),
     }
 }

@@ -31,7 +31,7 @@ PACKAGE = (
     "scripts/feed_setup.py", "scripts/operate.py", "scripts/dependency_suggest.py", "scripts/decisions.py",
     "scripts/otel_setup.py", "scripts/otel/node-exit.cjs", "scripts/otel/node/package.json",
     "scripts/otel/node/package-lock.json",
-    "scripts/overview.py", "scripts/code_surface.py", "scripts/local_imports.py", "scripts/business_xray.py", "scripts/business_xray_template.html",
+    "scripts/overview.py", "scripts/code_surface.py", "scripts/local_imports.py", "scripts/cold_flows.py", "scripts/business_xray.py", "scripts/business_xray_template.html",
     "references/business-overview.md",
     "references/operating-picture.md",
     "scripts/domain_skill.py", "scripts/policy_check.py", "scripts/scaffold.py", "scripts/provenance.py",

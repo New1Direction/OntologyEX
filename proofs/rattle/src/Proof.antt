@@ -1,16 +1,18 @@
 -- Zero-axiom dual-kernel proofs (`antt-core --kernel both`) for OntologyEX trust policies.
 from Prim.Native.Nat use ℕ, ◌≤◌
 from ontologyex_rattle.Impl use
-    cas_apply, fuse, ladder, may_show_healthy, path_standing, rollup, standing_of,
-    watermark_standing, weaker
+    cas_apply, fuse, guard_decide, ladder, may_show_healthy, path_standing, rollup, settle_intent,
+    standing_of, watermark_standing, weaker
 from ontologyex_rattle.Spec use
-    ActionHealth, Grade, Origin, Reason, Reported, Sample, Shown, Standing, Status, Sys, ah_at_risk,
-    ah_degraded, ah_possibly_impacted, ah_reported_ok, ah_stale, ah_unknown, ah_unlinked, g0, g1,
-    g2, g3, g4, grade_rank, or_agent_proposal, or_declared_in_file, or_gap, or_person_decision,
-    or_ranked_suggestion, or_seen_in_traces, rep_error, rep_ok, rep_warning, rs_check_failed,
-    rs_no_g4_producer, rs_not_reviewed, rs_one_kind, rs_rejected, sd_confirmed, sd_inferred,
-    sd_source, sd_unknown, sh_error, sh_ok, sh_stale, sh_unknown, sh_warning, st_error, st_ok,
-    st_stale, st_unknown, st_warning, standing_rank
+    ActionHealth, Grade, GuardDecision, IntentEnd, IntentOutcome, Origin, Reason, Reported, Sample,
+    Shown, Standing, Status, Sys, ah_at_risk, ah_degraded, ah_possibly_impacted, ah_reported_ok,
+    ah_stale, ah_unknown, ah_unlinked, g0, g1, g2, g3, g4, gd_ask, gd_deny, gd_none, grade_rank,
+    ie_done, ie_failed_certain, ie_failed_uncertain, ie_no_end, ie_not_run, ie_reconciled, io_done,
+    io_failed, io_not_run, io_reconciled, io_unknown, or_agent_proposal, or_declared_in_file,
+    or_gap, or_person_decision, or_ranked_suggestion, or_seen_in_traces, rep_error, rep_ok,
+    rep_warning, rs_check_failed, rs_no_g4_producer, rs_not_reviewed, rs_one_kind, rs_rejected,
+    sd_confirmed, sd_inferred, sd_source, sd_unknown, sh_error, sh_ok, sh_stale, sh_unknown,
+    sh_warning, st_error, st_ok, st_stale, st_unknown, st_warning, standing_rank
 from std.Bool use Bool, false, true, ◌&&◌
 from std.List use List, [], ◌∷◌
 from std.Logic use ◌≢◌
@@ -348,7 +350,116 @@ pub stale_occupied_vs_none_refused :
 unfolding cas_apply
 stale_occupied_vs_none_refused _ _ = refl
 
+-- ============================================================================
+-- 8. Runtime PreToolUse Guardrail Lattice
+-- ============================================================================
+
+pub unguarded_call_is_none :
+    (f a b d u : Bool) → guard_decide false f a b d u ≡ gd_none
+unfolding guard_decide
+unguarded_call_is_none _ _ _ _ _ = refl
+
+pub failed_rule_forces_deny :
+    (a b d u : Bool) → guard_decide true true a b d u ≡ gd_deny
+unfolding guard_decide
+failed_rule_forces_deny _ _ _ _ = refl
+
+pub bad_argument_holds_call :
+    (b d u : Bool) → guard_decide true false true b d u ≡ gd_ask
+unfolding guard_decide
+bad_argument_holds_call _ _ _ = refl
+
+pub open_blocker_holds_call :
+    (a d u : Bool) → guard_decide true false a true d u ≡ gd_ask
+unfolding guard_decide
+open_blocker_holds_call false _ _ = refl
+open_blocker_holds_call true _ _ = refl
+
+pub drifted_source_holds_call :
+    (a b u : Bool) → guard_decide true false a b true u ≡ gd_ask
+unfolding guard_decide
+drifted_source_holds_call false false _ = refl
+drifted_source_holds_call false true _ = refl
+drifted_source_holds_call true _ _ = refl
+
+pub unknown_prior_holds_call :
+    (a b d : Bool) → guard_decide true false a b d true ≡ gd_ask
+unfolding guard_decide
+unknown_prior_holds_call false false false = refl
+unknown_prior_holds_call false false true = refl
+unknown_prior_holds_call false true _ = refl
+unknown_prior_holds_call true _ _ = refl
+
+pub clean_guarded_call_is_none :
+    guard_decide true false false false false false ≡ gd_none
+unfolding guard_decide
+clean_guarded_call_is_none = refl
+
+pub guarded_none_requires_clean_state : (f a b d u : Bool)
+    → guard_decide true f a b d u ≡ gd_none
+    → (f ≡ false) × (a ≡ false) × (b ≡ false) × (d ≡ false) × (u ≡ false)
+unfolding guard_decide
+guarded_none_requires_clean_state true _ _ _ _ h = cc h
+guarded_none_requires_clean_state false true _ _ _ h = cc h
+guarded_none_requires_clean_state false false true _ _ h = cc h
+guarded_none_requires_clean_state false false false true _ h = cc h
+guarded_none_requires_clean_state false false false false true h = cc h
+guarded_none_requires_clean_state false false false false false _ = (refl, refl, refl, refl, refl)
+
+-- ============================================================================
+-- 9. Unknown-Outcome Intent Reconciliation
+-- ============================================================================
+
+pub unended_intent_is_unknown : settle_intent ie_no_end false ≡ io_unknown
+unfolding settle_intent
+unended_intent_is_unknown = refl
+
+pub uncertain_failure_is_unknown : settle_intent ie_failed_uncertain false ≡ io_unknown
+unfolding settle_intent
+uncertain_failure_is_unknown = refl
+
+pub later_done_reconciles_unended : settle_intent ie_no_end true ≡ io_reconciled
+unfolding settle_intent
+later_done_reconciles_unended = refl
+
+pub later_done_reconciles_uncertain : settle_intent ie_failed_uncertain true ≡ io_reconciled
+unfolding settle_intent
+later_done_reconciles_uncertain = refl
+
+pub certain_failure_is_failed :
+    (later : Bool) → settle_intent ie_failed_certain later ≡ io_failed
+unfolding settle_intent
+certain_failure_is_failed _ = refl
+
+pub completed_intent_is_done :
+    (later : Bool) → settle_intent ie_done later ≡ io_done
+unfolding settle_intent
+completed_intent_is_done _ = refl
+
+pub denied_permission_is_not_run :
+    (later : Bool) → settle_intent ie_not_run later ≡ io_not_run
+unfolding settle_intent
+denied_permission_is_not_run _ = refl
+
+pub operator_reconcile_settles :
+    (later : Bool) → settle_intent ie_reconciled later ≡ io_reconciled
+unfolding settle_intent
+operator_reconcile_settles _ = refl
+
 -- Concrete liveness witness evaluated by `rattle-gate` Gate 5 (`antt nf`)
+abbrev guard_eq : GuardDecision → GuardDecision → Bool
+guard_eq gd_none gd_none = true
+guard_eq gd_ask gd_ask = true
+guard_eq gd_deny gd_deny = true
+guard_eq _ _ = false
+
+abbrev outcome_eq : IntentOutcome → IntentOutcome → Bool
+outcome_eq io_unknown io_unknown = true
+outcome_eq io_done io_done = true
+outcome_eq io_failed io_failed = true
+outcome_eq io_not_run io_not_run = true
+outcome_eq io_reconciled io_reconciled = true
+outcome_eq _ _ = false
 abbrev health_eq : ActionHealth → ActionHealth → Bool
 health_eq ah_at_risk ah_at_risk = true
 health_eq ah_possibly_impacted ah_possibly_impacted = true
@@ -376,7 +487,7 @@ grade_eq _ _ = false
 
 unfoldable pub liveness_check : Bool
 unfolding may_show_healthy rollup ladder standing_of weaker path_standing watermark_standing fuse
-    cas_apply
+    cas_apply guard_decide settle_intent
 liveness_check =
     may_show_healthy true false true
     && health_eq
@@ -388,3 +499,7 @@ liveness_check =
     && grade_eq (ladder false true true true false true).grade g3
     && standing_eq (path_standing [ sd_confirmed, sd_source, sd_inferred ]) sd_inferred
     && standing_eq (watermark_standing (some 41) 42) sd_inferred
+    && guard_eq (guard_decide true true false false false true) gd_deny
+    && guard_eq (guard_decide true false false false false true) gd_ask
+    && outcome_eq (settle_intent ie_failed_uncertain false) io_unknown
+    && outcome_eq (settle_intent ie_failed_uncertain true) io_reconciled

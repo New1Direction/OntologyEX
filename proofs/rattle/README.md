@@ -25,17 +25,26 @@ This package adds an AnTT / Rattle formal verification layer alongside `proofs/l
    fresh `ok` readings; all-expired samples report `stale`.
 7. **Compare-and-set decision slot** (`cas_apply` / `rattle/lib.rt::cas_slot`): stale or
    presence-mismatched expectations fail closed (`none`) without mutating state.
+8. **Runtime `PreToolUse` guardrail decision lattice** (`guard_decide` /
+   `rattle/lib.rt::guard_decision_code`): `GuardDecision` structurally omits an `allow`
+   constructor (`gd_none | gd_ask | gd_deny`); broken rules dominate all other signals and
+   force `gd_deny`; unmapped/mistyped inputs, open blockers, drifted rule sources, or unsettled
+   prior `UNKNOWN` tool outcomes force `gd_ask`; `gd_none` requires a completely clean state.
+9. **Unknown-outcome intent reconciliation** (`settle_intent` /
+   `rattle/lib.rt::settle_intent_code`): unended calls and timeout/interrupt failures stay
+   `UNKNOWN` until settled by a later identical `DONE` call or explicit operator reconciliation,
+   while deterministic tool-reported errors settle to `FAILED`.
 
 ## Files
 
 | Path | Purpose |
 |---|---|
 | `src/Spec.antt` | Domain types, ranks, and specification predicates |
-| `src/Impl.antt` | Executable AnTT trust kernels |
-| `src/Proof.antt` | 40+ zero-axiom theorems + concrete liveness witness |
-| `src/Conformance.antt` | Normal-form evaluation of 1,781 conformance rows (`antt nf`) |
+| `src/Impl.antt` | Executable AnTT trust and guardrail kernels |
+| `src/Proof.antt` | 62 zero-axiom theorems + concrete liveness witness |
+| `src/Conformance.antt` | Normal-form evaluation of 1,857 conformance rows (`antt nf`) |
 | `rattle/lib.rt` | `#![targets("x86_64-linux")]` `#![total]` imperative Rattle contracts |
-| `gate.manifest` | `rattle-gate` dual-kernel + mutation-adversary manifest |
+| `gate.manifest` | `rattle-gate` dual-kernel + 13-mutant adversary manifest |
 
 ## Running locally
 
@@ -53,7 +62,8 @@ python tests/rattle_conformance.py check
   both `judge` and `proved` kernels with zero axioms, tests hypothesis non-vacuity (`⊥`),
   rejects trivial/domain mutants, and checks concrete normal forms.
 - `tests/rattle_conformance.py` evaluates all 1,111 rollup rows, 64 grade-ladder rows,
-  259 observation-fusion rows, 341 path-standing rows, and 6 watermark rows via `antt nf`
+  259 observation-fusion rows, 341 path-standing rows, 6 watermark rows, 64 `PreToolUse`
+  guardrail decision rows, and 12 intent-reconciliation rows (1,857 rows total) via `antt nf`
   and checks exact equality against `tests/conformance.py` (Python, Cargo Rust, and Lean 4).
 - Upstream Rattle targets `x86_64-linux` only and is an unaudited research preview. Cargo
   Rust (`engine/`) remains OntologyEX's cross-platform runtime engine for macOS, Linux, and

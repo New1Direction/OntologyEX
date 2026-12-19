@@ -1,0 +1,580 @@
+{
+  "schema_version": 1,
+  "id": "fastapi/full-stack-fastapi-template",
+  "name": "FastAPI Full-Stack Template",
+  "purpose": "Open-source FastAPI, SQLModel, and React starter implementing OAuth2 password login, Argon2/Bcrypt credential upgrades, HS256 JWT bearer authentication, superuser administration, and password recovery.",
+  "stage": "Public open-source application template; source-cited static anatomy at commit f4bcfab (runtime telemetry not measured)",
+  "audiences": [
+    {
+      "id": "end_user",
+      "name": "Signed-in application user",
+      "description": "Logs in via browser form, stores a bearer token in localStorage, queries profile state, and resets forgotten passwords.",
+      "evidence": [
+        "login_ui",
+        "use_auth",
+        "users_me"
+      ],
+      "basis": "observed_in_source"
+    },
+    {
+      "id": "admin_operator",
+      "name": "Superuser administrator",
+      "description": "Manages accounts across the deployment behind a dedicated is_superuser privilege dependency.",
+      "evidence": [
+        "superuser_dep",
+        "users_admin"
+      ],
+      "basis": "observed_in_source"
+    },
+    {
+      "id": "template_adopter",
+      "name": "Product engineering team",
+      "description": "Forks the template to launch a SaaS product and must layer billing, revocation, and rate limits onto its auth core.",
+      "evidence": [
+        "api_mount",
+        "token_cfg"
+      ],
+      "basis": "derived_from_source"
+    }
+  ],
+  "value": [
+    {
+      "id": "end_to_end_session",
+      "name": "Typed browser-to-database auth session",
+      "description": "Connects React form validation and generated OpenAPI SDK bearer callbacks directly to FastAPI OAuth2 dependencies and SQLModel User records.",
+      "evidence": [
+        "bearer_client",
+        "login_route",
+        "current_user_dep"
+      ],
+      "basis": "observed_in_source"
+    },
+    {
+      "id": "credential_hardening",
+      "name": "Timing-defended Argon2/Bcrypt verification",
+      "description": "Runs a dummy hash verification when an email is absent and transparently upgrades legacy password hashes on login.",
+      "evidence": [
+        "auth_crud",
+        "pwd_hash"
+      ],
+      "basis": "observed_in_source"
+    },
+    {
+      "id": "role_separation",
+      "name": "Explicit authentication vs. superuser gating",
+      "description": "Separates identity decoding (CurrentUser) from administrative privilege enforcement (get_current_active_superuser).",
+      "evidence": [
+        "current_user_dep",
+        "superuser_dep"
+      ],
+      "basis": "observed_in_source"
+    }
+  ],
+  "money_flows": [],
+  "journeys": [
+    {
+      "id": "browser_login_to_profile",
+      "name": "Form login → JWT issuance → authenticated profile read",
+      "actor": "Signed-in application user",
+      "outcome": "Verified active User record returned to the React client over bearer auth",
+      "steps": [
+        {
+          "id": "submit_credentials",
+          "name": "Validate login form & POST OAuth2 form body",
+          "description": "login.tsx validates email format and >=8-char password, then submits application/x-www-form-urlencoded credentials to /api/v1/login/access-token.",
+          "evidence": [
+            "login_ui",
+            "login_route"
+          ],
+          "basis": "observed_in_source",
+          "state": "described",
+          "risk_ids": [
+            "missing_auth_rate_limit"
+          ]
+        },
+        {
+          "id": "verify_and_upgrade_hash",
+          "name": "Verify Argon2/Bcrypt hash & check active status",
+          "description": "crud.authenticate verifies against User.hashed_password (or a dummy hash if missing), persists any upgraded hash, and login.py rejects inactive users with HTTP 400.",
+          "evidence": [
+            "auth_crud",
+            "pwd_hash",
+            "login_route"
+          ],
+          "basis": "observed_in_source",
+          "state": "described",
+          "risk_ids": []
+        },
+        {
+          "id": "issue_and_store_jwt",
+          "name": "Sign 8-day HS256 JWT & store in localStorage",
+          "description": "create_access_token signs sub=str(user.id) and exp (+8 days default) with SECRET_KEY; useAuth stores access_token in browser localStorage.",
+          "evidence": [
+            "jwt_sign",
+            "token_cfg",
+            "use_auth"
+          ],
+          "basis": "observed_in_source",
+          "state": "described",
+          "risk_ids": [
+            "long_lived_unrevoked_jwt",
+            "stale_local_token_presence"
+          ]
+        },
+        {
+          "id": "hydrate_current_user",
+          "name": "Attach Bearer header & decode CurrentUser",
+          "description": "main.tsx supplies the stored token to the generated SDK, which calls GET /api/v1/users/me; get_current_user decodes HS256 JWT and reloads User from SQLModel.",
+          "evidence": [
+            "bearer_client",
+            "current_user_dep",
+            "users_me"
+          ],
+          "basis": "observed_in_source",
+          "state": "described",
+          "risk_ids": [
+            "stale_local_token_presence"
+          ]
+        }
+      ],
+      "evidence": [
+        "login_route",
+        "use_auth"
+      ],
+      "basis": "observed_in_source"
+    },
+    {
+      "id": "superuser_account_admin",
+      "name": "Protected layout → superuser directory & account control",
+      "actor": "Superuser administrator",
+      "outcome": "Administrative user listing and mutations restricted to active superusers",
+      "steps": [
+        {
+          "id": "gate_protected_layout",
+          "name": "Check localStorage token presence in _layout.tsx",
+          "description": "Protected routes check isLoggedIn() (localStorage access_token !== null) before rendering child views, redirecting unauthenticated browsers to /login.",
+          "evidence": [
+            "layout_guard",
+            "use_auth"
+          ],
+          "basis": "observed_in_source",
+          "state": "described",
+          "risk_ids": [
+            "stale_local_token_presence"
+          ]
+        },
+        {
+          "id": "resolve_current_user",
+          "name": "Authenticate bearer token & active flag",
+          "description": "FastAPI resolves CurrentUser via TokenDep and SessionDep, returning HTTP 403 on invalid JWT, 404 on deleted user, and 400 on inactive user.",
+          "evidence": [
+            "current_user_dep",
+            "user_model"
+          ],
+          "basis": "observed_in_source",
+          "state": "described",
+          "risk_ids": []
+        },
+        {
+          "id": "enforce_superuser_flag",
+          "name": "Enforce get_current_active_superuser on admin router",
+          "description": "Admin user endpoints declare get_current_active_superuser, rejecting non-superuser accounts with HTTP 403 even when validly signed in.",
+          "evidence": [
+            "superuser_dep",
+            "users_admin"
+          ],
+          "basis": "observed_in_source",
+          "state": "described",
+          "risk_ids": []
+        }
+      ],
+      "evidence": [
+        "superuser_dep",
+        "users_admin"
+      ],
+      "basis": "observed_in_source"
+    },
+    {
+      "id": "password_recovery",
+      "name": "Forgot password → 48-hour recovery token → password reset",
+      "actor": "Signed-in application user",
+      "outcome": "Forgotten password replaced in SQLModel using a time-bounded recovery token",
+      "steps": [
+        {
+          "id": "request_recovery",
+          "name": "Submit email on recover-password route",
+          "description": "User submits account email from recover-password.tsx to trigger recovery token generation with a 48-hour default expiry.",
+          "evidence": [
+            "recover_ui",
+            "reset_cfg"
+          ],
+          "basis": "observed_in_source",
+          "state": "described",
+          "risk_ids": [
+            "shared_hs256_secret_scope"
+          ]
+        },
+        {
+          "id": "submit_new_password",
+          "name": "Validate NewPassword schema & update hash",
+          "description": "reset-password.tsx submits token and an 8-128 character new_password validated by NewPassword before hashing via Argon2/Bcrypt.",
+          "evidence": [
+            "reset_ui",
+            "token_models",
+            "pwd_hash"
+          ],
+          "basis": "observed_in_source",
+          "state": "described",
+          "risk_ids": [
+            "shared_hs256_secret_scope"
+          ]
+        }
+      ],
+      "evidence": [
+        "recover_ui",
+        "reset_ui",
+        "token_models"
+      ],
+      "basis": "observed_in_source"
+    }
+  ],
+  "systems": [
+    {
+      "id": "react_spa",
+      "name": "React + TanStack Router SPA",
+      "description": "Browser routes (/login, /recover-password, /reset-password, _layout) and useAuth localStorage state hook.",
+      "evidence": [
+        "login_ui",
+        "layout_guard",
+        "use_auth"
+      ],
+      "basis": "observed_in_source"
+    },
+    {
+      "id": "openapi_sdk",
+      "name": "Generated OpenAPI TypeScript SDK",
+      "description": "Shared client configured in main.tsx with a dynamic localStorage bearer token callback.",
+      "evidence": [
+        "bearer_client"
+      ],
+      "basis": "observed_in_source"
+    },
+    {
+      "id": "fastapi_api",
+      "name": "FastAPI /api/v1 Router & Auth Dependencies",
+      "description": "Mounts login and users routers under /api/v1 with TokenDep, CurrentUser, and get_current_active_superuser.",
+      "evidence": [
+        "api_mount",
+        "login_route",
+        "current_user_dep",
+        "superuser_dep"
+      ],
+      "basis": "observed_in_source"
+    },
+    {
+      "id": "security_core",
+      "name": "JWT & Argon2/Bcrypt Security Module",
+      "description": "Signs HS256 tokens using settings.SECRET_KEY and hashes/upgrades passwords via pwdlib Argon2 + Bcrypt.",
+      "evidence": [
+        "jwt_sign",
+        "pwd_hash"
+      ],
+      "basis": "observed_in_source"
+    },
+    {
+      "id": "sqlmodel_store",
+      "name": "SQLModel User Persistence",
+      "description": "UUID-keyed User table storing email, hashed_password, is_active, and is_superuser.",
+      "evidence": [
+        "user_model",
+        "auth_crud"
+      ],
+      "basis": "observed_in_source"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "api_mount",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/main.py",
+      "start": 35,
+      "end": 36
+    },
+    {
+      "id": "token_cfg",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/core/config.py",
+      "start": 22,
+      "end": 25
+    },
+    {
+      "id": "reset_cfg",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/core/config.py",
+      "start": 57,
+      "end": 57
+    },
+    {
+      "id": "login_route",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/api/routes/login.py",
+      "start": 23,
+      "end": 42
+    },
+    {
+      "id": "auth_crud",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/crud.py",
+      "start": 45,
+      "end": 60
+    },
+    {
+      "id": "pwd_hash",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/core/security.py",
+      "start": 11,
+      "end": 16
+    },
+    {
+      "id": "jwt_sign",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/core/security.py",
+      "start": 19,
+      "end": 26
+    },
+    {
+      "id": "user_model",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/models.py",
+      "start": 50,
+      "end": 61
+    },
+    {
+      "id": "token_models",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/models.py",
+      "start": 113,
+      "end": 126
+    },
+    {
+      "id": "current_user_dep",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/api/deps.py",
+      "start": 30,
+      "end": 49
+    },
+    {
+      "id": "superuser_dep",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/api/deps.py",
+      "start": 52,
+      "end": 57
+    },
+    {
+      "id": "users_admin",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/api/routes/users.py",
+      "start": 29,
+      "end": 29
+    },
+    {
+      "id": "users_me",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "backend/app/api/routes/users.py",
+      "start": 124,
+      "end": 129
+    },
+    {
+      "id": "login_ui",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "frontend/src/routes/login.tsx",
+      "start": 25,
+      "end": 43
+    },
+    {
+      "id": "use_auth",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "frontend/src/hooks/useAuth.ts",
+      "start": 14,
+      "end": 54
+    },
+    {
+      "id": "layout_guard",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "frontend/src/routes/_layout.tsx",
+      "start": 12,
+      "end": 21
+    },
+    {
+      "id": "bearer_client",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "frontend/src/main.tsx",
+      "start": 11,
+      "end": 20
+    },
+    {
+      "id": "recover_ui",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "frontend/src/routes/recover-password.tsx",
+      "start": 1,
+      "end": 40
+    },
+    {
+      "id": "reset_ui",
+      "repo": "fastapi/full-stack-fastapi-template",
+      "commit": "f4bcfaba7c85be3c6332cc74a20819f586dcdbc6",
+      "path": "frontend/src/routes/reset-password.tsx",
+      "start": 1,
+      "end": 45
+    }
+  ],
+  "risks": [
+    {
+      "id": "stale_local_token_presence",
+      "name": "Presence-only browser route guard with expired or invalid JWT",
+      "description": "isLoggedIn() only checks localStorage.getItem('access_token') !== null without decoding exp; an expired token passes client routing until server /users/me rejects with 403.",
+      "evidence": [
+        "use_auth",
+        "layout_guard",
+        "current_user_dep"
+      ],
+      "basis": "proposed",
+      "severity": "high",
+      "signal": "HTTP 403 rate on GET /api/v1/users/me while localStorage access_token is present",
+      "category": "POTENTIAL_BREAKPOINT"
+    },
+    {
+      "id": "long_lived_unrevoked_jwt",
+      "name": "Stateless 8-day bearer token without server-side revocation table",
+      "description": "ACCESS_TOKEN_EXPIRE_MINUTES defaults to 8 days and get_current_user checks User.is_active, not per-session token revocation or password-change invalidation.",
+      "evidence": [
+        "token_cfg",
+        "jwt_sign",
+        "current_user_dep"
+      ],
+      "basis": "proposed",
+      "severity": "critical",
+      "signal": "Continued acceptance of pre-reset JWTs for active users before 8-day expiry",
+      "category": "POTENTIAL_BREAKPOINT"
+    },
+    {
+      "id": "shared_hs256_secret_scope",
+      "name": "Shared SECRET_KEY across access and password-recovery tokens",
+      "description": "Access JWTs and password-recovery tokens rely on the same deployment SECRET_KEY; claim separation must never confuse sub semantics.",
+      "evidence": [
+        "jwt_sign",
+        "reset_cfg"
+      ],
+      "basis": "proposed",
+      "severity": "high",
+      "signal": "Cross-purpose token acceptance tests on CurrentUser and reset-password endpoints",
+      "category": "POTENTIAL_BREAKPOINT"
+    },
+    {
+      "id": "missing_auth_rate_limit",
+      "name": "No application-layer brute-force rate limiter in login route",
+      "description": "POST /login/access-token defends timing leaks via dummy hashing, but rate limiting depends on an external reverse proxy or gateway not declared in routes.",
+      "evidence": [
+        "login_route",
+        "auth_crud"
+      ],
+      "basis": "proposed",
+      "severity": "medium",
+      "signal": "Failed login request rate per IP and per target email",
+      "category": "POTENTIAL_BREAKPOINT"
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "monetization_and_billing",
+      "name": "How are subscriptions, seats, or usage billed by downstream adopters?",
+      "description": "As an open-source starter template, no Stripe/payment processor or entitlement model is present in source.",
+      "evidence": [
+        "api_mount"
+      ],
+      "basis": "unknown"
+    },
+    {
+      "id": "session_revocation_requirement",
+      "name": "Must password reset or logout immediately invalidate existing bearer tokens?",
+      "description": "Source clears browser localStorage on logout but records no server-side denylist or token version counter on User.",
+      "evidence": [
+        "user_model",
+        "use_auth"
+      ],
+      "basis": "unknown"
+    },
+    {
+      "id": "edge_proxy_controls",
+      "name": "Which rate limits and TLS/CORS policies are enforced at the ingress proxy?",
+      "description": "Application code configures defaults in config.py, while production ingress enforcement lives outside the Python handlers.",
+      "evidence": [
+        "token_cfg"
+      ],
+      "basis": "unknown"
+    }
+  ],
+  "improvements": [
+    {
+      "id": "evict_token_on_auth_failure",
+      "name": "Clear stale localStorage access_token and redirect on 401/403 responses",
+      "description": "Ensure rejected /users/me or API calls purge localStorage access_token so presence-based route guards recover cleanly.",
+      "evidence": [
+        "use_auth",
+        "layout_guard"
+      ],
+      "basis": "proposed",
+      "addresses": [
+        "stale_local_token_presence"
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "bind_tokens_to_credential_version",
+      "name": "Include password/session version or explicit audience claim in JWTs",
+      "description": "Invalidate outstanding 8-day access tokens after password reset and enforce distinct aud/purpose claims between access and recovery tokens.",
+      "evidence": [
+        "jwt_sign",
+        "user_model"
+      ],
+      "basis": "proposed",
+      "addresses": [
+        "long_lived_unrevoked_jwt",
+        "shared_hs256_secret_scope"
+      ],
+      "priority": "P0"
+    },
+    {
+      "id": "declare_login_rate_limits",
+      "name": "Add explicit per-IP and per-account rate limiting on login & recovery",
+      "description": "Bound Argon2 hashing CPU load and credential-stuffing throughput on /login/access-token and password recovery endpoints.",
+      "evidence": [
+        "login_route",
+        "recover_ui"
+      ],
+      "basis": "proposed",
+      "addresses": [
+        "missing_auth_rate_limit"
+      ],
+      "priority": "P1"
+    }
+  ]
+}

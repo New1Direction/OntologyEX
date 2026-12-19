@@ -2,14 +2,17 @@
 -- and checked row-by-row against Python (`tests/conformance.py`), Rust, and Lean 4.
 from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌
 from native.Bool use eqb
-from ontologyex_rattle.Impl use fuse, ladder, path_standing, rollup, watermark_standing
+from ontologyex_rattle.Impl use
+    fuse, guard_decide, ladder, path_standing, rollup, settle_intent, watermark_standing
 from ontologyex_rattle.Spec use
-    ActionHealth, Grade, Reason, Reported, Sample, Shown, Standing, Status, Sys, ah_at_risk,
-    ah_degraded, ah_possibly_impacted, ah_reported_ok, ah_stale, ah_unknown, ah_unlinked, g0, g1,
-    g2, g3, g4, rep_error, rep_ok, rep_warning, rs_check_failed, rs_inferred, rs_no_g4_producer,
-    rs_not_exercised, rs_not_reviewed, rs_one_kind, rs_rejected, sd_confirmed, sd_inferred,
-    sd_source, sd_unknown, sh_error, sh_ok, sh_stale, sh_unknown, sh_warning, st_error, st_ok,
-    st_stale, st_unknown, st_warning
+    ActionHealth, Grade, GuardDecision, IntentEnd, IntentOutcome, Reason, Reported, Sample, Shown,
+    Standing, Status, Sys, ah_at_risk, ah_degraded, ah_possibly_impacted, ah_reported_ok, ah_stale,
+    ah_unknown, ah_unlinked, g0, g1, g2, g3, g4, gd_ask, gd_deny, gd_none, ie_done,
+    ie_failed_certain, ie_failed_uncertain, ie_no_end, ie_not_run, ie_reconciled, io_done,
+    io_failed, io_not_run, io_reconciled, io_unknown, rep_error, rep_ok, rep_warning,
+    rs_check_failed, rs_inferred, rs_no_g4_producer, rs_not_exercised, rs_not_reviewed, rs_one_kind,
+    rs_rejected, sd_confirmed, sd_inferred, sd_source, sd_unknown, sh_error, sh_ok, sh_stale,
+    sh_unknown, sh_warning, st_error, st_ok, st_stale, st_unknown, st_warning
 from std.Bool use Bool, cond, false, true
 from std.List use List, [], map, ◌++◌, ◌∷◌
 from std.Option use Option, none, some
@@ -147,3 +150,48 @@ unfoldable pub watermark_codes : List ℕ
 unfolding watermark_standing
 watermark_codes =
     map eval_watermark_pair [ [ 0, 0 ], [ 0, 1 ], [ 1, 0 ], [ 1, 1 ], [ 2, 0 ], [ 2, 1 ] ]
+
+-- 6. Guardrail decision lattice encoding (`0 = none, 1 = ask, 2 = deny`, all 64 6-bit inputs)
+abbrev guard_code : GuardDecision → ℕ
+guard_code gd_none = 0
+guard_code gd_ask = 1
+guard_code gd_deny = 2
+
+abbrev eval_guard_flags : List ℕ → ℕ
+eval_guard_flags (g ∷ (f ∷ (a ∷ (b ∷ (d ∷ (u ∷ _)))))) =
+    guard_code
+      (guard_decide (bit_bool g) (bit_bool f) (bit_bool a) (bit_bool b) (bit_bool d) (bit_bool u))
+eval_guard_flags _ = 99
+
+unfoldable pub guardrail_codes : List ℕ
+unfolding guard_decide
+guardrail_codes = map eval_guard_flags (seqs 2 6)
+
+-- 7. Intent outcome reconciliation encoding (`0..4`, all 12 `(IntentEnd, later_done)` pairs)
+abbrev end_of_code : ℕ → IntentEnd
+end_of_code k =
+    cond (eqb k 0) ie_no_end
+      (cond (eqb k 1) ie_done
+        (cond (eqb k 2) ie_failed_certain
+          (cond (eqb k 3) ie_failed_uncertain
+            (cond (eqb k 4) ie_not_run ie_reconciled))))
+
+abbrev outcome_code : IntentOutcome → ℕ
+outcome_code io_unknown = 0
+outcome_code io_done = 1
+outcome_code io_failed = 2
+outcome_code io_not_run = 3
+outcome_code io_reconciled = 4
+
+abbrev eval_intent_pair : List ℕ → ℕ
+eval_intent_pair (e ∷ (l ∷ _)) = outcome_code (settle_intent (end_of_code e) (bit_bool l))
+eval_intent_pair _ = 99
+
+unfoldable pub intent_codes : List ℕ
+unfolding settle_intent
+intent_codes =
+    map eval_intent_pair
+      [
+        [ 0, 0 ], [ 0, 1 ], [ 1, 0 ], [ 1, 1 ], [ 2, 0 ], [ 2, 1 ],
+        [ 3, 0 ], [ 3, 1 ], [ 4, 0 ], [ 4, 1 ], [ 5, 0 ], [ 5, 1 ],
+      ]
