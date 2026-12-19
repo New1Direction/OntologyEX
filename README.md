@@ -6,9 +6,11 @@
 
 [![Validator](https://github.com/New1Direction/OntologyEX/actions/workflows/validator.yml/badge.svg)](https://github.com/New1Direction/OntologyEX/actions/workflows/validator.yml)
 [![Rust + Lean](https://github.com/New1Direction/OntologyEX/actions/workflows/rust-proof-foundation.yml/badge.svg)](https://github.com/New1Direction/OntologyEX/actions/workflows/rust-proof-foundation.yml)
-[![Proofs](https://img.shields.io/badge/proofs-Lean%204%20%C2%B7%20Bend-8b5cf6)](docs/business-verification.md)
+[![Proofs](https://img.shields.io/badge/proofs-Lean%204%20%C2%B7%20Bend%20%C2%B7%20Rattle%2FAnTT-8b5cf6)](docs/business-verification.md)
 [![Engine](https://img.shields.io/badge/engine-Rust%20%E2%89%A1%20Python-4cc3d9)](docs/rust-engine.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-13846f)](LICENSE)
+
+**English** · [简体中文](docs/translations/README.zh-CN.md) · [日本語](docs/translations/README.ja-JP.md) · [한국어](docs/translations/README.ko-KR.md)
 
 **[Open the live subscription example](https://new1direction.github.io/OntologyEX/docs/examples/nextjs-subscription-payments.html)** ·
 **[Try it on your repository](#-give-it-to-your-agent)** ·
@@ -17,7 +19,7 @@
 [The control room](#-the-control-room) ·
 [Agent tools](#-agents-get-the-same-model) ·
 [How it stays honest](#-how-it-stays-honest) ·
-[Verified four ways](#-verified-four-ways) ·
+[Verified five ways](#-verified-five-ways) ·
 [The engine](#-the-engine) · [Ontology](ontology/README.md)
 
 </div>
@@ -53,18 +55,15 @@ Explore another public example in [Saleor](https://new1direction.github.io/Ontol
 to see how a merchant routes payments through apps, or [follow a FastAPI login](examples/auth-workflow/guide.md)
 from the browser to the server.
 
+<img src="docs/media/before-after.svg" alt="Raw agent grep and code-only AST graphs vs OntologyEX source-cited business rules, watermarks, and guardrails" width="100%">
+
 ## ◢ The control room
 
-Use Python 3.11 or newer. Replace `/path/to/your/repo` with the checkout you want to explore.
-You can also [run the bundled example](#run-the-example) after installing PyYAML.
+Use Python 3.11 or newer. Install the `ontologyex` CLI in one line with `uv` (or `pipx`), then point it at any checkout:
 
 ```bash
-git clone https://github.com/New1Direction/OntologyEX.git
-cd OntologyEX
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install 'PyYAML==6.0.3'
-python ontology-extraction/scripts/operate.py up --repo /path/to/your/repo
+uv tool install git+https://github.com/New1Direction/OntologyEX.git
+ontologyex up --repo /path/to/your/repo
 ```
 
 Open the printed **Business** link first. Inspect services, routes, data structures and outside
@@ -76,11 +75,31 @@ By default, the weekly digest records history in `REPO/.ontologyex/history.jsonl
 Add `--no-history` to disable it or `--port 8766` if the default port is busy.
 
 <details>
-<summary>Windows setup</summary>
+<summary>Run from a git checkout, on Windows, or in GitHub Actions</summary>
+
+From a source checkout (needed for [running the bundled demo](#run-the-example) and test suite):
+
+```bash
+git clone https://github.com/New1Direction/OntologyEX.git
+cd OntologyEX
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install 'PyYAML==6.0.3'
+python ontology-extraction/scripts/operate.py up --repo /path/to/your/repo
+```
 
 On Windows, create the environment with `py -3 -m venv .venv`, then activate it
 with `.venv\Scripts\activate` in Command Prompt or `.venv\Scripts\Activate.ps1`
 in PowerShell. Run the remaining `python` commands in that terminal.
+
+In GitHub Actions, post a source-backed blast-radius summary on every pull request:
+
+```yaml
+- uses: New1Direction/OntologyEX@main
+  with:
+    base-ref: origin/main
+    head-ref: HEAD
+```
 
 </details>
 
@@ -237,13 +256,14 @@ flowchart LR
 - **Sensitive files are filtered.** The agent tools withhold common secret paths.
   Review exports before sharing them, especially when they contain source quotes.
 
-## ◢ Verified four ways
+## ◢ Verified five ways
 
 | Layer | What it checks |
 |---|---|
 | **Golden fixtures** | 19 pinned outputs on a demo, a shop and a clinic with fixed git histories. Any change to an answer fails CI with the JSON paths that moved, and an intended change must be recorded with its reason. |
 | **Rust ≡ Python** | CI compares entity context, discovery, live feeds and 3,000 seeded decision batches. A mismatch fails the check. |
 | **Lean 4 + Bend** | 122 theorems over the health rollup, grade ladder, link decisions, the decision queue, change impact, impact standing, decision batches and their undo, watermarks and stale views. Trusted statements live apart from the proofs and are pinned by hash. Lean prints its tables and CI compares them row by row with Python (1,111 rollup rows, 341 path rows, 300 impact graphs, 300 decision batches…). |
+| **Rattle + AnTT** | Dual-kernel verification (`judge` + Aeneas/Lean-verified `proved` kernel via `antt-core --kernel both`, zero axioms across 3,976 kernel items), 5-gate `rattle-gate` specification & mutation adversary, `#![total]` Rattle contracts, and 1,781 normal-form conformance rows checked against Python ([`proofs/rattle/`](proofs/rattle/README.md)). |
 | **Regression suite** | Python 3.11 and 3.13, headless-browser smoke tests, every page script parsed, the installed kit exercised from an unrelated directory. No API keys, no model calls. |
 
 See [business verification](docs/business-verification.md) · [golden fixture changes](tests/golden/CHANGES.md).
@@ -278,9 +298,11 @@ Open `docs/examples/refund-ontology.html` in a browser from your checkout. Follo
 the next. The [ontology guide](ontology/README.md) shows how to build the example,
 compare versions and export the graph.
 
-To model your own workflow in Claude Code, install the kit in your project.
+To model your own workflow in Claude Code, Cursor, Codex, Gemini CLI, or Windsurf, install the kit into your project:
 
 ```bash
+ontologyex install --project /path/to/your-project --hosts all
+# or Claude Code only from a checkout:
 python ontology-extraction/scripts/install.py --project /path/to/your-project
 ```
 

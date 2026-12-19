@@ -24,7 +24,10 @@ on:
       - 'ontology-extraction/scripts/decisions.py'
       - 'ontology-extraction/scripts/feeds.py'
       - 'proofs/bend/**'
+      - 'proofs/rattle/**'
       - 'tests/conformance.py'
+      - 'tests/rattle_conformance.py'
+      - 'tests/test_rattle_conformance.py'
       - 'tests/feeds_conformance.py'
       - 'tests/rust_business_parity.py'
       - 'tests/rust_discover_parity.py'
@@ -69,6 +72,7 @@ on:
       - 'engine/**'
       - 'proofs/lean/**'
       - 'proofs/bend/**'
+      - 'proofs/rattle/**'
       - '.github/workflows/rust-proof-foundation.yml'
 
 permissions:
@@ -176,3 +180,46 @@ jobs:
           set -o pipefail
           bun .bend/bend2/main.ts proofs/bend/business.bend | tee "$RUNNER_TEMP/bend.txt"
           grep -qx 'ALL PROOFS CHECK' "$RUNNER_TEMP/bend.txt"
+  rattle-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out Rattle + AnTT + rattle-gate at a pinned commit
+        uses: actions/checkout@v4
+        with:
+          repository: New1Direction/rattle
+          ref: 0918fb5d7097d65a53b71d423276baf0a9f82dc7
+          path: .rattle
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cache compiled AnTT and rattle-gate binaries
+        id: rattle-cache
+        uses: actions/cache@v4
+        with:
+          path: .rattle-bin
+          key: rattle-bin-ubuntu-0918fb5d7097d65a53b71d423276baf0a9f82dc7
+      - name: Build AnTT dual kernels and rattle-gate when uncached
+        if: steps.rattle-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .rattle-bin
+          cargo build --release --manifest-path .rattle/antt/Cargo.toml -p antt -p antt-core
+          cargo build --release --manifest-path .rattle/tools/rattle-gate/Cargo.toml
+          cp .rattle/antt/target/release/antt .rattle/antt/target/release/antt-core .rattle-bin/
+          cp .rattle/tools/rattle-gate/target/release/rattle-gate .rattle-bin/
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: '3.11'
+      - name: Install scanner dependency
+        run: python -m pip install 'PyYAML==6.0.3'
+      - name: Run rattle-gate dual-kernel verification and adversary gates
+        env:
+          ANTT_ROOT: ${{ github.workspace }}/.rattle/antt
+        run: PATH="$PWD/.rattle-bin:$PATH" rattle-gate check proofs/rattle
+      - name: Compare AnTT normal-form tables row by row against Python conformance
+        env:
+          ANTT_ROOT: ${{ github.workspace }}/.rattle/antt
+          ONTOLOGYEX_REQUIRE_RATTLE: '1'
+        run: PATH="$PWD/.rattle-bin:$PATH" python tests/rattle_conformance.py check

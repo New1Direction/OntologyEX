@@ -581,6 +581,19 @@ def attach(topology: dict, repo: Path, apps: list[dict] | None = None, surface: 
     for kind, count in skipped.items():
         if count:
             gaps.append({"source": "code", "reason": f"{count} more {kind} candidates not drawn (map budget)"})
+    import local_imports
+    total_bytes, chosen_files = 0, []
+    for rel in walk(repo):
+        p = repo / rel
+        if p.is_symlink():
+            continue
+        sz = p.stat().st_size
+        lim = MAX_SCHEMA_FILE if Path(rel).suffix.lower() in (".graphql", ".gql", ".prisma", ".sql") else MAX_FILE
+        if sz > lim or total_bytes + sz > MAX_TOTAL:
+            continue
+        total_bytes += sz
+        chosen_files.append(rel)
+    local_imports.attach_local_imports(repo, chosen_files, nodes, edges, evidence, ids, evidence_ids, digests, owner)
     coverage = {**topology["coverage"], "api_route_paths_found": len(surface["routes"]) + len(surface["operations"]),
                 "db_schema_candidates_found": len(surface["tables"]), "code_files_read": surface["files_read"]}
     return {**topology, "nodes": nodes, "edges": edges, "source_evidence": evidence, "gaps": gaps,

@@ -161,6 +161,34 @@ class NativeViewTests(unittest.TestCase):
             self.native._slots.release()
             self.native._slots.release()
 
+    def test_persistent_serve_worker_and_prepared_graph_cache(self):
+        real_bin = bridge.engine_binary("ontologyex-view")
+        if not real_bin.exists():
+            self.skipTest("Rust ontologyex-view binary not built")
+        import control_room
+        import discover_repo
+        view = bridge.NativeView(real_bin)
+        self.addCleanup(view.close)
+        state_a = control_room.build_state(discover_repo.discover(ROOT / "examples" / "operating-picture"), [], {})
+        prepared = view.prepare(state_a)
+        first = view.execute(prepared, "summary")
+        second = view.execute(prepared, "summary")
+        self.assertEqual(first, second)
+        self.assertEqual(first["kind"], "LOCAL_CONTROL_ROOM_SUMMARY")
+        self.assertIs(first["execution_authorized"], False)
+        # Mutating a raw dict between calls must never return a stale cached state.
+        mutated = dict(state_a, nodes=[])
+        res_b = view.execute(mutated, "summary")
+        self.assertNotEqual(first, res_b)
+        # Batch contexts over a prepared bundle must match individual context queries.
+        bundle = {"state": state_a, "business": {}, "history": {}}
+        node_ids = [n["id"] for n in state_a["nodes"][:3]]
+        if node_ids:
+            batch = view.contexts(view.prepare(bundle), node_ids)
+            single = [view.execute(bundle, "context", nid) for nid in node_ids]
+            self.assertEqual(batch, single)
+
+
 
 
 class NativeDiscoveryTests(unittest.TestCase):

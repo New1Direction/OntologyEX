@@ -1,0 +1,23 @@
+{
+  "name": "ontology-extraction",
+  "version": "0.3.0",
+  "description": "Map how a business works from its codebase — money flows, blast radius, compliance, and MCP guardrails with line-level source citations.",
+  "author": {
+    "name": "New1Direction",
+    "url": "https://github.com/New1Direction"
+  },
+  "homepage": "https://new1direction.github.io/OntologyEX/",
+  "repository": "https://github.com/New1Direction/OntologyEX",
+  "license": "MIT",
+  "keywords": [
+    "codebase-graph",
+    "business-logic",
+    "change-impact",
+    "mcp",
+    "compliance",
+    "ontology"
+  ],
+  "skills": [
+    "./ontology-extraction"
+  ]
+}

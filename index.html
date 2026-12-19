@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>OntologyEX · Business rules, traced to source</title>
-<meta name="description" content="Trace a business rule to its source lines, compare policy versions and find open questions. Try the offline refund example.">
+<title>OntologyEX · Map how a business works from its codebase</title>
+<meta name="description" content="Map customer journeys, money flows, policy rules, compliance evidence, and blast radius from your codebase with line-level source citations. Local control room, MCP server, Rust engine, and Lean 4 + Rattle/AnTT proofs.">
 <meta name="theme-color" content="#0b0e11">
 <meta property="og:type" content="website">
-<meta property="og:title" content="OntologyEX · Trace a rule back to code">
-<meta property="og:description" content="Try a refund against two policies, inspect the rule that changed and find the exact source line.">
+<meta property="og:title" content="OntologyEX · Business &amp; blast-radius control room for codebases">
+<meta property="og:description" content="Map money flows, trace policy rules to exact lines of code, simulate outages, and serve verified context to AI agents over MCP.">
 <meta property="og:url" content="https://new1direction.github.io/OntologyEX/">
-<meta property="og:image" content="https://new1direction.github.io/OntologyEX/docs/media/refund-review.png">
-<meta property="og:image:alt" content="A refund of 2,000 passes the original checks and fails the new 1,000 limit.">
+<meta property="og:image" content="https://new1direction.github.io/OntologyEX/docs/media/social-preview.png">
+<meta property="og:image:alt" content="OntologyEX maps business workflows, compliance controls, and service blast radius to source code lines.">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{
   color-scheme:dark; --bg:#0b0e11; --ink:#f3f5f2; --muted:#aab2bc; --line:#283037;
-  --mint:#84f0ce; --coral:#ff9988; --gold:#fad68a; --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  --mint:#84f0ce; --coral:#ff9988; --gold:#fad68a; --violet:#c4b5fd;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
 }
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
@@ -30,7 +31,7 @@ p{color:var(--muted);text-wrap:pretty}
 code,pre,.mono{font:14px/1.6 var(--mono)}
 pre{white-space:pre-wrap}
 .wrap{width:min(1152px,90%);margin:auto}
-header,nav,.brand,footer,.actions,.meta,.links a,.versions,.source{display:flex;align-items:center}
+header,nav,.brand,footer,.actions,.meta,.links a,.versions,.source,.pills{display:flex;align-items:center}
 header,footer,.links a,.meta,.source{justify-content:space-between}
 header{height:86px;border-bottom:1px solid var(--line)}
 .brand{gap:11px;font-weight:650;letter-spacing:-.045em;font-size:23px;text-decoration:none}
@@ -41,15 +42,20 @@ nav a{color:#ccd0d6}
 .skip{position:absolute;top:-120px;padding:10px;background:var(--bg)}
 .skip:focus{top:0;z-index:1}
 #review,.split{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%}
-#review{padding:clamp(72px,8vw,114px) 0;position:relative}
-h1{font-size:clamp(50px,5.65vw,82px);letter-spacing:-.065em;line-height:1.01;margin:21px 0 26px}
+#review{padding:clamp(60px,7vw,104px) 0;position:relative}
+h1{font-size:clamp(44px,5.1vw,74px);letter-spacing:-.06em;line-height:1.02;margin:18px 0 22px}
 h1 em{font-style:normal;color:var(--mint)}
 .kicker{display:flex;align-items:center;gap:10px;color:var(--mint);font:11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.13em}
 .kicker::before{content:"";display:inline-block;width:21px;height:1px;background:currentColor}
-.lead{max-width:450px;font-size:clamp(17px,1.45vw,20px);line-height:1.5;letter-spacing:-.012em}
-.actions{margin-top:35px;flex-wrap:wrap;gap:16px 24px}
-.primary{display:inline-flex;align-items:center;gap:24px;background:var(--mint);border-radius:8px;color:#0e211b;font-weight:650;padding:13px 19px}
+.lead{max-width:500px;font-size:clamp(16px,1.35vw,19px);line-height:1.52;letter-spacing:-.01em}
+.pills{flex-wrap:wrap;gap:8px;margin-top:20px}
+.pill{font:12px/1.4 var(--mono);padding:5px 10px;border-radius:999px;background:#121820;border:1px solid #2b3540;color:#cbd5e1}
+.pill b{color:var(--violet);font-weight:600}
+.actions{margin-top:28px;flex-wrap:wrap;gap:14px 22px}
+.primary{display:inline-flex;align-items:center;gap:14px;background:var(--mint);border-radius:8px;color:#0e211b;font-weight:650;padding:13px 19px}
 .primary:hover{background:#abfce2;color:var(--bg)}
+.secondary{display:inline-flex;align-items:center;padding:12px 17px;border-radius:8px;border:1px solid #35414d;background:#12171d;color:var(--ink)}
+.secondary:hover{border-color:var(--mint);color:var(--mint)}
 #sample{min-width:0;border:1px solid #36404a;border-radius:16px;background:#11161c;box-shadow:0 18px 60px #01030655;position:relative}
 #sample::before{content:"";position:absolute;inset:max(-4vw,-60px);z-index:-1;background:radial-gradient(#465052 1px,transparent 1.1px) center/16px 16px;mask-image:radial-gradient(closest-side,#000 70%,transparent),linear-gradient(transparent,#000 25%,#000 75%,transparent);mask-composite:intersect}
 .meta{gap:12px;padding:19px 24px;border-bottom:1px solid var(--line);color:var(--muted);font:12px var(--mono)}
@@ -69,61 +75,53 @@ legend{padding:23px 24px 12px;font-weight:550;letter-spacing:-.02em;font-size:17
 }
 @supports selector(:has(*)){
   .case{display:none}
+  #sample:has(#limit:checked) .limit,
+  #sample:has(#balance:checked) .balance,
+  #sample:has(#exception:checked) .exception{display:block}
 }
-fieldset:has(#limit:checked) .limit,fieldset:has(#balance:checked) .balance,fieldset:has(#exception:checked) .exception{display:block}
-.versions{display:grid;grid-template-columns:1fr 32px 1fr;margin:27px 24px 24px;gap:14px}
-.version{display:flex;flex-direction:column;gap:4px;min-width:0}
-.version span,.meta span{font:11px/1.45 var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
-.version strong{font:500 clamp(24px,2.35vw,36px)/1.25 var(--mono);letter-spacing:-.055em;color:var(--mint)}
+.versions{margin:18px 24px 0;padding:20px;border-radius:11px;background:#0b1015;border:1px solid var(--line);display:grid;grid-template-columns:1fr 28px 1fr;gap:16px}
+.version span{display:block;font:12px var(--mono);color:var(--muted)}
+.version strong{display:block;margin-top:4px;font-size:30px;letter-spacing:-.04em;color:var(--mint)}
 .version .fail{color:var(--coral)}
 .version .unknown{color:var(--gold)}
-.arrow{height:1px;background:#637180;position:relative;align-self:center;margin-top:19px}
-.arrow::after{content:"";position:absolute;right:0;top:-3px;width:6px;height:6px;transform:rotate(45deg);border:solid #637180;border-width:1px 1px 0 0}
-.reason{border-top:1px solid var(--line);padding:20px 24px 21px}
-.reason code{font-size:15px;letter-spacing:-.015em}
-.reason p{font-size:15px;line-height:1.55;margin-top:5px}
-.source{padding:15px 24px;border-top:1px solid var(--line);color:var(--mint);font:12px/1.5 var(--mono);gap:10px}
-.source:hover{background:#162523;border-radius:0 0 16px 16px}
-.split{border-top:1px solid var(--line);padding:66px 0;align-items:start}
-.split>div{min-width:0}
-h2{font-size:clamp(33px,3.2vw,48px);margin:16px 0 20px}
-h3{font-size:22px;line-height:1.3;letter-spacing:-.02em;margin-bottom:12px}
-.split p{max-width:445px}
-.links{display:grid}
-.links a{padding:15px 0;border-bottom:1px solid var(--line);gap:15px;line-height:1.4}
-.links a:first-child{padding-top:0}
-.links a:last-child{border:0;padding-bottom:0}
-.links small{display:block;color:var(--muted);font-size:14px;margin-top:6px}
-.links a::after,.out::after{
-  content:"";display:inline-block;flex:none;width:10px;height:10px;
-  background:linear-gradient(currentColor,currentColor) top right/8px 1.5px,
-    linear-gradient(currentColor,currentColor) top right/1.5px 8px,
-    linear-gradient(135deg,transparent 44%,currentColor 45% 55%,transparent 56%);
-  background-repeat:no-repeat
+.arrow{height:1px;background:var(--line);position:relative}
+.arrow::after{content:"";position:absolute;right:1px;top:-4px;width:7px;height:7px;border-top:1px solid #6e7883;border-right:1px solid #6e7883;transform:rotate(45deg)}
+.reason{padding:19px 24px 16px}
+.reason code{color:var(--ink);background:#1b232c;padding:3px 8px;border-radius:5px;font-size:13px}
+.reason p{margin-top:9px;font-size:15px}
+.source{padding:15px 24px;border-top:1px solid var(--line);font:13px var(--mono);color:var(--mint)}
+.source::after,.links a::after,.out::after{content:"↗";font-family:sans-serif}
+.primary.out::after{font-size:16px}
+.split{padding:68px 0;border-top:1px solid var(--line);align-items:start}
+h2{font-size:clamp(32px,3.4vw,46px);margin:14px 0 18px}
+.split>div:first-child p{max-width:420px}
+.split>div:first-child p+p{margin-top:14px}
+.muted{font-size:14px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{padding:18px;border:1px solid var(--line);border-radius:12px;background:#10151b}
+.tile b{display:block;font-size:15px;color:var(--ink);margin-bottom:5px}
+.tile span{display:block;font-size:13.5px;color:var(--muted);line-height:1.5}
+.links{display:grid;border-top:1px solid var(--line)}
+.links a{padding:21px 4px;border-bottom:1px solid var(--line);gap:18px;transition:padding .16s}
+.links a:hover{padding-left:10px}
+.links span{font-size:18px;font-weight:530;letter-spacing:-.02em}
+.links small{display:block;color:var(--muted);font-size:14px;font-weight:400;letter-spacing:0;margin-top:2px}
+.setup h3{font-size:16px;letter-spacing:-.015em;margin-bottom:10px}
+.setup pre{padding:16px 19px;border-radius:10px;background:#11161c;border:1px solid var(--line);color:#dce4ec;overflow-x:auto}
+.setup p{font-size:14px;margin:11px 0 26px}
+.setup p:last-child{margin-bottom:0}
+.setup a{color:var(--ink)}
+footer{padding:36px 0 54px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;gap:20px}
+footer a{text-decoration:none}
+footer span+span a{margin-left:22px}
+@media(max-width:860px){
+  #review,.split,.grid4{grid-template-columns:1fr}
+  #review{padding:46px 0 60px;gap:42px}
+  .split{padding:50px 0;gap:32px}
 }
-.links a::after{color:var(--mint)}
-nav .out::after,.setup .out::after{margin-left:6px}
-pre{background:#13191f;padding:20px;border-radius:10px;border:1px solid var(--line);margin:15px 0;color:#dae7e4;font-size:13px}
-.setup p{font-size:15px}
-.setup a,.muted a,footer a{color:var(--ink)}
-.setup a:hover,.muted a:hover,footer a:hover{color:var(--mint)}
-.setup h3:not(:first-child){margin-top:36px}
-.muted{margin-top:20px;font-size:14px}
-footer{border-top:1px solid var(--line);padding:26px 0 36px;gap:16px;font-size:13px;color:var(--muted)}
-footer span+span a{margin-left:14px}
-@media(max-width:900px){
-  .wrap{width:min(610px,90%)}
-  #review,.split{grid-template-columns:1fr;gap:36px;padding:50px 0}
-  h1{font-size:clamp(44px,9vw,68px)}
-  #sample::before{display:none}
-  .lead,.split p{max-width:none}
-  .version strong{font-size:30px}
-}
-@media(max-width:570px){
-  header{height:66px}
-  .brand{font-size:19px;gap:6px}
-  .brand svg{width:23px}
-  nav{gap:14px;font-size:13px}
+@media(max-width:480px){
+  header{height:68px}
+  nav{gap:16px;font-size:13px}
   nav a:first-child{display:none}
   .meta,legend,.reason,.source{padding-left:16px;padding-right:16px}
   .switch,.versions{margin-left:16px;margin-right:16px}
@@ -131,9 +129,9 @@ footer span+span a{margin-left:14px}
   .version strong{font-size:24px}
   .switch label{font-size:12px}
   .lead{font-size:16px}
-  .actions{gap:14px;font-size:13px;margin-top:20px}
+  .actions{gap:12px;font-size:13px;margin-top:20px}
   h1{margin:15px 0 20px}
-  .primary{gap:10px;padding:12px}
+  .primary,.secondary{padding:12px 14px}
   .split,#review{padding:38px 0;gap:28px}
   footer{flex-wrap:wrap}
   footer span+span a{margin:0 12px 0 0}
@@ -147,18 +145,27 @@ footer span+span a{margin-left:14px}
     <svg width="29" height="29" viewBox="0 0 28 28" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M14 2 26 9 14 16 2 9Z M2 14 14 21 26 14 M2 19 14 26 26 19"/></svg>
     OntologyEX
   </a>
-  <nav aria-label="Main"><a href="#examples">Examples</a><a href="https://github.com/New1Direction/OntologyEX/tree/main/docs">Docs</a><a class="out" href="https://github.com/New1Direction/OntologyEX">GitHub</a></nav>
+  <nav aria-label="Main"><a href="#examples">Live examples</a><a href="#control-room">Control room</a><a href="#quickstart">Quick start</a><a href="https://github.com/New1Direction/OntologyEX/tree/main/docs">Docs</a><a class="out" href="https://github.com/New1Direction/OntologyEX">GitHub</a></nav>
 </header>
 <main id="main" class="wrap">
   <section id="review" aria-labelledby="title">
     <div>
-      <div id="problem" class="kicker">Business ontology</div>
-      <h1 id="title">Trace a rule<br>back to <em>code.</em></h1>
-      <p class="lead">See which workflows a policy change affects. Follow each rule to its source lines and flag the questions the evidence leaves open.</p>
-      <div class="actions"><a class="primary out" href="docs/examples/refund-ontology.html">Explore the graph</a><a href="#quickstart">Run locally ↓</a></div>
+      <div id="problem" class="kicker">Source-cited business &amp; codebase graph</div>
+      <h1 id="title">Map the business<br>behind your <em>code.</em></h1>
+      <p class="lead">Trace customer journeys, money flows, compliance controls, and change blast radius to exact source lines—and hold AI coding agents to the same rules over MCP.</p>
+      <div class="pills" aria-label="Highlights">
+        <span class="pill"><b>19</b> MCP tools + guardrails</span>
+        <span class="pill"><b>Rust ≡ Python</b> engine</span>
+        <span class="pill"><b>Lean 4 · Bend · Rattle/AnTT</b> proofs</span>
+      </div>
+      <div class="actions">
+        <a class="primary out" href="docs/examples/nextjs-subscription-payments.html">Open Next.js + Stripe X-Ray</a>
+        <a class="secondary" href="docs/examples/refund-ontology.html">Policy diff explorer</a>
+        <a href="#quickstart">Install ↓</a>
+      </div>
     </div>
     <article id="sample" aria-label="Fictional refund example">
-      <div class="meta"><b>Refund policy</b><span>Fictional example</span></div>
+      <div class="meta"><b>Policy diff &amp; guardrail check</b><span>Fictional example</span></div>
       <fieldset>
         <legend>Choose a refund amount in minor units</legend>
         <div class="switch">
@@ -198,49 +205,67 @@ footer span+span a{margin-left:14px}
       </fieldset>
     </article>
   </section>
+
   <section id="examples" class="split">
     <div>
-      <div id="does" class="kicker">Source examples</div>
-      <h2>Follow the evidence.</h2>
-      <p>A coding agent or domain expert interprets the sources. OntologyEX checks references, file hashes and line ranges. You decide whether the evidence supports the claim.</p>
+      <div id="does" class="kicker">Interactive public examples</div>
+      <h2>Follow every claim to source.</h2>
+      <p>Inspect real open-source repositories in your browser with zero setup. OntologyEX verifies file hashes and line ranges; unsupported questions stay visibly open instead of guessed.</p>
     </div>
     <div class="links">
-      <a href="docs/examples/nextjs-subscription-payments.html"><span>Where does a checkout become a subscription?<small>Vercel · Next.js, Stripe and Supabase</small></span></a>
-      <a href="docs/examples/saleor.html"><span>Which app handles a payment?<small>Saleor · Commerce and payment webhooks</small></span></a>
-      <a href="https://github.com/New1Direction/OntologyEX/tree/main/examples/auth-workflow"><span>How does the browser get an access token?<small>FastAPI · Login, storage and logout</small></span></a>
-      <a href="business/index.html"><span>What else can a repository reveal?<small>Business X-Ray · Public project previews</small></span></a>
+      <a href="docs/examples/nextjs-subscription-payments.html"><span>Where does a checkout become a subscription?<small>Vercel Next.js Subscriptions · Stripe webhooks, Supabase queries, pricing state</small></span></a>
+      <a href="docs/examples/saleor.html"><span>How does a multi-app commerce platform route payments?<small>Saleor (5,900+ files) · Checkout, payment webhooks, fulfillment journeys</small></span></a>
+      <a href="https://github.com/New1Direction/OntologyEX/tree/main/examples/auth-workflow"><span>How does login flow from browser form to JWT verification?<small>FastAPI full-stack template · Pinned commit, source-cited facts &amp; replayable patches</small></span></a>
+      <a href="business/index.html"><span>Browse more repository Business X-Ray blueprints<small>Offline single-file HTML maps generated without running target code</small></span></a>
     </div>
   </section>
+
+  <section id="control-room" class="split">
+    <div>
+      <div class="kicker">Local control room &amp; MCP</div>
+      <h2>One model for operators and agents.</h2>
+      <p>Run locally on <code>127.0.0.1</code> without executing your repository's code. Every human confirmation records the SHA-256 of the files it rested on and drops back to <code>INFERRED</code> the moment code drifts.</p>
+    </div>
+    <div class="grid4">
+      <div class="tile"><b>Business &amp; Twin (<code>/business</code>, <code>/twin</code>)</b><span>See which services and external suppliers each business action depends on, and simulate counterfactual outages.</span></div>
+      <div class="tile"><b>Command &amp; Digest (<code>/command</code>, <code>/digest</code>)</b><span>Rank what needs attention with explicit evidence and contradictions, plus weekly drift digests.</span></div>
+      <div class="tile"><b>Compliance &amp; Owners (<code>/compliance</code>, <code>/owners</code>)</b><span>Map SOC 2, PCI DSS, HIPAA, and GDPR controls to lines of code alongside CODEOWNERS &amp; Git history gaps.</span></div>
+      <div class="tile"><b>MCP Server &amp; Guardrails</b><span>16 read tools (<code>check_answerable</code>, <code>analyze_change</code>) + 3 human-queued proposal tools + Claude Code <code>PreToolUse</code> hooks.</span></div>
+    </div>
+  </section>
+
   <section class="split" id="quickstart">
     <div>
       <div class="kicker">Quick start</div>
-      <h2>Run it locally.</h2>
-      <p>Use Python 3.11 or newer. The fictional example runs offline after setup. It uses two pre-authored models, with 13 behavioral cases each. No API key or payment account is needed.</p>
-      <p class="muted">On Windows, use <code>py -3 -m venv .venv</code> and activate with <code>.venv\Scripts\Activate.ps1</code> in PowerShell.</p>
+      <h2>Run it in two lines.</h2>
+      <p>Requires Python 3.11+. Launch the local control room directly with <code>uv</code>, or install the skill for Claude Code, Cursor, Codex, Gemini CLI, and Windsurf.</p>
+      <p class="muted">The bundled refund demo uses two pre-authored models with 13 behavioral cases each—no API key or payment account needed. On Windows, use <code>py -3 -m venv .venv</code> and <code>.venv\Scripts\Activate.ps1</code>.</p>
     </div>
     <div class="setup">
-      <h3 id="edge">Compare the refund policies</h3>
+      <h3 id="one-liner">Open the control room or install the agent skill</h3>
+      <pre><code>uv tool install git+https://github.com/New1Direction/OntologyEX.git
+ontologyex up --repo /path/to/your/repo
+ontologyex install --project /path/to/your/repo --hosts all</code></pre>
+      <p>Or install directly from a source checkout with <code>python ontology-extraction/scripts/install.py --project /path/to/your-project</code>. <a class="out" href="https://github.com/New1Direction/OntologyEX/blob/main/ontology-extraction/references/guided-onboarding.md">Onboarding guide</a></p>
+      <h3 id="edge">Reproduce the offline policy comparison &amp; SHACL export</h3>
       <pre><code>git clone https://github.com/New1Direction/OntologyEX.git
 cd OntologyEX
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 python -m pip install 'PyYAML==6.0.3'
 python examples/payments-domain/demo.py --out build/refunds</code></pre>
-      <p>Open <code>build/refunds/explorer.html</code>. The same directory contains <code>changes.md</code> and the RDF export <code>graph.nt</code>. Pick a fresh directory for each run. <a href="docs/payments-demo.html">Read the static report</a>.</p>
-      <h3 id="repo">Model your own workflow</h3>
-      <pre><code>python ontology-extraction/scripts/install.py \
-  --project /path/to/your-project</code></pre>
-      <p>This copies the kit into the project’s Claude Code skills directory. Choose one workflow and review the sources with your agent. <a class="out" href="https://github.com/New1Direction/OntologyEX/blob/main/ontology-extraction/references/guided-onboarding.md">Onboarding guide</a></p>
+      <p>Open <code>build/refunds/explorer.html</code> alongside <code>changes.md</code> and <code>graph.nt</code>. <a href="docs/payments-demo.html">Read the static report</a>.</p>
     </div>
   </section>
+
   <section id="proof" class="split">
     <div>
-      <div class="kicker">Verification</div>
-      <h2>What the tests show.</h2>
-      <p><strong>Checks are not permissions.</strong> The compiled checks evaluate supplied values. The application still controls identity, authorization and execution.</p>
+      <div class="kicker">Verified five ways</div>
+      <h2>What the proofs &amp; tests show.</h2>
+      <p><strong>Checks are not permissions.</strong> Every answer carries <code>execution_authorized: false</code>. Your application still owns identity, authorization, and production execution.</p>
     </div>
     <div class="links">
-      <a href="https://github.com/New1Direction/OntologyEX/actions/workflows/validator.yml"><span>Continuous integration<small>Python 3.11 and 3.13, browser tests, reproducible exports and SHACL checks.</small></span></a>
+      <a href="https://github.com/New1Direction/OntologyEX/blob/main/docs/business-verification.md"><span>Lean 4 · Bend · Rattle + AnTT dual-kernel proofs<small>122 Lean 4 theorems, Bend laws, and 3,976 AnTT dual-kernel items checked row-by-row against Python &amp; Rust.</small></span></a>
+      <a href="https://github.com/New1Direction/OntologyEX/actions/workflows/validator.yml"><span>Continuous integration &amp; Rust ≡ Python parity<small>19 golden fixtures, 3,000 seeded decision batches, headless browser checks, and SHACL validation.</small></span></a>
       <a href="https://github.com/New1Direction/OntologyEX/tree/main/evals/results/auth-implementation-2026-12-06"><span>Authentication implementation pilot<small>Source alone, Markdown and OntologyEX each passed 6 of 6 runs. The pilot found no accuracy advantage.</small></span></a>
       <a href="https://github.com/New1Direction/OntologyEX/blob/main/docs/native-pilot.md"><span>Native agent pilot · NOT_RUN<small>The separate cachetools onboarding experiment still needs a fresh agent session.</small></span></a>
     </div>

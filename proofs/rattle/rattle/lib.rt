@@ -1,0 +1,86 @@
+#![targets("x86_64-linux")]
+
+// Imperative `#![total]` Rattle implementations of OntologyEX's pure trust kernels,
+// mirroring `src/Impl.antt`, `engine/src/business.rs`, `engine/src/context.rs`, and `engine/src/decide.rs`.
+
+#[total]
+pub fn may_show_healthy(fresh: bool, conflict: bool, reported: bool) -> bool
+    ensures { result ≡ (fresh && not conflict && reported) }
+{
+    fresh && !conflict && reported
+}
+
+#[total]
+pub fn ladder_code(
+    rejected: bool,
+    supported: bool,
+    observed: bool,
+    multi_kind: bool,
+    failed: bool,
+    passed: bool,
+) -> u8
+    ensures { result ≤ 36 }
+{
+    if rejected {
+        0
+    } else if !supported {
+        1
+    } else if !observed {
+        12
+    } else if !multi_kind {
+        13
+    } else if failed {
+        24
+    } else if !passed {
+        25
+    } else {
+        36
+    }
+}
+
+#[total]
+pub fn weaker_code(a: u8, b: u8) -> u8
+    requires { a ≤ 3 × b ≤ 3 }
+    ensures { a ≤ result × b ≤ result × result ≤ 3 }
+{
+    if a < b { b } else { a }
+}
+
+#[total]
+pub fn watermark_code(has_recorded: bool, recorded_hash: u64, now_hash: u64) -> u8
+    ensures {
+        result ≡ 0 ⊎ result ≡ 2
+    }
+{
+    if !has_recorded {
+        0
+    } else if recorded_hash == now_hash {
+        0
+    } else {
+        2
+    }
+}
+
+#[total]
+pub fn cas_slot(
+    cur_present: bool,
+    cur_ver: u64,
+    exp_present: bool,
+    exp_ver: u64,
+    next_ver: u64,
+) -> Option<u64>
+    ensures {
+        elim result [
+          | None ↦ (cur_present ≢ exp_present) ⊎ (cur_present ≡ true × cur_ver ≢ exp_ver)
+          | Some written ↦ written ≡ next_ver × cur_present ≡ exp_present
+        ]
+    }
+{
+    if cur_present != exp_present {
+        None
+    } else if cur_present && cur_ver != exp_ver {
+        None
+    } else {
+        Some(next_ver)
+    }
+}

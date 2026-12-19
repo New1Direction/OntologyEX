@@ -84,10 +84,12 @@ generated from the saved report, not typed:
 Generated from [benchmarks/latest.md](benchmarks/latest.md): release builds on Intel(R) Xeon(R) Processor @ 2.80GHz, 4 usable CPUs, 2026-10-29, commit 1745e81. Answers compared on 3 of 3 workloads: the same. Your numbers will differ; the answers should not.
 <!-- benchmark:end -->
 
-Rust is not faster everywhere. Entity context in the control room starts one
-`ontologyex-view` process per answer; on a graph the size of the demo, starting that
-process costs more than Python takes to answer in process. That is why graph views stay
-on Python unless you pass `--view-engine rust`.
+`NativeView` (`ontology-extraction/scripts/native_view_bridge.py`) runs a bounded
+persistent `ontologyex-view serve` worker (up to 2 concurrent workers with a clean
+environment, strict byte and timeout caps, and automatic one-shot fallback for older
+binaries) that caches the most recent content-addressed graph bundle and pre-indexed
+entity relationships in memory across queries. Graph views stay on Python unless you
+pass `--view-engine rust`.
 
 Reproduce it, then quote the new report in the docs (a test fails when the docs and
 `docs/benchmarks/latest.json` disagree):

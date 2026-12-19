@@ -1297,7 +1297,11 @@ def serve(repo: Path | None, observations: Path | None, thresholds: Path | None,
     if print_bundle:  # the same assembly the server answers from, for tests, parity and agents offline
         if scanner is not None:
             scanner.run_pending()  # one pass, here and now: there is no server to wait for
-        print(json.dumps(bundle(), sort_keys=True, separators=(",", ":")))
+        try:
+            print(json.dumps(bundle(), sort_keys=True, separators=(",", ":")))
+        finally:
+            if native_view is not None:
+                native_view.close()
         return
 
     class Handler(BaseHTTPRequestHandler):
@@ -1933,6 +1937,8 @@ def serve(repo: Path | None, observations: Path | None, thresholds: Path | None,
         for thread in (worker, recorder):
             if thread is not None and thread.is_alive():
                 thread.join(timeout=2)
+        if native_view is not None:
+            native_view.close()
 
 
 def main():

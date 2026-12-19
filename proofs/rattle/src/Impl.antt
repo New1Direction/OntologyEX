@@ -1,0 +1,133 @@
+-- OntologyEX verified trust kernels in AnTT (paired with `rattle/src/lib.rt`).
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb, ltb
+from ontologyex_rattle.Spec use
+    ActionHealth, Grade, LadderResult, Origin, Reason, Reported, Sample, Shown, Standing, Status,
+    Sys, ah_at_risk, ah_degraded, ah_possibly_impacted, ah_reported_ok, ah_stale, ah_unknown,
+    ah_unlinked, g0, g1, g2, g3, or_agent_proposal, or_declared_in_file, or_gap, or_person_decision,
+    or_ranked_suggestion, or_seen_in_traces, rep_error, rep_ok, rep_warning, rs_check_failed,
+    rs_inferred, rs_no_g4_producer, rs_not_exercised, rs_not_reviewed, rs_one_kind, rs_rejected,
+    sd_confirmed, sd_inferred, sd_source, sd_unknown, sh_error, sh_ok, sh_stale, sh_unknown,
+    sh_warning, st_error, st_ok, st_stale, st_unknown, st_warning, standing_rank
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+
+-- 1. Telemetry freshness & conflict gate (`mayShowHealthy`)
+unfoldable pub may_show_healthy : Bool → Bool → Bool → Bool
+may_show_healthy fresh conflict reported = fresh && not conflict && reported
+
+-- 2. Action health rollup (`business_view.rollup` / `engine/src/business.rs`)
+abbrev status_is_error : Status → Bool
+status_is_error st_error = true
+status_is_error _ = false
+
+abbrev status_is_warning : Status → Bool
+status_is_warning st_warning = true
+status_is_warning _ = false
+
+abbrev status_is_stale : Status → Bool
+status_is_stale st_stale = true
+status_is_stale _ = false
+
+abbrev status_not_ok : Status → Bool
+status_not_ok st_ok = false
+status_not_ok _ = true
+
+abbrev any_error : List Sys → Bool
+any_error [] = false
+any_error (s ∷ rest) = status_is_error s.status || any_error rest
+
+abbrev any_impacted : List Sys → Bool
+any_impacted [] = false
+any_impacted (s ∷ rest) = s.impacted || any_impacted rest
+
+abbrev any_warning : List Sys → Bool
+any_warning [] = false
+any_warning (s ∷ rest) = status_is_warning s.status || any_warning rest
+
+abbrev any_stale : List Sys → Bool
+any_stale [] = false
+any_stale (s ∷ rest) = status_is_stale s.status || any_stale rest
+
+abbrev any_not_ok : List Sys → Bool
+any_not_ok [] = false
+any_not_ok (s ∷ rest) = status_not_ok s.status || any_not_ok rest
+
+unfoldable pub rollup : List Sys → ActionHealth
+rollup [] = ah_unlinked
+rollup (s ∷ rest) =
+    let xs = s ∷ rest in
+    cond (any_error xs) ah_at_risk (
+      cond (any_impacted xs) ah_possibly_impacted (
+        cond (any_warning xs) ah_degraded
+          (cond (any_stale xs) ah_stale (cond (any_not_ok xs) ah_unknown ah_reported_ok))))
+
+-- 3. Evidence grade ladder (`evidence_grade.ladder`)
+unfoldable pub ladder : Bool → Bool → Bool → Bool → Bool → Bool → LadderResult
+ladder rejected supported observed multi_kind failed passed =
+    cond rejected (record { grade = g0; reason = rs_rejected })
+      (cond (not supported) (record { grade = g0; reason = rs_not_reviewed })
+        (cond (not observed) (record { grade = g1; reason = rs_inferred })
+          (cond (not multi_kind) (record { grade = g1; reason = rs_one_kind })
+            (cond failed (record { grade = g2; reason = rs_check_failed })
+              (cond (not passed) (record { grade = g2; reason = rs_not_exercised })
+                (record { grade = g3; reason = rs_no_g4_producer }))))))
+
+-- 4. Relationship origin & weakest-link path standing (`entity_context.path_standing`)
+unfoldable pub standing_of : Origin → Standing
+standing_of or_person_decision = sd_confirmed
+standing_of or_declared_in_file = sd_source
+standing_of or_ranked_suggestion = sd_inferred
+standing_of or_agent_proposal = sd_inferred
+standing_of or_seen_in_traces = sd_inferred
+standing_of or_gap = sd_unknown
+
+unfoldable pub weaker : Standing → Standing → Standing
+weaker a b = cond (ltb (standing_rank a) (standing_rank b)) b a
+
+unfoldable pub path_standing : List Standing → Standing
+path_standing [] = sd_confirmed
+path_standing (h ∷ rest) = weaker h (path_standing rest)
+
+-- 5. SHA-256 decision watermarks (`watermark.py` / `entity_context.watermark_standing`)
+unfoldable pub watermark_standing : Option ℕ → ℕ → Standing
+watermark_standing none _ = sd_confirmed
+watermark_standing (some recorded) now = cond (eqb recorded now) sd_confirmed sd_inferred
+
+-- 6. Multi-source observation fusion (`control_room.build_state`)
+abbrev rep_is_error : Reported → Bool
+rep_is_error rep_error = true
+rep_is_error _ = false
+
+abbrev rep_is_warning : Reported → Bool
+rep_is_warning rep_warning = true
+rep_is_warning _ = false
+
+abbrev any_fresh_error : List Sample → Bool
+any_fresh_error [] = false
+any_fresh_error (x ∷ rest) = (x.fresh && rep_is_error x.reported) || any_fresh_error rest
+
+abbrev any_fresh_warning : List Sample → Bool
+any_fresh_warning [] = false
+any_fresh_warning (x ∷ rest) = (x.fresh && rep_is_warning x.reported) || any_fresh_warning rest
+
+abbrev any_fresh : List Sample → Bool
+any_fresh [] = false
+any_fresh (x ∷ rest) = x.fresh || any_fresh rest
+
+unfoldable pub fuse : List Sample → Shown
+fuse [] = sh_unknown
+fuse (x ∷ rest) =
+    let xs = x ∷ rest in
+    cond (any_fresh_error xs) sh_error
+      (cond (any_fresh_warning xs) sh_warning (cond (any_fresh xs) sh_ok sh_stale))
+
+-- 7. Compare-and-set decision kernel (`decisions.commit` / `engine/src/decide.rs`)
+abbrev opt_eq_nat : Option ℕ → Option ℕ → Bool
+opt_eq_nat none none = true
+opt_eq_nat (some a) (some b) = eqb a b
+opt_eq_nat _ _ = false
+
+unfoldable pub cas_apply : Option ℕ → Option ℕ → Option ℕ → Option (Option ℕ)
+cas_apply current expect next = cond (opt_eq_nat current expect) (some next) none

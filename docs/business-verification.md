@@ -1,4 +1,4 @@
-# Business layer verification: Python, Rust, Lean, Bend
+# Business layer verification: Python, Rust, Lean 4, Bend, Rattle/AnTT
 
 The business operating picture makes three decisions that people act on:
 
@@ -17,6 +17,7 @@ Python code is the reference that the control room runs.
 | Rust | Same link matcher, rollup, and ladder; optional engine for suggestions (`--view-engine rust`) | `engine/src/business.rs` | rust-core |
 | Lean 4 | Proofs about the rollup, ladder, link decisions, impact standing and decision batches; prints a conformance table; trusted statements pinned apart from proofs | `proofs/lean/` | lean-policy |
 | Bend | The same safety rules as laws, proven by Bend's checker | `proofs/bend/business.bend` | bend-laws |
+| Rattle + AnTT | Dual-kernel (`judge` + Aeneas/Lean-verified `proved` kernel via `antt-core --kernel both`) + 5-gate `rattle-gate` specification/mutation adversary + `#![total]` Rattle contracts (`rattle/lib.rt`) and 1,781-row normal-form conformance (`tests/rattle_conformance.py`) | `proofs/rattle/` | rattle-policy |
 
 ## What is proven
 

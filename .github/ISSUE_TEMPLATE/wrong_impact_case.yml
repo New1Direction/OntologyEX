@@ -1,0 +1,30 @@
+name: Wrong or missing blast-radius / source-mapping case
+description: Report a concrete file, function, or route where OntologyEX misses a caller or includes an unrelated one.
+labels: ["coverage-gap", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The highest-signal bug report is a small, reproducible case with a pinned public commit (or minimal fixture) showing what changed, what OntologyEX returned, and the exact source lines that settle the expected answer.
+  - type: input
+    id: repo_commit
+    attributes:
+      label: Public repository & pinned commit (or minimal fixture)
+      placeholder: e.g. fastapi/full-stack-fastapi-template @ f4bcfaba7c85be3c6332cc74a20819f586dcdbc6
+    validations:
+      required: true
+  - type: textarea
+    id: probe
+    attributes:
+      label: Changed file / symbol & command run
+      placeholder: |
+        ontologyex impact --repo . --base main --head my-branch --markdown
+    validations:
+      required: true
+  - type: textarea
+    id: expected_vs_actual
+    attributes:
+      label: Current output vs expected cited path
+      description: Include a nearby route or module that should stay unchanged.
+    validations:
+      required: true

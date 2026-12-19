@@ -6,7 +6,8 @@ Three workloads, each run the way OntologyEX runs it:
 - discovery: `discover_repo.py --repo` vs `ontologyex-discover --repo` on a generated
   repository near the discovery budgets (CLI to CLI, process start included);
 - entity_context: the context of every entity in the demo bundle, the way the control
-  room computes it (Python in its own process, Rust as one `ontologyex-view` process per answer);
+  room computes it (Python in its own process, Rust through a persistent `ontologyex-view`
+  worker over a prepared bundle);
 - otlp_receiver: OTLP/HTTP protobuf ingest through `feeds.py run` vs `ontologyex-feeds run`
   under concurrent client processes.
 
@@ -98,13 +99,41 @@ def children_cpu() -> float:
     return usage.ru_utime + usage.ru_stime
 
 
+def _darwin_rusage(pid: int) -> tuple[float, int] | None:
+    if sys.platform != "darwin":
+        return None
+    import ctypes
+    lib = getattr(_darwin_rusage, "_lib", None)
+    if lib is None:
+        lib = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+
+        class _Timebase(ctypes.Structure):
+            _fields_ = [("numer", ctypes.c_uint32), ("denom", ctypes.c_uint32)]
+
+        tb = _Timebase()
+        lib.mach_timebase_info(ctypes.byref(tb))
+        _darwin_rusage._lib = lib  # type: ignore[attr-defined]
+        _darwin_rusage._scale = (tb.numer / tb.denom) / 1e9  # type: ignore[attr-defined]
+
+    class _RUsageV2(ctypes.Structure):
+        _fields_ = [(f"f{i}", ctypes.c_uint8 * 16 if i == 0 else ctypes.c_uint64) for i in range(19)]
+
+    info = _RUsageV2()
+    if lib.proc_pid_rusage(int(pid), 2, ctypes.byref(info)) != 0:
+        return None
+    cpu_sec = (info.f1 + info.f2) * _darwin_rusage._scale  # type: ignore[attr-defined]
+    rss_kib = int(info.f7 // 1024)
+    return cpu_sec, rss_kib
+
+
 def proc_cpu(pid: int) -> float | None:
-    """CPU seconds (user + system) a live process has used, from /proc; None where there is no /proc."""
+    """CPU seconds (user + system) a live process has used, from /proc or macOS proc_pid_rusage."""
     try:
         fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+        return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
     except OSError:
-        return None
-    return (int(fields[11]) + int(fields[12])) / os.sysconf("SC_CLK_TCK")
+        ru = _darwin_rusage(pid)
+        return ru[0] if ru is not None else None
 
 
 def proc_peak_kib(pid: int) -> int | None:
@@ -113,7 +142,8 @@ def proc_peak_kib(pid: int) -> int | None:
             if line.startswith("VmHWM:"):
                 return int(line.split()[1])
     except OSError:
-        pass
+        ru = _darwin_rusage(pid)
+        return ru[1] if ru is not None else None
     return None
 
 
@@ -191,9 +221,12 @@ def conditions(binaries: dict[str, Path | None], settings: dict) -> dict:
     crate = re.search(r'^version\s*=\s*"([^"]+)"', _read(str(ROOT / "engine" / "Cargo.toml")), re.M)
     commit = _command("git", "rev-parse", "HEAD")
     dirty = _command("git", "status", "--porcelain", "--untracked-files=no")
+    cpu_name = (cpu.group(1).strip() if cpu
+                else (_command("sysctl", "-n", "machdep.cpu.brand_string") if sys.platform == "darwin" else None)
+                or platform.processor() or platform.machine())
     return {
         "measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "machine": {"cpu": cpu.group(1).strip() if cpu else platform.processor() or platform.machine(),
+        "machine": {"cpu": cpu_name,
                     "architecture": platform.machine(), "logical_cpus": os.cpu_count(), "usable_cpus": usable,
                     "cgroup_cpu_limit": limit,
                     "memory_gib": round(int(memory.group(1)) / 1024 ** 2, 1) if memory else None,
@@ -291,33 +324,38 @@ def discovery(binary: Path | None, repo: Path, size: dict, runs: int, warmup: in
 def entity_context_workload(binary: Path | None, bundle: dict, runs: int, warmup: int) -> dict:
     ids = sorted(entity_context.entity_ids(bundle))
     view = native_view_bridge.NativeView(binary) if binary else None
+    prepared = view.prepare(bundle) if view else None
     answer = {"python": lambda: [entity_context.context(bundle, i) for i in ids],
-              "rust": (lambda: [view.execute(bundle, "context", i) for i in ids]) if view else None}
+              "rust": (lambda: view.contexts(prepared, ids)) if view and prepared else None}
     engines, answers = {}, {}
-    for name, fn in answer.items():
-        if fn is None:
-            engines[name] = not_run("no ontologyex-view binary")
-            continue
-        samples = []
-        for i in range(warmup + runs):
-            cpu0, child0, started = time.process_time(), children_cpu(), time.perf_counter()
-            result = fn()
-            wall = time.perf_counter() - started
-            cpu = time.process_time() - cpu0 + children_cpu() - child0
-            if i == 0:
-                answers[name] = result
-            elif result != answers[name]:
-                answers[name] = None
-            if i >= warmup:
-                samples.append({"wall": wall, "cpu": cpu})
-        engines[name] = {"status": "MEASURED", "runs": runs, "warmup_runs": warmup,
-                         "wall_seconds": summary([s["wall"] for s in samples], 5),
-                         "cpu_seconds": summary([s["cpu"] for s in samples], 5),
-                         "cores_used": round(statistics.median(s["cpu"] / s["wall"] for s in samples), 2),
-                         "peak_rss_mib": None,
-                         "peak_rss_note": ("not measured: answers inside the calling process" if name == "python"
-                                           else "not measured: a short process per answer"),
-                         "answers_per_second": round(len(ids) / statistics.median(s["wall"] for s in samples))}
+    try:
+        for name, fn in answer.items():
+            if fn is None:
+                engines[name] = not_run("no ontologyex-view binary")
+                continue
+            samples = []
+            for i in range(warmup + runs):
+                cpu0, child0, started = time.process_time(), children_cpu(), time.perf_counter()
+                result = fn()
+                wall = time.perf_counter() - started
+                cpu = time.process_time() - cpu0 + children_cpu() - child0
+                if i == 0:
+                    answers[name] = result
+                elif result != answers[name]:
+                    answers[name] = None
+                if i >= warmup:
+                    samples.append({"wall": wall, "cpu": cpu})
+            engines[name] = {"status": "MEASURED", "runs": runs, "warmup_runs": warmup,
+                             "wall_seconds": summary([s["wall"] for s in samples], 5),
+                             "cpu_seconds": summary([s["cpu"] for s in samples], 5),
+                             "cores_used": round(statistics.median(s["cpu"] / s["wall"] for s in samples), 2),
+                             "peak_rss_mib": None,
+                             "peak_rss_note": ("not measured: answers inside the calling process" if name == "python"
+                                               else "not measured: persistent ontologyex-view worker"),
+                             "answers_per_second": round(len(ids) / statistics.median(s["wall"] for s in samples))}
+    finally:
+        if view is not None:
+            view.close()
     if any(answers.get(n, []) is None for n in answer):
         check = correctness("DIFFERENT", "an engine gave different answers on different runs of the same input")
     elif "rust" not in answers:
@@ -328,8 +366,8 @@ def entity_context_workload(binary: Path | None, bundle: dict, runs: int, warmup
         wrong = [i for i, a, b in zip(ids, answers["python"], answers["rust"]) if a != b]
         check = correctness("DIFFERENT", f"{len(wrong)} of {len(ids)} entities differ, first {wrong[0]}")
     return {"workload": "entity_context", "title": "Entity context, every entity of the demo", "input": {"entities": len(ids)},
-            "method": "as the control room computes it: Python in its own process, Rust one ontologyex-view "
-                      "process per answer; the demo bundle (synthetic)",
+            "method": "as the control room computes it: Python in its own process, Rust through a persistent "
+                      "ontologyex-view worker over a prepared bundle; the demo bundle (synthetic)",
             "engines": engines, "correctness": check, "comparison": compare(engines, check, "entity_context")}
 
 
@@ -659,10 +697,13 @@ def docs_block(report: dict, style: str, link: str) -> str:
     e = w.get("entity_context")
     if e and "withheld" not in e["comparison"]:
         py, rs = e["engines"]["python"], e["engines"]["rust"]
+        cmp_str = _x(e['comparison']['wall_time'], 'faster', 'slower')
+        if e['comparison']['wall_time'] and e['comparison']['wall_time'] >= 1:
+            cmp_str = f"**{cmp_str}**"
         rows.append(f"| Entity context for all {e['input']['entities']} demo entities, as the control room asks"
-                    f"{' (Python in process, Rust a process per answer)' if style == 'full' else ''} | "
+                    f"{' (Python in process, Rust persistent worker)' if style == 'full' else ''} | "
                     f"{_s(py['wall_seconds']['median'])} | {_s(rs['wall_seconds']['median'])} | "
-                    f"{_x(e['comparison']['wall_time'], 'faster', 'slower')} |")
+                    f"{cmp_str} |")
     same = [x for x in report["workloads"] if x["correctness"]["status"] == "SAME"]
     profiles = "/".join(sorted({x["profile"] for x in c["engines"].values() if x}))
     note = (f"Generated from [{link}]({link}): {profiles} builds on {m['cpu']}, {m['usable_cpus']} usable CPUs, "
@@ -711,7 +752,7 @@ def run(binaries: dict[str, Path | None], settings: dict, workloads: tuple[str, 
     report = {"schema_version": SCHEMA_VERSION, "kind": "ONTOLOGYEX_BENCHMARK",
               "conditions": conditions({w: binaries[w] for w in workloads}, settings), "workloads": []}
     with tempfile.TemporaryDirectory(prefix="ontologyex-bench-") as tmp:
-        tmp = Path(tmp)
+        tmp = Path(tmp).resolve()
         if "discovery" in workloads:
             repo = tmp / "repo"
             size = build_repo(repo, settings["repo_modules"])

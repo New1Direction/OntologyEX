@@ -1,0 +1,108 @@
+-- OntologyEX verified trust & policy specifications in AnTT.
+-- Mirrors the domain types and specifications of `proofs/lean/OntologyEXProofs.lean`,
+-- `proofs/lean/OntologyEXModel/Decisions.lean`, and `tests/conformance.py`.
+--
+-- Epistemic boundary: these specifications formalize bounded deterministic trust rules
+-- (health rollup, evidence grade ladder, weakest-link path standing, SHA-256 watermark
+-- downgrade, observation fusion, and compare-and-set stale refusal). They do NOT prove
+-- real-world source authenticity, production authorization, or network transport safety.
+
+from Prim.Native.Nat use ℕ, ◌≤◌
+from native.Bool use eqb
+from std.Bool use Bool, false, true
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+pub data Status : Type 0 where
+  st_ok : Status
+  st_warning : Status
+  st_error : Status
+  st_stale : Status
+  st_unknown : Status
+
+pub record Sys : Type 0 where
+  pub status : Status
+  pub impacted : Bool
+
+pub data ActionHealth : Type 0 where
+  ah_at_risk : ActionHealth
+  ah_possibly_impacted : ActionHealth
+  ah_degraded : ActionHealth
+  ah_stale : ActionHealth
+  ah_unknown : ActionHealth
+  ah_unlinked : ActionHealth
+  ah_reported_ok : ActionHealth
+
+pub data Grade : Type 0 where
+  g0 : Grade
+  g1 : Grade
+  g2 : Grade
+  g3 : Grade
+  g4 : Grade
+
+abbrev pub grade_rank : Grade → ℕ
+grade_rank g0 = 0
+grade_rank g1 = 1
+grade_rank g2 = 2
+grade_rank g3 = 3
+grade_rank g4 = 4
+
+pub data Reason : Type 0 where
+  rs_rejected : Reason
+  rs_not_reviewed : Reason
+  rs_inferred : Reason
+  rs_one_kind : Reason
+  rs_check_failed : Reason
+  rs_not_exercised : Reason
+  rs_no_g4_producer : Reason
+
+pub record LadderResult : Type 0 where
+  pub grade : Grade
+  pub reason : Reason
+
+pub data Standing : Type 0 where
+  sd_confirmed : Standing
+  sd_source : Standing
+  sd_inferred : Standing
+  sd_unknown : Standing
+
+abbrev pub standing_rank : Standing → ℕ
+standing_rank sd_confirmed = 0
+standing_rank sd_source = 1
+standing_rank sd_inferred = 2
+standing_rank sd_unknown = 3
+
+pub data Origin : Type 0 where
+  or_person_decision : Origin
+  or_declared_in_file : Origin
+  or_ranked_suggestion : Origin
+  or_agent_proposal : Origin
+  or_seen_in_traces : Origin
+  or_gap : Origin
+
+pub data Reported : Type 0 where
+  rep_ok : Reported
+  rep_warning : Reported
+  rep_error : Reported
+
+pub record Sample : Type 0 where
+  pub reported : Reported
+  pub fresh : Bool
+
+pub data Shown : Type 0 where
+  sh_ok : Shown
+  sh_warning : Shown
+  sh_error : Shown
+  sh_stale : Shown
+  sh_unknown : Shown
+
+abbrev pub opt_nat_eq : Option ℕ → Option ℕ → Bool
+opt_nat_eq none none = true
+opt_nat_eq (some a) (some b) = eqb a b
+opt_nat_eq _ _ = false
+
+abbrev pub ValidGradeBound : Grade → Type 0
+ValidGradeBound g = grade_rank g ≤ 3
+
+abbrev pub IsConfirmed : Standing → Type 0
+IsConfirmed s = s ≡ sd_confirmed

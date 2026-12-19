@@ -1,0 +1,27 @@
+{
+  "name": "ontologyex",
+  "owner": {
+    "name": "New1Direction",
+    "url": "https://github.com/New1Direction"
+  },
+  "metadata": {
+    "description": "Source-cited business overview, domain onboarding, local control room, and MCP blast-radius tools for codebases.",
+    "version": "0.3.0"
+  },
+  "plugins": [
+    {
+      "name": "ontology-extraction",
+      "source": "./",
+      "description": "Map how a business works from its codebase, trace policy rules to exact source lines, and inspect change blast radius.",
+      "version": "0.3.0",
+      "license": "MIT",
+      "keywords": [
+        "codebase-graph",
+        "change-impact",
+        "mcp",
+        "compliance",
+        "guardrails"
+      ]
+    }
+  ]
+}
