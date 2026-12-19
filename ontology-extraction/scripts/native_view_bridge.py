@@ -433,7 +433,8 @@ class NativeView:
         if not self._slots.acquire(blocking=False):
             raise NativeViewError("native graph query concurrency limit reached")
         try:
-            use_oneshot = (subprocess.run is not _ORIG_SUBPROCESS_RUN
+            use_oneshot = (command == "decide"
+                           or subprocess.run is not _ORIG_SUBPROCESS_RUN
                            or self._serve_supported is False)
             worker = None if use_oneshot else self._checkout_worker()
             if worker is None:
