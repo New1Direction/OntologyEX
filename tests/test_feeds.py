@@ -40,9 +40,23 @@ class Fixture(BaseHTTPRequestHandler):
     seen_auth = []
     series = {"up_api": [["1"]], "err_api": [["7.5"]], "lat_api": [["120"]],
               "two": [["1"], ["0"]], "nan": [["NaN"]]}
+    # Answers that are not proper HTTP or end too soon, by path.
+    broken = {
+        "/broken/not-http": b"hello there\r\n\r\n",
+        "/broken/status": b"HTTP/1.1 2x0 Odd\r\n\r\n",
+        "/broken/headers": b"HTTP/1.1 200 OK\r\n" + b"X-A: b\r\n" * 200 + b"\r\n",
+        "/broken/chunk": b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhel",
+        "/broken/error-chunk": b"HTTP/1.1 503 Down\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhel",
+        "/broken/error-stalls": b"HTTP/1.1 503 Down\r\nContent-Length: 5\r\n\r\nhel",
+    }
 
     def do_GET(self):
         route = urllib.parse.urlsplit(self.path)
+        if route.path.removesuffix("/api/v1/query") in self.broken:
+            self.wfile.write(self.broken[route.path.removesuffix("/api/v1/query")])
+            if route.path == "/broken/error-stalls":
+                time.sleep(1.5)
+            return None
         if route.path == "/healthz":
             return self.answer(200, b"ok")
         if route.path == "/fail":
@@ -246,6 +260,17 @@ class FeedTests(unittest.TestCase):
         self.assertEqual((row["status"], row["metrics"]), ("error", {}))
         self.assertTrue(detail)
 
+    def test_a_broken_answer_is_a_failed_probe(self):
+        reasons = {"/broken/not-http": "BadStatusLine", "/broken/status": "BadStatusLine",
+                   "/broken/headers": "HTTPException", "/broken/chunk": "IncompleteRead",
+                   "/broken/error-chunk": "IncompleteRead", "/broken/error-stalls": "TimeoutError"}
+        self.assertEqual(set(reasons), set(Fixture.broken))
+        for path, reason in reasons.items():
+            with self.subTest(path=path):
+                probe = {"component": API, "url": self.base + path, "timeout_seconds": 1}
+                row, detail = feeds.run_probe(probe, NOW)
+                self.assertEqual((row["status"], row["metrics"], detail), ("error", {}, reason))
+
     def test_probe_latency_warning(self):
         probe = {"component": API, "url": self.base + "/healthz", "warning": {"probe_latency_ms": 0}}
         self.assertEqual(feeds.run_probe(probe, NOW)[0]["status"], "warning")
@@ -285,6 +310,21 @@ class FeedTests(unittest.TestCase):
         self.assertTrue(status["feeds"]["probe " + PAYMENTS]["ok"])  # the feed worked; the target is down
         self.assertIn("target error", status["feeds"]["probe " + PAYMENTS]["detail"])
         self.assertIn("exactly one series", status["feeds"]["prometheus " + API]["detail"])
+
+    def test_a_broken_answer_does_not_stop_the_other_feeds(self):
+        config = feeds.load_config(write_config(self.root, probes=[
+            {"component": PAYMENTS, "url": self.base + "/broken/not-http"},
+            {"component": API, "url": self.base + "/healthz"}],
+            prometheus={"url": self.base + "/broken/chunk", "targets": [{"component": API, "up": "up_api"}]}))
+        runner = feeds.FeedRunner(config)
+        self.assertEqual(runner.poll_once(), 2)
+        rows = room.read_observations(feeds.output_path(config))
+        self.assertEqual({(r["component_id"], r["status"]) for r in rows},
+                         {(API, "ok"), (PAYMENTS, "error")})
+        status = json.loads(runner.status_path.read_text())["feeds"]
+        self.assertEqual(status["probe " + PAYMENTS]["detail"], "target error (BadStatusLine)")
+        self.assertEqual((status["prometheus " + API]["ok"], status["prometheus " + API]["detail"]),
+                         (False, "prometheus answered IncompleteRead"))
 
     def test_store_keeps_newest_per_component(self):
         store = feeds.ObservationStore(self.root / "obs.jsonl", keep=3)
