@@ -8,6 +8,7 @@
 
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
+use std::cmp::Reverse;
 use std::collections::BTreeSet;
 
 pub const MAX_PER_BINDING: usize = 5;
@@ -115,6 +116,120 @@ fn rank(strength: &str) -> usize {
     STRENGTH.iter().position(|s| *s == strength).unwrap_or(STRENGTH.len())
 }
 
+/// The words of a component's label, split once for every binding it is compared with.
+struct LabelWords {
+    set: BTreeSet<String>,
+    joined: String,
+}
+
+impl LabelWords {
+    fn of(component: &Value) -> Self {
+        let words = tokens(component.get("label").and_then(Value::as_str).unwrap_or(""));
+        Self { joined: words.join(" "), set: words.into_iter().collect() }
+    }
+}
+
+/// A binding, with the words of its names, its system and its path split once.
+struct Binding<'a> {
+    skill: &'a str,
+    id: &'a str,
+    system: &'a str,
+    path: &'a str,
+    segments: BTreeSet<String>,
+    words: BTreeSet<String>,
+    system_words: BTreeSet<String>,
+}
+
+impl<'a> Binding<'a> {
+    fn read(row: &'a Value) -> Result<Self, String> {
+        let (skill, id, binds) = (text(row, "skill")?, text(row, "binding")?, text(row, "binds")?);
+        let (system, path) = (text(row, "system")?, text(row, "path")?);
+        let segments: BTreeSet<String> = segments(path).into_iter().collect();
+        let system_words: BTreeSet<String> = tokens(system).into_iter().collect();
+        let words = tokens(id).into_iter().chain(tokens(binds)).chain(system_words.iter().cloned())
+            .chain(segments.iter().flat_map(|s| s.split(' ')).map(str::to_owned)).collect();
+        Ok(Self { skill, id, system, path, segments, words, system_words })
+    }
+}
+
+/// A component that at least one signal ties to a binding. The signals are written out only for
+/// the few suggestions that are kept.
+struct Candidate<'a> {
+    id: &'a str,
+    label: &'a str,
+    kind: &'a str,
+    path: &'a str,
+    words: &'a LabelWords,
+    same_file: bool,
+    in_path: bool,
+    in_system: bool,
+    shares_words: bool,
+}
+
+impl<'a> Candidate<'a> {
+    fn find(binding: &Binding, component: &'a Value, words: &'a LabelWords) -> Result<Option<Self>, String> {
+        let (id, label) = (text(component, "id")?, text(component, "label")?);
+        let (kind, path) = (text(component, "kind")?, text(component, "path")?);
+        let found = Self {
+            id, label, kind, path, words,
+            same_file: !binding.path.is_empty() && !path.is_empty() && kind != "declared_service"
+                && same_file(binding.path, path),
+            in_path: !words.joined.is_empty() && binding.segments.contains(&words.joined),
+            in_system: !words.set.is_empty() && words.set.is_subset(&binding.system_words),
+            shares_words: !words.set.is_disjoint(&binding.words),
+        };
+        Ok(Some(found).filter(|c| c.signal_count() > 0))
+    }
+
+    fn signal_count(&self) -> usize {
+        [self.same_file, self.in_path, self.in_system, self.shares_words].into_iter().filter(|s| *s).count()
+    }
+
+    /// The strength of the strongest signal.
+    fn strength(&self) -> &'static str {
+        if self.same_file {
+            "STRONG"
+        } else if self.in_path || self.in_system {
+            "MODERATE"
+        } else {
+            "WEAK"
+        }
+    }
+
+    /// Strongest first, then the most signals, then by ID.
+    fn order(&self) -> (usize, Reverse<usize>, &'a str) {
+        (rank(self.strength()), Reverse(self.signal_count()), self.id)
+    }
+
+    fn signals(&self, binding: &Binding) -> Vec<Value> {
+        let mut signals = Vec::new();
+        if self.same_file {
+            signals.push(signal("SAME_SOURCE_FILE", "STRONG", format!("{} is {}", binding.path, self.path)));
+        }
+        if self.in_path {
+            signals.push(signal("PATH_NAMES_COMPONENT", "MODERATE",
+                                format!("{} has a part named {}", binding.path, self.label)));
+        }
+        if self.in_system {
+            signals.push(signal("SYSTEM_NAMES_COMPONENT", "MODERATE",
+                                format!("system {} names {}", binding.system, self.label)));
+        }
+        if self.shares_words {
+            let shared: Vec<&str> = self.words.set.intersection(&binding.words).map(String::as_str).collect();
+            signals.push(signal("SHARED_NAME", "WEAK", format!("shared words: {}", shared.join(", "))));
+        }
+        signals
+    }
+
+    fn row(&self, binding: &Binding) -> Value {
+        json!({
+            "id": suggestion_id(binding.skill, binding.id, self.id), "skill": binding.skill, "binding": binding.id,
+            "component": self.id, "component_label": self.label, "component_kind": self.kind,
+            "strength": self.strength(), "signals": self.signals(binding), "status": "PROPOSED",
+        })
+    }
+}
+
 /// Pure matcher over `link_suggest.prepare` output; byte-for-byte the same result.
 pub fn suggest_from(data: &Value) -> Result<Value, String> {
     if data.get("kind").and_then(Value::as_str) != Some("LINK_MATCH_INPUT")
@@ -135,62 +250,24 @@ pub fn suggest_from(data: &Value) -> Result<Value, String> {
     let rejected = pairs(data, "rejected")?;
     let mut out: Vec<Value> = Vec::new();
     let mut skipped = 0usize;
-    for b in bindings {
-        let (skill, binding, binds) = (text(b, "skill")?, text(b, "binding")?, text(b, "binds")?);
-        let (system, path) = (text(b, "system")?, text(b, "path")?);
-        let b_segments: BTreeSet<String> = segments(path).into_iter().collect();
-        let mut b_tokens: BTreeSet<String> = tokens(binding).into_iter()
-            .chain(tokens(binds)).chain(tokens(system)).collect();
-        for seg in &b_segments {
-            b_tokens.extend(seg.split(' ').map(str::to_owned));
-        }
-        let system_tokens: BTreeSet<String> = tokens(system).into_iter().collect();
-        let mut found: Vec<(usize, usize, String, Value)> = Vec::new();
-        for c in components {
-            let (cid, label, kind, cpath) = (text(c, "id")?, text(c, "label")?, text(c, "kind")?, text(c, "path")?);
-            let key = (skill.to_owned(), binding.to_owned(), cid.to_owned());
+    let labels: Vec<LabelWords> = components.iter().map(LabelWords::of).collect();
+    for row in bindings {
+        let binding = Binding::read(row)?;
+        let mut found: Vec<Candidate> = Vec::new();
+        for (component, words) in components.iter().zip(&labels) {
+            let Some(candidate) = Candidate::find(&binding, component, words)? else { continue };
+            let key = (binding.skill.to_owned(), binding.id.to_owned(), candidate.id.to_owned());
             if linked.contains(&key) {
-                continue;
-            }
-            let label_words = tokens(label);
-            let label_norm = label_words.join(" ");
-            let label_tokens: BTreeSet<String> = label_words.into_iter().collect();
-            let mut signals = Vec::new();
-            if !path.is_empty() && !cpath.is_empty() && kind != "declared_service" && same_file(path, cpath) {
-                signals.push(signal("SAME_SOURCE_FILE", "STRONG", format!("{path} is {cpath}")));
-            }
-            if !label_norm.is_empty() && b_segments.contains(&label_norm) {
-                signals.push(signal("PATH_NAMES_COMPONENT", "MODERATE",
-                                    format!("{path} has a part named {label}")));
-            }
-            if !label_tokens.is_empty() && label_tokens.is_subset(&system_tokens) {
-                signals.push(signal("SYSTEM_NAMES_COMPONENT", "MODERATE",
-                                    format!("system {system} names {label}")));
-            }
-            let shared: Vec<&str> = label_tokens.intersection(&b_tokens).map(String::as_str).collect();
-            if !shared.is_empty() {
-                signals.push(signal("SHARED_NAME", "WEAK", format!("shared words: {}", shared.join(", "))));
-            }
-            if signals.is_empty() {
                 continue;
             }
             if rejected.contains(&key) {
                 skipped += 1;
                 continue;
             }
-            let strength = signals.iter()
-                .filter_map(|s| s.get("strength").and_then(Value::as_str))
-                .min_by_key(|s| rank(s)).unwrap_or("WEAK").to_owned();
-            let count = signals.len();
-            let row = json!({
-                "id": suggestion_id(skill, binding, cid), "skill": skill, "binding": binding,
-                "component": cid, "component_label": label, "component_kind": kind,
-                "strength": strength, "signals": signals, "status": "PROPOSED",
-            });
-            found.push((rank(&strength), usize::MAX - count, cid.to_owned(), row));
+            found.push(candidate);
         }
-        found.sort_by(|a, b| (a.0, a.1, &a.2).cmp(&(b.0, b.1, &b.2)));
-        out.extend(found.into_iter().take(MAX_PER_BINDING).map(|f| f.3));
+        found.sort_by_key(Candidate::order);
+        out.extend(found.iter().take(MAX_PER_BINDING).map(|c| c.row(&binding)));
     }
     Ok(json!({
         "schema_version": 1, "kind": "LINK_SUGGESTIONS", "suggestions": out,

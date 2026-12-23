@@ -13,7 +13,9 @@ use crate::pyjson;
 use crate::pyyaml::{self, Yaml};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
+use std::cmp::Ordering;
 use std::collections::BTreeMap;
+use std::ffi::{OsStr, OsString};
 use std::fs;
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Component, Path, PathBuf};
@@ -33,6 +35,14 @@ pub const MAX_FILE_BYTES: u64 = 256 * 1024;
 pub const MAX_TOTAL_BYTES: u64 = 2 * 1024 * 1024;
 pub const MAX_DEPTH: usize = 6;
 pub const MAX_JSON_NESTING: usize = 512;
+
+/// Python's order for file names decoded with `surrogateescape`. For valid UTF-8 that is byte order.
+fn py_order(a: &OsStr, b: &OsStr) -> Ordering {
+    match (a.to_str(), b.to_str()) {
+        (Some(a), Some(b)) => a.cmp(b),
+        _ => py_key(a.as_bytes()).cmp(&py_key(b.as_bytes())),
+    }
+}
 
 /// Python's sort key for a file name decoded with `surrogateescape`.
 fn py_key(name: &[u8]) -> Vec<u32> {
@@ -76,14 +86,15 @@ fn file_name(rel: &str) -> &str {
     rel.rsplit('/').next().unwrap_or(rel)
 }
 
+fn is_yaml(name: &str) -> bool {
+    let suffix = suffix(name);
+    suffix.eq_ignore_ascii_case(".yml") || suffix.eq_ignore_ascii_case(".yaml")
+}
+
 /// `discover_repo.eligible` on a POSIX relative path.
 pub fn eligible(rel: &str) -> bool {
     let name = file_name(rel);
-    if MANIFESTS.contains(&name) {
-        return true;
-    }
-    let lower = suffix(name).to_ascii_lowercase();
-    (lower == ".yml" || lower == ".yaml") && rel.starts_with(".github/workflows/")
+    MANIFESTS.contains(&name) || (is_yaml(name) && rel.starts_with(".github/workflows/"))
 }
 
 /// `urllib.parse.quote(text, safe=...)`.
@@ -121,24 +132,24 @@ fn candidates(repo: &Path) -> Result<Walk, String> {
     let mut stack: Vec<(PathBuf, Vec<String>, bool)> = vec![(repo.to_path_buf(), Vec::new(), true)];
     while let Some((dir, parts, utf8)) = stack.pop() {
         let Ok(entries) = fs::read_dir(&dir) else { continue };
-        let mut dirs: Vec<(Vec<u32>, std::ffi::OsString)> = Vec::new();
-        let mut files: Vec<(Vec<u32>, std::ffi::OsString)> = Vec::new();
+        let mut dirs: Vec<(OsString, bool)> = Vec::new();  // name, is a link
+        let mut files: Vec<(OsString, Option<fs::FileType>)> = Vec::new();
         for entry in entries {
             let Ok(entry) = entry else { break };
-            let name = entry.file_name();
-            // os.walk classifies with is_dir(), which follows symlinks.
-            let is_dir = fs::metadata(entry.path()).map(|m| m.is_dir()).unwrap_or(false);
-            let key = py_key(name.as_bytes());
-            if is_dir { dirs.push((key, name)) } else { files.push((key, name)) }
+            // The directory listing already says what each entry is; only a link needs a lookup,
+            // because os.walk classifies with is_dir(), which follows symlinks.
+            let kind = entry.file_type().ok();
+            let is_link = kind.is_some_and(|k| k.is_symlink());
+            let is_dir = if is_link { entry.path().is_dir() } else { kind.is_some_and(|k| k.is_dir()) };
+            if is_dir { dirs.push((entry.file_name(), is_link)) } else { files.push((entry.file_name(), kind)) }
         }
-        dirs.sort();
-        files.sort();
+        dirs.sort_by(|a, b| py_order(&a.0, &b.0));
+        files.sort_by(|a, b| py_order(&a.0, &b.0));
         let depth = parts.len();
         let mut retained = Vec::new();
-        for (_, name) in &dirs {
-            let path = dir.join(name);
+        for (name, is_link) in &dirs {
             let text = name.to_string_lossy();
-            if is_symlink(&path) {
+            if *is_link {
                 walk.skipped_links += 1;
             } else if ((!EXCLUDED_DIRS.contains(&text.as_ref()) && !text.starts_with('.')) || text == ".github")
                 && depth < MAX_DEPTH
@@ -146,18 +157,16 @@ fn candidates(repo: &Path) -> Result<Walk, String> {
                 retained.push(name.clone());
             }
         }
-        for (_, name) in &files {
+        for (name, kind) in &files {
             walk.visited += 1;
             if walk.visited > MAX_WALK_FILES {
                 return Err("repository walk exceeds file budget".into());
             }
-            let path = dir.join(name);
-            if is_symlink(&path) {
+            if kind.is_some_and(|k| k.is_symlink()) {
                 walk.skipped_links += 1;
                 continue;
             }
-            let regular = fs::metadata(&path).map(|m| m.is_file()).unwrap_or(false);
-            if !regular {
+            if !kind.is_some_and(|k| k.is_file()) {
                 continue;
             }
             let Some(name_text) = name.to_str() else {
@@ -166,9 +175,11 @@ fn candidates(repo: &Path) -> Result<Walk, String> {
                 }
                 continue;
             };
-            let mut rel_parts = parts.clone();
-            rel_parts.push(name_text.to_string());
-            let rel = rel_parts.join("/");
+            // Most files are not manifests, so their paths are never built.
+            if !MANIFESTS.contains(&name_text) && !is_yaml(name_text) {
+                continue;
+            }
+            let rel: String = parts.iter().map(String::as_str).chain([name_text]).collect::<Vec<_>>().join("/");
             if eligible(&rel) {
                 if !utf8 {
                     return Err("manifest path is not valid UTF-8".into());
@@ -518,12 +529,12 @@ pub fn discover(repo: &Path) -> Result<Value, String> {
     let mut total_bytes: u64 = 0;
     for rel in &walk.matched {
         let path = repo.join(rel);
-        let regular = fs::metadata(&path).map(|m| m.is_file()).unwrap_or(false);
-        if is_symlink(&path) || !regular {
+        // Not followed: a link has its own file type, so it is not a regular file here.
+        let Some(meta) = fs::symlink_metadata(&path).ok().filter(|m| m.is_file()) else {
             gaps.push(json!({"source": rel, "reason": "NO_LONGER_REGULAR_FILE"}));
             continue;
-        }
-        let size = fs::metadata(&path).map_err(|e| e.to_string())?.len();
+        };
+        let size = meta.len();
         if size > MAX_FILE_BYTES || total_bytes + size > MAX_TOTAL_BYTES {
             gaps.push(json!({"source": rel, "reason": "SOURCE_SIZE_LIMIT"}));
             continue;
@@ -638,6 +649,15 @@ mod tests {
         assert_eq!(pathlib_name(Path::new(".")), "");
         assert_eq!(pathlib_name(Path::new("a/b/")), "b");
         assert_eq!(pathlib_name(Path::new("a/..")), "..");
+    }
+
+    #[test]
+    fn names_sort_as_python_sorts_them_even_when_not_utf8() {
+        let mut names = [&b"\xff"[..], "\u{e000}".as_bytes(), "é".as_bytes(), b"z", b"\x80", b"Z"].map(OsStr::from_bytes);
+        names.sort_by(|a, b| py_order(a, b));
+        // sorted(os.fsdecode(n) for n in names): an invalid byte sorts as U+DC00 plus its value
+        let want = [b"Z", &b"z"[..], "é".as_bytes(), b"\x80", b"\xff", "\u{e000}".as_bytes()].map(OsStr::from_bytes);
+        assert_eq!(names, want);
     }
 
     #[test]

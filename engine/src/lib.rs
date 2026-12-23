@@ -23,7 +23,7 @@ pub mod feeds;
 pub mod feeds_net;
 
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 
 pub const MAX_NODES: usize = 10_000;
 pub const MAX_EDGES: usize = 40_000;
@@ -237,7 +237,6 @@ pub fn project(
     }
 
     let mut output: BTreeMap<&str, NodeProjection> = BTreeMap::new();
-    let mut failed: Vec<&str> = Vec::new();
     for n in &topology.nodes {
         let reports = events.get(n.id.as_str());
         let newest = reports.and_then(|rows| rows.iter().map(|o| o.observed_at_ms).max());
@@ -283,9 +282,6 @@ pub fn project(
                 }
             }
         };
-        if health == DisplayHealth::Failed {
-            failed.push(&n.id);
-        }
         output.insert(&n.id, NodeProjection {
             id: n.id.clone(),
             label: n.label.clone(),
@@ -298,45 +294,14 @@ pub fn project(
         });
     }
 
-    // Consumer -> dependency, traverse reverse links only. Never mutate a
-    // dependent's observed health just because something it uses reported failure.
-    let mut dependents: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
-    for edge in &topology.edges {
-        if edge.kind.is_dependency() {
-            dependents.entry(&edge.to).or_default().insert(&edge.from);
-        }
-    }
-    for broken in failed {
-        let mut seen = BTreeSet::from([broken]);
-        let mut queue = VecDeque::from([(broken, 0usize)]);
-        while let Some((current, depth)) = queue.pop_front() {
-            if depth == MAX_DEPTH {
-                continue;
-            }
-            if let Some(children) = dependents.get(current) {
-                for child in children {
-                    if *child != broken {
-                        if let Some(node) = output.get_mut(child) {
-                            node.potentially_impacted_by.push(broken.to_owned());
-                        }
-                    }
-                    if seen.insert(*child) {
-                        queue.push_back((*child, depth + 1));
-                    }
-                }
-            }
-        }
-    }
-    for node in output.values_mut() {
-        node.potentially_impacted_by.sort();
-        node.potentially_impacted_by.dedup();
-    }
+    let mut nodes: Vec<NodeProjection> = output.into_values().collect();
+    list_potential_impact(&mut nodes, &topology.edges);
     Ok(Projection {
         schema_version: 1,
         root_goal_id: topology.root_goal_id.clone(),
         topology_version: topology.version_id.clone(),
         evaluated_at_ms: now_ms,
-        nodes: output.into_values().collect(),
+        nodes,
         edge_count: topology.edges.len(),
         unmapped_observation_count: unmapped,
         future_observation_count: future,
@@ -344,6 +309,39 @@ pub fn project(
         impact_semantics: "DECLARED_DEPENDENCY_POTENTIAL_IMPACT_NOT_CAUSAL_PROOF",
         execution_authorized: false,
     })
+}
+
+/// List every failed node on whatever depends on it, up to MAX_DEPTH links away. Consumer ->
+/// dependency: traverse reverse links only. Never mutate a dependent's observed health just
+/// because something it uses reported failure. `nodes` is in ID order, so each list is too.
+fn list_potential_impact(nodes: &mut [NodeProjection], edges: &[Edge]) {
+    let place: HashMap<&str, usize> = nodes.iter().enumerate().map(|(i, n)| (n.id.as_str(), i)).collect();
+    let mut dependents: Vec<Vec<usize>> = vec![Vec::new(); nodes.len()];
+    for edge in edges.iter().filter(|e| e.kind.is_dependency()) {
+        if let (Some(&user), Some(&used)) = (place.get(edge.from.as_str()), place.get(edge.to.as_str())) {
+            dependents[used].push(user);
+        }
+    }
+    let failed: Vec<usize> = (0..nodes.len()).filter(|&i| nodes[i].health == DisplayHealth::Failed).collect();
+    // The last failure that reached each node, instead of a new set of visited nodes per failure.
+    let mut reached_by: Vec<Option<usize>> = vec![None; nodes.len()];
+    for source in failed {
+        reached_by[source] = Some(source);
+        let id = nodes[source].id.clone();
+        let mut queue = VecDeque::from([(source, 0usize)]);
+        while let Some((current, depth)) = queue.pop_front() {
+            if depth == MAX_DEPTH {
+                continue;
+            }
+            for &user in &dependents[current] {
+                if reached_by[user] != Some(source) {
+                    reached_by[user] = Some(source);
+                    nodes[user].potentially_impacted_by.push(id.clone());
+                    queue.push_back((user, depth + 1));
+                }
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -463,6 +461,18 @@ mod tests {
         let p = project(&g, &[event("db", ReportedHealth::Failed, 150, 100)], 200).unwrap();
         assert!(!get(&p, "db").potentially_impacted_by.contains(&"db".into()));
         assert_eq!(get(&p, "web").potentially_impacted_by, vec!["db"]);
+    }
+    #[test]
+    fn each_failure_is_listed_once_in_id_order_however_many_paths_reach_it() {
+        let mut g = graph();
+        for (from, to, kind) in [("web", "db", EdgeKind::DependsOn), ("api", "db", EdgeKind::Calls)] {
+            g.edges.push(Edge { from: from.into(), to: to.into(), kind, evidence_id: format!("E-{from}-{to}") });
+        }
+        let rows = [event("db", ReportedHealth::Failed, 150, 100), event("api", ReportedHealth::Failed, 150, 100)];
+        let p = project(&g, &rows, 200).unwrap();
+        assert_eq!(get(&p, "web").potentially_impacted_by, vec!["api", "db"]);
+        assert_eq!(get(&p, "api").potentially_impacted_by, vec!["db"]);
+        assert!(get(&p, "db").potentially_impacted_by.is_empty());
     }
     #[test]
     fn unmapped_sample_does_not_fabricate_node() {
