@@ -26,6 +26,7 @@ import os
 from pathlib import Path
 import random
 import socket
+import stat
 import subprocess
 import sys
 import tempfile
@@ -471,14 +472,16 @@ class Harness:
                     r["metrics"]["probe_latency_ms"] = "ms"
                 masked.append(r)
             status = json.loads((d / "obs.status.json").read_text())
-            rows[impl] = (masked, ok, sorted(status["feeds"]), status["kind"])
+            modes = {name: stat.S_IMODE((d / name).stat().st_mode) for name in ("obs.jsonl", "obs.status.json")}
+            rows[impl] = (masked, ok, sorted(status["feeds"]), status["kind"], modes)
         server.shutdown()
         server.server_close()
         py, rs = rows["python"], rows["rust"]
         detail = [f"{part}: python {a} rust {b}" for part, a, b in (
             ("rows", [r for r in py[0] if r not in rs[0]], [r for r in rs[0] if r not in py[0]]),
             ("ok", {k: v for k, v in py[1].items() if rs[1].get(k) != v} if isinstance(rs[1], dict) else py[1], rs[1]),
-            ("status keys", py[2], rs[2]), ("kind", py[3], rs[3])) if a != b or part == "ok" and a]
+            ("status keys", py[2], rs[2]), ("kind", py[3], rs[3]),
+            ("file modes", py[4], rs[4])) if a != b or part == "ok" and a]
         self.expect(py == rs, "once end to end", "\n  ".join(detail))
         self.expect(set(Fixture.seen_auth) <= {"Bearer s3cret"}, "prometheus bearer token", str(Fixture.seen_auth))
 

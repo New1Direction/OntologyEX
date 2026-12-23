@@ -104,7 +104,11 @@ pub fn evidence_check(recorded: &Value, now: &Value) -> Value {
     let empty = Map::new();
     let now = now.as_object().unwrap_or(&empty);
     let paths: BTreeSet<&String> = recorded.keys().chain(now.keys()).collect();
-    let changed: Vec<&String> = paths.into_iter().filter(|p| recorded.get(*p) != now.get(*p)).take(16).collect();
+    // A path without a hash reads as null, as `dict.get` does in Python.
+    fn hash<'a>(files: &'a Map<String, Value>, path: &str) -> &'a Value {
+        files.get(path).unwrap_or(&Value::Null)
+    }
+    let changed: Vec<&String> = paths.into_iter().filter(|p| hash(recorded, p) != hash(now, p)).take(16).collect();
     json!({"status": if changed.is_empty() { "CURRENT" } else { "CHANGED_SINCE_DECISION" }, "changed": changed})
 }
 
@@ -448,8 +452,14 @@ fn clean(v: &Value) -> bool {
     v.as_str().is_some_and(|t| { let n = t.chars().count(); n > 0 && n <= 1024 && t.chars().all(|c| c >= ' ' && c != '\x7f') })
 }
 
+/// A whole number; one past 64 bits counts as the largest or smallest that fits.
 fn int(v: &Value) -> Option<i64> {
-    if v.is_i64() || v.is_u64() { v.as_i64() } else { None }
+    let Value::Number(n) = v else { return None };
+    if n.is_f64() {
+        return None;
+    }
+    let nearest = if n.to_string().starts_with('-') { i64::MIN } else { i64::MAX };
+    Some(n.as_i64().unwrap_or(nearest))
 }
 
 type Change<'a> = (&'a str, Option<Vec<(i64, i64)>>);
@@ -886,6 +896,22 @@ mod tests {
             "link_history": [{"at": "2026-10-01T10:00:00Z", "by": "Ana", "action": "confirm", "note": "handler",
                               "row": {"skill": "s", "binding": "b.pay", "component": "svc:api"}}]
         })
+    }
+
+    #[test]
+    fn a_line_range_may_end_past_64_bits() {
+        let changes = crate::pyjson::parse(br#"{"files": [{"path": "a.py", "ranges": [[2, 1000000000000000000000]]}]}"#).unwrap();
+        assert_eq!(changes_of(&changes).unwrap().0, [("a.py", Some(vec![(2, i64::MAX)]))]);
+        let below = crate::pyjson::parse(br#"{"files": [{"path": "a.py", "ranges": [[-1000000000000000000000, 2]]}]}"#).unwrap();
+        assert!(changes_of(&below).is_err());
+    }
+
+    #[test]
+    fn a_hash_recorded_as_null_equals_a_missing_one() {
+        let (null, none, some) = (json!({"a.py": null}), json!({}), json!({"a.py": "ab"}));
+        assert_eq!(evidence_check(&null, &none)["status"], "CURRENT");
+        assert_eq!(evidence_check(&none, &null)["status"], "CURRENT");
+        assert_eq!(evidence_check(&null, &some), json!({"status": "CHANGED_SINCE_DECISION", "changed": ["a.py"]}));
     }
 
     #[test]

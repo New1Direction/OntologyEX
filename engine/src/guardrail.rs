@@ -39,22 +39,10 @@ impl Scalar {
 fn parse_scalar(v: &Value) -> Result<Scalar, String> {
     match v {
         Value::Bool(b) => Ok(Scalar::Bool(*b)),
-        Value::Number(n) => {
-            if let Some(i) = n.as_i64() {
-                if i == i64::MIN {
-                    return Err("integer outside signed 63-bit magnitude budget".into());
-                }
-                Ok(Scalar::Int(i))
-            } else if let Some(u) = n.as_u64() {
-                if u <= i64::MAX as u64 {
-                    Ok(Scalar::Int(u as i64))
-                } else {
-                    Err("integer outside signed 63-bit magnitude budget".into())
-                }
-            } else {
-                Err("values must be integers, strings, or booleans; no floats/null".into())
-            }
-        }
+        Value::Number(n) if !n.is_f64() => match n.as_i64() {
+            Some(i) if i != i64::MIN => Ok(Scalar::Int(i)),
+            _ => Err("integer outside signed 63-bit magnitude budget".into()),
+        },
         Value::String(s) => {
             if s.chars().count() <= 4096 {
                 Ok(Scalar::Str(s.clone()))
@@ -500,7 +488,7 @@ fn validate_guards(guards_val: &Value) -> Result<&Vec<Value>, String> {
             } else if let Some(obj) = src.as_object() {
                 if keys_exact(obj, &["value"]) {
                     let v = &obj["value"];
-                    v.is_boolean() || v.is_string() || v.is_i64() || v.is_u64()
+                    v.is_boolean() || v.is_string() || pyjson::is_int(v)
                 } else {
                     false
                 }
@@ -554,15 +542,7 @@ fn py_truthy(val: Option<&Value>) -> bool {
     match val {
         None | Some(Value::Null) => false,
         Some(Value::Bool(b)) => *b,
-        Some(Value::Number(n)) => {
-            if let Some(i) = n.as_i64() {
-                i != 0
-            } else if let Some(u) = n.as_u64() {
-                u != 0
-            } else {
-                n.as_f64().is_some_and(|f| f != 0.0)
-            }
-        }
+        Some(Value::Number(n)) => n.as_f64() != Some(0.0),
         Some(Value::String(s)) => !s.is_empty(),
         Some(Value::Array(a)) => !a.is_empty(),
         Some(Value::Object(o)) => !o.is_empty(),

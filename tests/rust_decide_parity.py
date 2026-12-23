@@ -29,7 +29,7 @@ def row(rng: random.Random, item: str) -> dict:
     if rng.random() < 0.5:
         value["evidence"] = {"file": rng.choice(WORDS), "sha256": format(rng.getrandbits(64), "016x")}
     if rng.random() < 0.3:
-        value["weight"] = rng.choice([0, 1, 0.5, 1e-05, 100.0, -3, 12345678901234])
+        value["weight"] = rng.choice([0, 1, 0.5, 1e-05, 100.0, -3, 12345678901234, 2**64, -2**70, -0.0, rng.random()])
     if rng.random() < 0.2:
         value["tags"] = [rng.choice(WORDS) for _ in range(rng.randrange(3))]
     return value

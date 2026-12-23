@@ -3,7 +3,7 @@
 //! persistent bounded stdio worker (`ontologyex-view serve`) that caches the most
 //! recent content-addressed graph bundle in memory across queries.
 //! No listener, connector, file access, execution, credentials or tenant auth.
-use ontologyex_core::{business, context, decide, guardrail, incident, view};
+use ontologyex_core::{business, context, decide, guardrail, incident, pyjson, view};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::env;
@@ -158,7 +158,7 @@ fn serve() -> Result<(), String> {
                     .map_err(|_| "cannot write worker error")?;
                 continue;
             }
-            match serde_json::from_slice::<Value>(&payload) {
+            match pyjson::parse(&payload) {
                 Ok(parsed) => {
                     let key = if sha.is_empty() {
                         hex_sha256(&payload)
@@ -251,7 +251,7 @@ fn run() -> Result<(), String> {
     if input.len() as u64 > MAX_INPUT_BYTES {
         return Err("graph state exceeds byte limit".into());
     }
-    let full: Value = serde_json::from_slice(&input).map_err(|_| "invalid source graph JSON")?;
+    let full = pyjson::parse(&input).map_err(|_| "invalid source graph JSON")?;
     let output = dispatch(&full, &args[1], &args[2..])?;
     println!(
         "{}",

@@ -17,7 +17,8 @@ feeds = ["discover", "dep:ureq", "dep:tiny_http", "dep:flate2"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# Numbers as Python reads them: whole numbers of any size, and decimals that keep every digit.
+serde_json = { version = "1", features = ["arbitrary_precision", "float_roundtrip"] }
 chrono = { version = "0.4", default-features = false, features = ["std", "now"] }
 sha2 = "0.10"
 # TOML 1.0, the version Python's tomllib reads.
