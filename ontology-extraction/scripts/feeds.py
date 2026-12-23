@@ -24,6 +24,7 @@ import argparse
 from collections import OrderedDict, deque
 from datetime import datetime, timezone
 import hmac
+import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import ipaddress
 import json
@@ -347,17 +348,22 @@ _OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedire
 
 
 def fetch(url: str, timeout: float, headers: dict | None = None) -> tuple[int | None, bytes, float, str]:
-    """GET with a byte cap. Returns (status, body, elapsed_ms, error)."""
+    """GET with a byte cap. Returns (status, body, elapsed_ms, error).
+
+    An answer that is not proper HTTP, stalls or is cut short is an error of that target: it has
+    no status, and it never raises, so one broken service cannot stop the other feeds.
+    """
     request = urllib.request.Request(url, method="GET",
                                      headers={"User-Agent": "ontologyex-feeds/1", **(headers or {})})
     started = time.monotonic()
     try:
-        with _OPENER.open(request, timeout=timeout) as response:
-            body = response.read(MAX_BODY + 1)
-            status = response.status
-    except urllib.error.HTTPError as exc:
-        body, status = exc.read(MAX_BODY + 1) if exc.fp else b"", exc.code
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        try:
+            answer = _OPENER.open(request, timeout=timeout)
+        except urllib.error.HTTPError as exc:  # any status but 2xx: an answer like the others
+            answer = exc
+        with answer:
+            body, status = answer.read(MAX_BODY + 1), answer.status
+    except (http.client.HTTPException, OSError, ValueError) as exc:  # URLError is an OSError
         reason = getattr(exc, "reason", exc)
         return None, b"", (time.monotonic() - started) * 1000, type(reason).__name__
     elapsed = (time.monotonic() - started) * 1000
