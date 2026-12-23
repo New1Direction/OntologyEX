@@ -35,7 +35,7 @@ STRINGS = ["captured", "settled", "refunded", "pending", "USD", "EUR", "Ã©", "æ”
 
 def _random_scalar(rng: random.Random, kind: str):
     if kind == "integer":
-        return rng.choice([-500, -1, 0, 1, 42, 200, 500, 1000, 10_000, 2**40])
+        return rng.choice([-500, -1, 0, 1, 42, 200, 500, 1000, 10_000, 2**40, 2**63 - 1])
     if kind == "boolean":
         return rng.choice([True, False])
     return rng.choice(STRINGS)
@@ -206,12 +206,14 @@ def _generate_case(rng: random.Random) -> dict:
                 if rng.random() < 0.88:
                     # Populate argument (occasionally wrong type, float, or null)
                     val = (
-                        rng.choice([1.5, None, [1], "wrong"])
+                        rng.choice([1.5, None, [1], "wrong", 2**63, -2**70])
                         if rng.random() < 0.1
                         else _random_scalar(rng, fkind)
                     )
                     _set_nested(arguments, chosen_p, val)
         guards.append({"tool": pat, "skill": skill, "task": task, "fields": g_fields})
+    if rng.random() < 0.3:  # no rule reads it, but the call's fingerprint must keep every digit
+        arguments["unguarded"] = rng.choice([rng.random(), rng.uniform(-1e9, 1e9), 2**64 + rng.getrandbits(40), -2**80])
 
     drift_enabled = rng.choice([True, False])
     drifted_tasks = [

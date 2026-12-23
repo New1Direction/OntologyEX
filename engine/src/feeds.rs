@@ -12,6 +12,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::fs;
 use std::io::{Read, Write};
 use std::net::Ipv6Addr;
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
 pub const FEED_KIND: &str = "ONTOLOGYEX_FEEDS";
@@ -25,6 +26,8 @@ pub const KEEP_PER_COMPONENT: usize = 8;
 pub const MAX_JSON_DEPTH: usize = 64;
 pub const MAX_OBSERVATION_BYTES: usize = 1024 * 1024;
 pub const MAX_OBSERVATIONS: usize = 4096;
+/// The mode of every file the feeds write.
+const OWNER_ONLY: u32 = 0o600;
 pub const METRIC_RULES: [&str; 4] = ["error_rate_pct", "p95_latency_ms", "probe_latency_ms", "job_lag_seconds"];
 const METRICS: [&str; 6] = ["queue_lag_seconds", "db_pool_utilization_pct", "error_rate_pct",
                             "p95_latency_ms", "job_lag_seconds", "probe_latency_ms"];
@@ -40,13 +43,13 @@ fn check(ok: bool, message: impl Into<String>) -> Res<()> {
 
 // ---------------------------------------------------------------- strict JSON
 
-/// `feeds.json_document`: UTF-8, no NaN/Infinity, finite numbers, valid Unicode,
+/// `feeds.json_document`: UTF-8, no NaN/Infinity, numbers a float can hold, valid Unicode,
 /// at most `MAX_JSON_DEPTH` levels. `strict_keys` refuses repeated object keys.
 pub fn json_document(body: &[u8], where_: &str, strict_keys: bool) -> Res<Value> {
     let parsed = if strict_keys {
         pyjson::parse_strict(body)
     } else {
-        serde_json::from_slice::<Value>(body).map_err(|e| e.to_string())
+        pyjson::parse(body)
     };
     let value = parsed.map_err(|_| format!("invalid {where_} JSON"))?;
     let mut stack = vec![(&value, 1usize)];
@@ -60,6 +63,7 @@ pub fn json_document(body: &[u8], where_: &str, strict_keys: bool) -> Res<Value>
                 check(depth <= MAX_JSON_DEPTH, format!("{where_} JSON nested too deeply"))?;
                 stack.extend(map.values().map(|i| (i, depth + 1)));
             }
+            Value::Number(n) => check(n.as_f64().is_some(), format!("number out of range in {where_} JSON"))?,
             _ => {}
         }
     }
@@ -610,7 +614,6 @@ const O_NOFOLLOW_NONBLOCK: i32 = 0;
 
 /// `control_room.safe_read`: a bounded regular file, never through a final symlink.
 pub fn safe_read(path: &Path, max: usize) -> Res<Vec<u8>> {
-    use std::os::unix::fs::OpenOptionsExt;
     let meta = fs::symlink_metadata(path).map_err(|e| e.to_string())?;
     check(!meta.file_type().is_symlink(), "symlinked input refused")?;
     let mut file = fs::OpenOptions::new().read(true).custom_flags(O_NOFOLLOW_NONBLOCK).open(path).map_err(|e| e.to_string())?;
@@ -663,13 +666,14 @@ fn temp_name(dir: &Path, prefix: &str) -> PathBuf {
     dir.join(format!("{prefix}{}-{n}-{nanos}", std::process::id()))
 }
 
-/// Write `text` to `path` atomically (temporary file, fsync, rename).
+/// Write `text` to `path` atomically (temporary file, fsync, rename), readable by its owner only,
+/// as Python's `NamedTemporaryFile` makes it.
 pub fn atomic_write(path: &Path, text: &[u8], prefix: &str, sync: bool) -> Res<()> {
     let dir = path.parent().unwrap_or(Path::new("."));
     fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let temp = temp_name(dir, prefix);
     let result = (|| {
-        let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&temp)?;
+        let mut file = fs::OpenOptions::new().write(true).create_new(true).mode(OWNER_ONLY).open(&temp)?;
         file.write_all(text)?;
         if sync {
             file.sync_all()?;
@@ -1386,6 +1390,28 @@ mod tests {
         assert!(!component_ok("discovery::x"));
         assert!(!component_ok("discovery:service:"));
         assert!(!component_ok("discovery:Service:x"));
+    }
+
+    #[test]
+    fn whole_numbers_must_fit_a_float() {
+        let document = |digits: String| json_document(format!("{{\"x\": [{digits}]}}").as_bytes(), "feed", false);
+        assert!(document("9".repeat(300)).is_ok());
+        assert_eq!(document("9".repeat(400)), Err("number out of range in feed JSON".to_string()));
+    }
+
+    #[test]
+    fn written_files_are_readable_by_the_owner_only() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("ontologyex-private-{}", std::process::id()));
+        let path = dir.join("obs.jsonl");
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(&path, b"old").unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).unwrap();
+        atomic_write(&path, b"new", ".observations-", false).unwrap();
+        let mode = fs::metadata(&path).unwrap().permissions().mode() & 0o777;
+        let text = fs::read(&path).unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+        assert_eq!((mode, text.as_slice()), (0o600, b"new".as_slice()));
     }
 
     #[test]
